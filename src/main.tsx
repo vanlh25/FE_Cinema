@@ -1,23 +1,16 @@
+import '@fontsource/be-vietnam-pro/400.css';
+import '@fontsource/be-vietnam-pro/500.css';
+import '@fontsource/be-vietnam-pro/600.css';
+import '@fontsource/be-vietnam-pro/700.css';
+import '@fontsource/jetbrains-mono/500.css';
+import '@fontsource/jetbrains-mono/600.css';
+import { QueryClientProvider } from '@tanstack/react-query';
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { BrowserRouter } from 'react-router-dom';
 import { App } from './app/App';
+import { appQueryClient } from './core/query/queryClient';
 import './index.css';
-
-// Khởi tạo đối tượng QueryClient quản lý bộ nhớ đệm Server State toàn ứng dụng
-const queryClient = new QueryClient({
-  // Cấu hình mặc định cho mọi truy vấn dữ liệu từ Backend
-  defaultOptions: {
-    // Thiết lập hành vi cho các hook useQuery
-    queries: {
-      // Thử gọi lại tối đa 1 lần nếu request gặp lỗi mạng tạm thời
-      retry: 1,
-      // Tắt tự động gọi lại API khi người dùng chuyển tab trình duyệt quay về
-      refetchOnWindowFocus: false,
-    },
-  },
-});
 
 // Tìm phần tử DOM gốc có id là "root" trong file index.html
 const rootElement = document.getElementById('root');
@@ -32,8 +25,8 @@ if (!rootElement) {
 createRoot(rootElement).render(
   // Bật StrictMode giúp phát hiện sớm lỗi side-effect trong quá trình phát triển
   <StrictMode>
-    {/* Cung cấp QueryClient cho toàn bộ component sử dụng TanStack Query */}
-    <QueryClientProvider client={queryClient}>
+    {/* Cung cấp QueryClient dùng chung toàn ứng dụng cho TanStack Query */}
+    <QueryClientProvider client={appQueryClient}>
       {/* Bọc BrowserRouter để kích hoạt định tuyến trang theo URL trình duyệt */}
       <BrowserRouter>
         {/* Render component gốc của ứng dụng Web rạp chiếu phim */}

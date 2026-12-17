@@ -1,0 +1,188 @@
+/* Định nghĩa toàn bộ biến màu và font gốc của hệ thống Design System Cinema */
+:root {
+  /* Bộ font chữ tiếng Việt chính và font monospace cho giờ chiếu, mã ghế, giá tiền */
+  --font-sans: 'Be Vietnam Pro', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  /* Nhóm màu nền & chữ khu vực Khách hàng (Cinema Dark Mode — Obsidian trung tính) */
+  --cinema-bg: #0c0c0e;
+  --cinema-bg-rgb: 12 12 14;
+  --cinema-surface: #141417;
+  --cinema-surface-rgb: 20 20 23;
+  --cinema-surface-elevated: #1c1c21;
+  --cinema-surface-elevated-rgb: 28 28 33;
+  --cinema-surface-subtle: #24242b;
+  --cinema-surface-subtle-rgb: 36 36 43;
+  --cinema-border: #27272f;
+  --cinema-border-rgb: 39 39 47;
+  --cinema-border-strong: #3a3a46;
+  --cinema-border-strong-rgb: 58 58 70;
+  --cinema-text: #f5f5f7;
+  --cinema-text-rgb: 245 245 247;
+  --cinema-text-secondary: #b4b4c0;
+  --cinema-text-secondary-rgb: 180 180 192;
+  --cinema-text-muted: #8e8e9e;
+  --cinema-text-muted-rgb: 142 142 158;
+
+  /* Nhóm màu nền & chữ khu vực Nhân viên & Quản trị (Clean Light Mode) */
+  --admin-bg: #f8f8fa;
+  --admin-bg-rgb: 248 248 250;
+  --admin-surface: #ffffff;
+  --admin-surface-rgb: 255 255 255;
+  --admin-surface-subtle: #f1f1f5;
+  --admin-surface-subtle-rgb: 241 241 245;
+  --admin-border: #e4e4ea;
+  --admin-border-rgb: 228 228 234;
+  --admin-border-strong: #cbcbd6;
+  --admin-border-strong-rgb: 203 203 214;
+  --admin-text: #121217;
+  --admin-text-rgb: 18 18 23;
+  --admin-text-secondary: #4a4a57;
+  --admin-text-secondary-rgb: 74 74 87;
+  --admin-text-muted: #646474;
+  --admin-text-muted-rgb: 100 100 116;
+
+  /* Màu nhấn thương hiệu duy nhất: Đỏ điện ảnh hiện đại (Cinema Crimson) */
+  --brand-primary: #e11d48;
+  --brand-primary-rgb: 225 29 72;
+  --brand-hover: #be123c;
+  --brand-hover-rgb: 190 18 60;
+  --brand-active: #9f1239;
+  --brand-active-rgb: 159 18 57;
+  --brand-soft-dark: #2e121b;
+  --brand-text-dark: #fb7185;
+  --brand-soft-light: #fff1f2;
+  --brand-text-light: #be123c;
+
+  /* Màu Vàng Amber chỉ dành riêng cho điểm đánh giá sao, hạng thành viên & ghế VIP */
+  --vip-gold: #f59e0b;
+  --vip-gold-rgb: 245 158 11;
+  --vip-text-dark: #fbbf24;
+  --vip-soft-dark: #2b210e;
+  --vip-text-light: #b45309;
+  --vip-soft-light: #fef3c7;
+
+  /* Nhóm màu trạng thái nghiệp vụ chuẩn tương phản WCAG AA trên cả Dark & Light */
+  --status-success-dark-bg: #0f2920;
+  --status-success-dark-text: #34d399;
+  --status-success-light-bg: #ecfdf5;
+  --status-success-light-text: #047857;
+  --status-warning-dark-bg: #2b210e;
+  --status-warning-dark-text: #fbbf24;
+  --status-warning-light-bg: #fffbeb;
+  --status-warning-light-text: #b45309;
+  --status-danger-dark-bg: #2f1416;
+  --status-danger-dark-text: #f87171;
+  --status-danger-light-bg: #fef2f2;
+  --status-danger-light-text: #b91c1c;
+  --status-info-dark-bg: #0e2433;
+  --status-info-dark-text: #38bdf8;
+  --status-info-light-bg: #f0f9ff;
+  --status-info-light-text: #0369a1;
+
+  /* 6 nhóm Semantic Tokens riêng biệt cho sơ đồ ghế rạp chiếu phim */
+  --seat-standard-fill: #1e1e26;
+  --seat-standard-border: #464655;
+  --seat-standard-hover-fill: #2b2b36;
+  --seat-standard-hover-border: #7a7a90;
+  --seat-standard-text: #e8e8f0;
+
+  --seat-vip-fill: #261e0f;
+  --seat-vip-border: #f59e0b;
+  --seat-vip-hover-fill: #382b13;
+  --seat-vip-hover-border: #fbbf24;
+  --seat-vip-text: #fde68a;
+
+  --seat-couple-fill: #2b1421;
+  --seat-couple-border: #ec4899;
+  --seat-couple-hover-fill: #3d1b2e;
+  --seat-couple-hover-border: #f472b6;
+  --seat-couple-text: #fbcfe8;
+
+  --seat-selected-fill: #e11d48;
+  --seat-selected-border: #fb7185;
+  --seat-selected-text: #ffffff;
+
+  --seat-held-fill: #102636;
+  --seat-held-border: #38bdf8;
+  --seat-held-text: #bae6fd;
+
+  --seat-sold-fill: #17171c;
+  --seat-sold-border: #26262e;
+  --seat-sold-text: #686878;
+
+  /* Gán mặc định surface ngữ cảnh sang Cinema Dark Mode */
+  --surface-bg: var(--cinema-bg);
+  --surface-card: var(--cinema-surface);
+  --surface-elevated: var(--cinema-surface-elevated);
+  --surface-subtle: var(--cinema-surface-subtle);
+  --surface-border: var(--cinema-border);
+  --surface-border-strong: var(--cinema-border-strong);
+  --surface-text: var(--cinema-text);
+  --surface-text-secondary: var(--cinema-text-secondary);
+  --surface-text-muted: var(--cinema-text-muted);
+  --surface-brand-soft: var(--brand-soft-dark);
+  --surface-brand-text: var(--brand-text-dark);
+  --surface-vip-soft: var(--vip-soft-dark);
+  --surface-vip-text: var(--vip-text-dark);
+  --surface-success-bg: var(--status-success-dark-bg);
+  --surface-success-text: var(--status-success-dark-text);
+  --surface-warning-bg: var(--status-warning-dark-bg);
+  --surface-warning-text: var(--status-warning-dark-text);
+  --surface-danger-bg: var(--status-danger-dark-bg);
+  --surface-danger-text: var(--status-danger-dark-text);
+  --surface-info-bg: var(--status-info-dark-bg);
+  --surface-info-text: var(--status-info-dark-text);
+}
+
+/* Phạm vi Cinema Dark Mode cho toàn bộ giao diện Khách hàng */
+[data-surface='cinema'] {
+  color-scheme: dark;
+  --surface-bg: var(--cinema-bg);
+  --surface-card: var(--cinema-surface);
+  --surface-elevated: var(--cinema-surface-elevated);
+  --surface-subtle: var(--cinema-surface-subtle);
+  --surface-border: var(--cinema-border);
+  --surface-border-strong: var(--cinema-border-strong);
+  --surface-text: var(--cinema-text);
+  --surface-text-secondary: var(--cinema-text-secondary);
+  --surface-text-muted: var(--cinema-text-muted);
+  --surface-brand-soft: var(--brand-soft-dark);
+  --surface-brand-text: var(--brand-text-dark);
+  --surface-vip-soft: var(--vip-soft-dark);
+  --surface-vip-text: var(--vip-text-dark);
+  --surface-success-bg: var(--status-success-dark-bg);
+  --surface-success-text: var(--status-success-dark-text);
+  --surface-warning-bg: var(--status-warning-dark-bg);
+  --surface-warning-text: var(--status-warning-dark-text);
+  --surface-danger-bg: var(--status-danger-dark-bg);
+  --surface-danger-text: var(--status-danger-dark-text);
+  --surface-info-bg: var(--status-info-dark-bg);
+  --surface-info-text: var(--status-info-dark-text);
+}
+
+/* Phạm vi Clean Light Mode cho toàn bộ giao diện Nhân viên & Quản trị viên */
+[data-surface='ops'] {
+  color-scheme: light;
+  --surface-bg: var(--admin-bg);
+  --surface-card: var(--admin-surface);
+  --surface-elevated: var(--admin-surface);
+  --surface-subtle: var(--admin-surface-subtle);
+  --surface-border: var(--admin-border);
+  --surface-border-strong: var(--admin-border-strong);
+  --surface-text: var(--admin-text);
+  --surface-text-secondary: var(--admin-text-secondary);
+  --surface-text-muted: var(--admin-text-muted);
+  --surface-brand-soft: var(--brand-soft-light);
+  --surface-brand-text: var(--brand-text-light);
+  --surface-vip-soft: var(--vip-soft-light);
+  --surface-vip-text: var(--vip-text-light);
+  --surface-success-bg: var(--status-success-light-bg);
+  --surface-success-text: var(--status-success-light-text);
+  --surface-warning-bg: var(--status-warning-light-bg);
+  --surface-warning-text: var(--status-warning-light-text);
+  --surface-danger-bg: var(--status-danger-light-bg);
+  --surface-danger-text: var(--status-danger-light-text);
+  --surface-info-bg: var(--status-info-light-bg);
+  --surface-info-text: var(--status-info-light-text);
+}

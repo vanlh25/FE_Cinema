@@ -1,0 +1,6 @@
+/* Nạp tầng CSS nền tảng reset của Tailwind CSS */
+@tailwind base;
+/* Nạp tầng các class component tái sử dụng của Tailwind CSS */
+@tailwind components;
+/* Nạp tầng các utility class (flex, grid, padding, màu sắc...) của Tailwind CSS */
+@tailwind utilities;

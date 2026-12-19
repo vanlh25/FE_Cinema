@@ -1,0 +1,83 @@
+/* Nạp bảng biến Design System trước khi nạp các tầng Tailwind CSS */
+@import './styles/tokens.css';
+
+/* Nạp tầng CSS nền tảng reset của Tailwind CSS */
+@tailwind base;
+/* Nạp tầng các class component tái sử dụng của Tailwind CSS */
+@tailwind components;
+/* Nạp tầng các utility class (flex, grid, padding, màu sắc...) của Tailwind CSS */
+@tailwind utilities;
+
+/* Thiết lập nền Light-First mặc định và font Be Vietnam Pro sắc nét cho toàn trang */
+@layer base {
+  /* Áp dụng font Be Vietnam Pro, nền sáng sạch #F6F7F9 và chữ đậm #0F172A */
+  html {
+    font-family: var(--font-sans);
+    background-color: var(--app-bg);
+    color: var(--app-text);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    scroll-behavior: smooth;
+  }
+
+  /* Thiết lập mặc định cho thẻ body không bị cuộn ngang bất thường trên di động */
+  body {
+    margin: 0;
+    min-height: 100dvh;
+    overflow-x: hidden;
+    background-color: var(--app-bg);
+    color: var(--app-text);
+  }
+
+  /* Tùy biến vùng bôi đen văn bản theo màu Đỏ Thuần Điện Ảnh #DC2626 */
+  ::selection {
+    background-color: rgba(220, 38, 38, 0.18);
+    color: inherit;
+  }
+
+  /* Con trỏ nhập liệu đồng nhất theo màu Đỏ Thuần thương hiệu */
+  input,
+  textarea,
+  select {
+    caret-color: var(--brand-primary);
+  }
+}
+
+/* Các tiện ích nhỏ tái sử dụng cho chữ số thẳng hàng, tiêu đề cân dòng và ẩn thanh cuộn mảnh */
+@layer utilities {
+  /* Ép các chữ số có cùng độ rộng để đồng hồ đếm ngược, giờ chiếu, bảng giá không bị nhảy */
+  .font-tabular {
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Cân bằng ngắt dòng tiêu đề tránh từ mồ côi */
+  .text-balance {
+    text-wrap: balance;
+  }
+
+  /* Ẩn thanh scrollbar ngang mặc định của trình duyệt trên thanh điều hướng di động */
+  .no-scrollbar {
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
+
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+/* Tôn trọng cài đặt giảm chuyển động của hệ điều hành nhằm bảo vệ sức khỏe người dùng */
+@media (prefers-reduced-motion: reduce) {
+  /* Tắt cuộn mượt và rút ngắn toàn bộ animation/transition về tức thời */
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

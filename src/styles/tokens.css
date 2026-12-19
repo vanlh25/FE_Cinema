@@ -1,0 +1,219 @@
+/* Định nghĩa toàn bộ biến màu và font gốc của Design System CinePulse — Gu A: Light-First Sáng sạch & Đỏ Thuần Điện Ảnh */
+:root {
+  /* Bộ font chữ tiếng Việt tự host (Be Vietnam Pro) và font monospace (JetBrains Mono) */
+  --font-sans: 'Be Vietnam Pro', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  /* Nhóm màu nền & chữ chính Light-First dùng thống nhất cho cả Khách hàng & Staff/Admin */
+  --app-bg: #f6f7f9;
+  --app-bg-rgb: 246 247 249;
+  --app-surface: #ffffff;
+  --app-surface-rgb: 255 255 255;
+  --app-subtle: #eef1f5;
+  --app-subtle-rgb: 238 241 245;
+  --app-border: #e2e8f0;
+  --app-border-rgb: 226 232 240;
+  --app-border-strong: #cbd5e1;
+  --app-border-strong-rgb: 203 213 225;
+  --app-text: #0f172a;
+  --app-text-rgb: 15 23 42;
+  --app-text-secondary: #475569;
+  --app-text-secondary-rgb: 71 85 105;
+  --app-text-muted: #5b6678;
+  --app-text-muted-rgb: 91 102 120;
+
+  /* Nhóm màu tối điện ảnh Midnight Slate CHỈ dùng cho Hero Banner/Trailer & Khung Phòng chiếu Sơ đồ ghế */
+  --theater-bg: #0f172a;
+  --theater-bg-rgb: 15 23 42;
+  --theater-surface: #1e293b;
+  --theater-surface-rgb: 30 41 59;
+  --theater-subtle: #293548;
+  --theater-subtle-rgb: 41 53 72;
+  --theater-border: #334155;
+  --theater-border-rgb: 51 65 85;
+  --theater-border-strong: #475569;
+  --theater-border-strong-rgb: 71 85 105;
+  --theater-text: #f8fafc;
+  --theater-text-rgb: 248 250 252;
+  --theater-text-secondary: #cbd5e1;
+  --theater-text-secondary-rgb: 203 213 225;
+  --theater-text-muted: #94a3b8;
+  --theater-text-muted-rgb: 148 163 184;
+
+  /* Màu nhấn thương hiệu duy nhất: Đỏ Thuần Điện Ảnh (Cinema Red — tuyệt đối không pha sắc hồng) */
+  --brand-primary: #dc2626;
+  --brand-primary-rgb: 220 38 38;
+  --brand-hover: #b91c1c;
+  --brand-hover-rgb: 185 28 28;
+  --brand-active: #991b1b;
+  --brand-active-rgb: 153 27 27;
+  --brand-soft-light: #fef2f2;
+  --brand-text-light: #b91c1c;
+  --brand-soft-dark: #450a0a;
+  --brand-text-dark: #f87171;
+
+  /* Màu Vàng Amber chỉ dành riêng cho điểm sao đánh giá & Ghế VIP */
+  --vip-gold: #f59e0b;
+  --vip-gold-rgb: 245 158 11;
+  --vip-gold-deep: #d97706;
+  --vip-soft-light: #fef3c7;
+  --vip-text-light: #b45309;
+  --vip-soft-dark: #3b2608;
+  --vip-text-dark: #fbbf24;
+
+  /* Màu Tím Violet chỉ dùng làm định danh Ghế Đôi Sweetbox (tách biệt hoàn toàn với Đỏ Đang chọn) */
+  --couple-soft-light: #f3e8ff;
+  --couple-text-light: #7e22ce;
+
+  /* Nhóm màu trạng thái nghiệp vụ chuẩn tương phản WCAG AA trên cả nền sáng & khung rạp tối */
+  --status-success-light-bg: #ecfdf5;
+  --status-success-light-text: #047857;
+  --status-success-light-text-rgb: 4 120 87;
+  --status-success-dark-bg: #064e3b;
+  --status-success-dark-text: #6ee7b7;
+  --status-success-dark-text-rgb: 110 231 183;
+  --status-warning-light-bg: #fffbeb;
+  --status-warning-light-text: #b45309;
+  --status-warning-light-text-rgb: 180 83 9;
+  --status-warning-dark-bg: #3b2608;
+  --status-warning-dark-text: #fde68a;
+  --status-warning-dark-text-rgb: 253 230 138;
+  --status-danger-light-bg: #fef2f2;
+  --status-danger-light-text: #b91c1c;
+  --status-danger-light-text-rgb: 185 28 28;
+  --status-danger-dark-bg: #450a0a;
+  --status-danger-dark-text: #fca5a5;
+  --status-danger-dark-text-rgb: 252 165 165;
+  --status-info-light-bg: #f0f9ff;
+  --status-info-light-text: #0369a1;
+  --status-info-light-text-rgb: 3 105 161;
+  --status-info-dark-bg: #0c4a6e;
+  --status-info-dark-text: #bae6fd;
+  --status-info-dark-text-rgb: 186 230 253;
+
+  /* 6 nhóm Semantic Tokens riêng biệt cho Sơ đồ ghế trên khung phòng chiếu Midnight Slate #0F172A */
+  --seat-standard-fill: #1e293b;
+  --seat-standard-border: #475569;
+  --seat-standard-hover-fill: #293548;
+  --seat-standard-hover-border: #94a3b8;
+  --seat-standard-text: #f1f5f9;
+
+  --seat-vip-fill: #3b2608;
+  --seat-vip-border: #f59e0b;
+  --seat-vip-hover-fill: #4d320a;
+  --seat-vip-hover-border: #fbbf24;
+  --seat-vip-text: #fde68a;
+
+  --seat-couple-fill: #2e1065;
+  --seat-couple-border: #a855f7;
+  --seat-couple-border-rgb: 168 85 247;
+  --seat-couple-hover-fill: #3b1780;
+  --seat-couple-hover-border: #c084fc;
+  --seat-couple-text: #f3e8ff;
+
+  --seat-selected-fill: #dc2626;
+  --seat-selected-border: #f87171;
+  --seat-selected-text: #ffffff;
+
+  --seat-held-fill: #0c4a6e;
+  --seat-held-border: #38bdf8;
+  --seat-held-text: #bae6fd;
+
+  --seat-sold-fill: #161e2e;
+  --seat-sold-border: #263248;
+  --seat-sold-text: #64748b;
+
+  /* Mặc định toàn ứng dụng chạy ở chế độ Light-First Sáng sạch */
+  color-scheme: light;
+  --surface-bg: var(--app-bg);
+  --surface-card: var(--app-surface);
+  --surface-elevated: var(--app-surface);
+  --surface-subtle: var(--app-subtle);
+  --surface-border: var(--app-border);
+  --surface-border-strong: var(--app-border-strong);
+  --surface-text: var(--app-text);
+  --surface-text-secondary: var(--app-text-secondary);
+  --surface-text-muted: var(--app-text-muted);
+  --surface-brand-soft: var(--brand-soft-light);
+  --surface-brand-text: var(--brand-text-light);
+  --surface-vip-soft: var(--vip-soft-light);
+  --surface-vip-text: var(--vip-text-light);
+  --surface-couple-soft: var(--couple-soft-light);
+  --surface-couple-text: var(--couple-text-light);
+  --surface-success-bg: var(--status-success-light-bg);
+  --surface-success-text: var(--status-success-light-text);
+  --surface-success-text-rgb: var(--status-success-light-text-rgb);
+  --surface-warning-bg: var(--status-warning-light-bg);
+  --surface-warning-text: var(--status-warning-light-text);
+  --surface-warning-text-rgb: var(--status-warning-light-text-rgb);
+  --surface-danger-bg: var(--status-danger-light-bg);
+  --surface-danger-text: var(--status-danger-light-text);
+  --surface-danger-text-rgb: var(--status-danger-light-text-rgb);
+  --surface-info-bg: var(--status-info-light-bg);
+  --surface-info-text: var(--status-info-light-text);
+  --surface-info-text-rgb: var(--status-info-light-text-rgb);
+}
+
+/* Phạm vi Light-First chuẩn cho toàn bộ trang Khách hàng, Nhân viên & Quản trị */
+[data-surface='light'] {
+  color-scheme: light;
+  --surface-bg: var(--app-bg);
+  --surface-card: var(--app-surface);
+  --surface-elevated: var(--app-surface);
+  --surface-subtle: var(--app-subtle);
+  --surface-border: var(--app-border);
+  --surface-border-strong: var(--app-border-strong);
+  --surface-text: var(--app-text);
+  --surface-text-secondary: var(--app-text-secondary);
+  --surface-text-muted: var(--app-text-muted);
+  --surface-brand-soft: var(--brand-soft-light);
+  --surface-brand-text: var(--brand-text-light);
+  --surface-vip-soft: var(--vip-soft-light);
+  --surface-vip-text: var(--vip-text-light);
+  --surface-couple-soft: var(--couple-soft-light);
+  --surface-couple-text: var(--couple-text-light);
+  --surface-success-bg: var(--status-success-light-bg);
+  --surface-success-text: var(--status-success-light-text);
+  --surface-success-text-rgb: var(--status-success-light-text-rgb);
+  --surface-warning-bg: var(--status-warning-light-bg);
+  --surface-warning-text: var(--status-warning-light-text);
+  --surface-warning-text-rgb: var(--status-warning-light-text-rgb);
+  --surface-danger-bg: var(--status-danger-light-bg);
+  --surface-danger-text: var(--status-danger-light-text);
+  --surface-danger-text-rgb: var(--status-danger-light-text-rgb);
+  --surface-info-bg: var(--status-info-light-bg);
+  --surface-info-text: var(--status-info-light-text);
+  --surface-info-text-rgb: var(--status-info-light-text-rgb);
+}
+
+/* Phạm vi Midnight Slate CHỈ kích hoạt tại Hero Banner/Trailer và Khung Phòng chiếu Sơ đồ ghế */
+[data-surface='theater'] {
+  color-scheme: dark;
+  --surface-bg: var(--theater-bg);
+  --surface-card: var(--theater-surface);
+  --surface-elevated: var(--theater-surface);
+  --surface-subtle: var(--theater-subtle);
+  --surface-border: var(--theater-border);
+  --surface-border-strong: var(--theater-border-strong);
+  --surface-text: var(--theater-text);
+  --surface-text-secondary: var(--theater-text-secondary);
+  --surface-text-muted: var(--theater-text-muted);
+  --surface-brand-soft: var(--brand-soft-dark);
+  --surface-brand-text: var(--brand-text-dark);
+  --surface-vip-soft: var(--vip-soft-dark);
+  --surface-vip-text: var(--vip-text-dark);
+  --surface-couple-soft: var(--seat-couple-fill);
+  --surface-couple-text: var(--seat-couple-text);
+  --surface-success-bg: var(--status-success-dark-bg);
+  --surface-success-text: var(--status-success-dark-text);
+  --surface-success-text-rgb: var(--status-success-dark-text-rgb);
+  --surface-warning-bg: var(--status-warning-dark-bg);
+  --surface-warning-text: var(--status-warning-dark-text);
+  --surface-warning-text-rgb: var(--status-warning-dark-text-rgb);
+  --surface-danger-bg: var(--status-danger-dark-bg);
+  --surface-danger-text: var(--status-danger-dark-text);
+  --surface-danger-text-rgb: var(--status-danger-dark-text-rgb);
+  --surface-info-bg: var(--status-info-dark-bg);
+  --surface-info-text: var(--status-info-dark-text);
+  --surface-info-text-rgb: var(--status-info-dark-text-rgb);
+}

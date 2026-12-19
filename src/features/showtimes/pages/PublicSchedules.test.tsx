@@ -20,7 +20,7 @@ const cinema = { id: 5, name: 'Rạp Trung tâm', address: '1 Đường Phim', s
 const otherCinema = { ...cinema, id: 9, name: 'Rạp Ven Sông' };
 const inactiveCinema = { ...cinema, id: 8, name: 'Rạp đã đóng', status: 'INACTIVE' };
 // 17:30 UTC là 00:30 ngày tiếp theo tại Việt Nam.
-const showtime = { id: 43, publicStartTime: '2026-12-19T17:30:00.000Z', format: 'IMAX', room: { id: 1, name: 'Phòng 1', cinema } };
+const showtime = { id: 43, publicStartTime: '2099-12-19T17:30:00.000Z', format: 'IMAX', room: { id: 1, name: 'Phòng 1', cinema } };
 
 /** Phản hồi dạng Axios với lớp ApiResponse trên server. */
 function success(payload: unknown, pagination?: { totalPages: number }) {
@@ -58,7 +58,7 @@ describe('Chi tiết phim và lịch chiếu công khai', () => {
 
   it('hiện phim sắp chiếu, trailer theo thao tác và lịch ngày/giờ Việt Nam', async () => {
     get.mockImplementation(async (path) =>
-      path === '/movies/get-movie/7' ? success(film) : success({ '2026-12-20': [showtime] }),
+      path === '/movies/get-movie/7' ? success(film) : success({ '2099-12-20': [showtime] }),
     );
     const user = openRoute('/movies/7');
     expect(await screen.findByRole('heading', { name: film.title })).toBeInTheDocument();
@@ -68,7 +68,7 @@ describe('Chi tiết phim và lịch chiếu công khai', () => {
     expect(screen.getByText('00:30').closest('li')).toHaveAttribute('data-showtime-id', '43');
     expect(screen.getByText('IMAX')).toBeInTheDocument();
     expect(screen.getByText(cinema.name)).toBeInTheDocument();
-    expect(screen.queryByRole('link', { name: /chọn ghế|đặt vé/i })).not.toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /chọn ghế lúc 00:30/i })).toHaveAttribute('href', '/booking/seats?showtimeId=43');
     expect(screen.queryByTitle('Trailer phim ' + film.title)).not.toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'Xem trailer' }));
     expect(screen.getByTitle('Trailer phim ' + film.title)).toHaveAttribute('src', 'https://www.youtube-nocookie.com/embed/AbCdEf12345');
@@ -102,7 +102,7 @@ describe('Chi tiết phim và lịch chiếu công khai', () => {
   it('mở deep link rạp/ngày, đổi rạp giữ ngày, đổi ngày gửi đúng hai mốc, hỗ trợ Back', async () => {
     get.mockImplementation(async (path) => {
       if (path === '/cinemas') return success([cinema, otherCinema, inactiveCinema], { totalPages: 1 });
-      if (path === '/showtimes/by-cinema/5') return success({ '2026-12-20': [{ ...showtime, movie: film }] });
+      if (path === '/showtimes/by-cinema/5') return success({ '2099-12-20': [{ ...showtime, movie: film }] });
       return success({});
     });
     const user = openRoute('/showtimes?cinemaId=5&date=2026-12-20');

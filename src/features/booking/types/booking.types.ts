@@ -1,0 +1,108 @@
+// Các giới hạn của HoldSeatsDto/CreateBookingDto.
+export const MAX_BOOKING_SEATS = 8;
+export const MAX_CONCESSION_LINES = 20;
+export const MAX_CONCESSION_QUANTITY = 20;
+
+// Snapshot vật lý từ GET /showtimes/:id.
+export interface BookingSeat {
+  seatId: number;
+  row: string;
+  column: number;
+  status: 'available' | 'booked' | 'selected';
+  isCouple: boolean;
+  isMaintenance: boolean;
+}
+
+// Chỉ dùng trường cần thiết để dựng sơ đồ và tạm tính tiền vé.
+export interface BookingShowtime {
+  id: number;
+  movieId: number;
+  publicStartTime: string;
+  status: 'SCHEDULED' | 'ACTIVE' | 'COMPLETED' | 'CANCELLED';
+  movie: { title: string };
+  room: { name: string; cinemaId: number };
+  roomType: 'standard' | 'vip' | 'imax' | 'couple';
+  seats: BookingSeat[];
+  pricePerSeat: number | string;
+}
+
+// Hai tập ghế công khai; không đủ để suy ra ghế của người đang đăng nhập.
+export interface SeatAvailability {
+  heldSeatIds: number[];
+  bookedSeatIds: number[];
+}
+
+// Phiên giữ đã xác nhận của tài khoản, theo thời hạn từ server.
+export interface SeatReservation {
+  seatIds: number[];
+  expiredAt: string | null;
+}
+
+// Bắp nước đang bán và số lượng tồn từ API công khai.
+export interface ConcessionProduct {
+  id: number;
+  name: string;
+  description: string | null;
+  imageUrl: string | null;
+  price: number;
+  stockQuantity: number;
+  isActive: boolean;
+}
+
+// Giá và tồn không gửi từ client khi tạo đơn.
+export interface ConcessionLine {
+  productId: number;
+  quantity: number;
+}
+
+// Tùy chọn giảm giá cho đơn chưa tạo.
+export interface BookingDiscounts {
+  promotionCode?: string;
+  pointsToUse?: number;
+  redeemConcessionId?: number;
+}
+
+// Dữ liệu duy nhất client gửi khi xác nhận đơn.
+export interface CreateBookingRequest extends BookingDiscounts {
+  showtimeId: number;
+  seatIds: number[];
+  concessions: ConcessionLine[];
+}
+
+// Mã đơn trả về từ POST /bookings hoặc lịch sử của tài khoản.
+export interface CreatedBooking {
+  id: number;
+  bookingCode: string;
+  showtimeId: number;
+  status: 'PENDING' | 'PAID' | 'CANCELLED' | 'EXPIRED';
+  totalAmount: number | string;
+  discountAmount: number | string;
+  expiredAt: string;
+  seatHolds: { seatId: number }[];
+}
+
+// Đọc từ GET /payments/prepare/:id, không phải yêu cầu tạo giao dịch thanh toán.
+export interface BookingReceipt {
+  bookingId: number;
+  bookingCode: string;
+  showtime?: { movie?: string; cinema?: string; room?: string; publicStartTime?: string };
+  seats: { id: number; row: string; column: number }[];
+  concessions?: { productId: number; name?: string; quantity: number; subtotal: number | string }[];
+  totalAmount: number | string;
+  discountAmount: number | string;
+  expiredAt: string;
+}
+
+// Trạng thái kiểm tra mã chỉ là sơ bộ, backend vẫn xác nhận khi tạo đơn.
+export interface CheckedPromotion {
+  code: string;
+  discountType: 'PERCENTAGE' | 'FIXED_AMOUNT';
+  discountValue: number;
+}
+
+// Quy tắc quy đổi và số dư thật do API hồ sơ trả.
+export interface LoyaltyInfo {
+  loyaltyPoints: number;
+  pointValue: number;
+  maxDiscountRate: number;
+}

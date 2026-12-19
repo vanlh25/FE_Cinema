@@ -69,6 +69,7 @@ export default function MoviesPage() {
               {data.movies.map((movie) => (
                 <MovieCard
                   key={movie.id}
+                  detailHref={'/movies/' + movie.id}
                   movie={{
                     // Endpoint phim dùng name, còn thẻ dùng title.
                     title: movie.name,

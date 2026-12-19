@@ -68,3 +68,29 @@ export interface MovieListResult {
   // Tổng số phim, tổng số trang và thông tin trang hiện tại.
   pagination: IPaginationMeta;
 }
+
+// Endpoint chi tiết trả title (không phải name) và metadata có thể chưa được nhập.
+export interface MovieDetail {
+  // ID của bản ghi phim.
+  id: number;
+  // Tựa phim chính thức.
+  title: string;
+  // Thể loại theo dữ liệu catalog.
+  genre: string;
+  // Thời lượng theo phút.
+  durationMinutes: number;
+  // Trạng thái thực tế do server quản lý.
+  status: MovieStatus;
+  // Poster và trailer có thể chưa được cung cấp.
+  posterUrl: string | null;
+  trailerUrl: string | null;
+  // Nội dung văn bản, không render HTML.
+  description: string | null;
+  // Thông tin người làm phim.
+  director: string | null;
+  cast: string | null;
+  // Ngày lịch và các thuộc tính trình chiếu.
+  releaseDate: string | null;
+  language: string | null;
+  ageLimit: number | null;
+}

@@ -8,34 +8,34 @@
 /* Nạp tầng các utility class (flex, grid, padding, màu sắc...) của Tailwind CSS */
 @tailwind utilities;
 
-/* Thiết lập mặc định cho tài liệu HTML và toàn trang web */
+/* Thiết lập nền Light-First mặc định và font Be Vietnam Pro sắc nét cho toàn trang */
 @layer base {
-  /* Áp dụng font Be Vietnam Pro sắc nét và khử răng cưa chuẩn màn hình */
+  /* Áp dụng font Be Vietnam Pro, nền sáng sạch #F6F7F9 và chữ đậm #0F172A */
   html {
     font-family: var(--font-sans);
-    background-color: var(--cinema-bg);
-    color: var(--cinema-text);
+    background-color: var(--app-bg);
+    color: var(--app-text);
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     scroll-behavior: smooth;
   }
 
-  /* Thiết lập mặc định cho thẻ body không bị cuộn ngang bất thường */
+  /* Thiết lập mặc định cho thẻ body không bị cuộn ngang bất thường trên di động */
   body {
     margin: 0;
     min-height: 100dvh;
     overflow-x: hidden;
-    background-color: var(--cinema-bg);
-    color: var(--cinema-text);
+    background-color: var(--app-bg);
+    color: var(--app-text);
   }
 
-  /* Tùy biến màu vùng bôi đen văn bản theo màu nhấn thương hiệu Đỏ điện ảnh */
+  /* Tùy biến vùng bôi đen văn bản theo màu Đỏ Thuần Điện Ảnh #DC2626 */
   ::selection {
-    background-color: rgba(225, 29, 72, 0.28);
+    background-color: rgba(220, 38, 38, 0.18);
     color: inherit;
   }
 
-  /* Đảm bảo con trỏ nhập liệu ăn theo màu nhấn thương hiệu */
+  /* Con trỏ nhập liệu đồng nhất theo màu Đỏ Thuần thương hiệu */
   input,
   textarea,
   select {
@@ -43,7 +43,7 @@
   }
 }
 
-/* Các tiện ích nhỏ tái sử dụng cho chữ số thẳng hàng và kiểm soát cuộn */
+/* Các tiện ích nhỏ tái sử dụng cho chữ số thẳng hàng, tiêu đề cân dòng và ẩn thanh cuộn mảnh */
 @layer utilities {
   /* Ép các chữ số có cùng độ rộng để đồng hồ đếm ngược, giờ chiếu, bảng giá không bị nhảy */
   .font-tabular {
@@ -53,6 +53,16 @@
   /* Cân bằng ngắt dòng tiêu đề tránh từ mồ côi */
   .text-balance {
     text-wrap: balance;
+  }
+
+  /* Ẩn thanh scrollbar ngang mặc định của trình duyệt trên thanh điều hướng di động */
+  .no-scrollbar {
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
+
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
   }
 }
 

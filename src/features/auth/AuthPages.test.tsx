@@ -1,12 +1,26 @@
 import { cleanup, render, screen } from '@testing-library/react';
+import { QueryClientProvider } from '@tanstack/react-query';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, useLocation } from 'react-router-dom';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { App } from '../../app/App';
+import { createAppQueryClient } from '../../core/query/queryClient';
 import { httpClient } from '../../core/api/httpClient';
 import { clearAccessToken, getAccessToken, hasSessionHint } from '../../core/auth/tokenStore';
 import { AppApiError } from '../../core/types/api.types';
 import { EUserRole, EUserStatus } from '../../core/types/auth.types';
+
+// Cố định dữ liệu Trang chủ để các test Auth chỉ kiểm tra điều hướng sau đăng nhập.
+vi.mock('../home/services/homeService', () => ({
+  fetchHomePageData: vi.fn(async () => ({
+    nowShowing: [],
+    comingSoon: [],
+    stats: { totalCinemas: 0, todayShowtimes: 0, totalNowShowing: 0, totalComingSoon: 0 },
+    upcomingShowtimes: [],
+    activePromotions: [],
+    audiencePick: null,
+  })),
+}));
 
 // Dữ liệu tổ chức kiểm thử không trỏ tới tài khoản hoặc phiên thật.
 const TEST_EMAIL = 'member@example.test';
@@ -28,10 +42,12 @@ function openPage(path: string) {
   const post = vi.spyOn(httpClient, 'post');
   const user = userEvent.setup();
   render(
-    <MemoryRouter initialEntries={[path]}>
-      <App />
-      <CurrentPath />
-    </MemoryRouter>,
+    <QueryClientProvider client={createAppQueryClient()}>
+      <MemoryRouter initialEntries={[path]}>
+        <App />
+        <CurrentPath />
+      </MemoryRouter>
+    </QueryClientProvider>,
   );
   return { user, post };
 }
@@ -126,7 +142,7 @@ describe('Các trang tài khoản', () => {
     await user.type(screen.getByLabelText(/^Mật khẩu\s*\*?$/i), TEST_PASSWORD);
     await user.type(screen.getByLabelText(/^Xác nhận mật khẩu/i), TEST_PASSWORD);
     await user.click(screen.getByRole('button', { name: 'Tạo tài khoản' }));
-    expect(await screen.findByRole('heading', { name: /Đặt vé xem phim và soát vé trực tuyến/ })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: /Tối nay xem gì\?/ })).toBeInTheDocument();
     expect(post).toHaveBeenNthCalledWith(2, '/auth/register', {
       email: TEST_EMAIL,
       otp: TEST_OTP,

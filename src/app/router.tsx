@@ -9,9 +9,11 @@ import { StaffLayout } from '../shared/layouts/StaffLayout';
 import {
   FeaturePlaceholderPage,
   ForbiddenPage,
-  HomePlaceholderPage,
   NotFoundPage,
 } from './SystemPages';
+
+// Tách bundle Trang chủ để phần điều hướng khởi động nhanh hơn.
+const HomePage = lazy(() => import('../features/home/pages/HomePage'));
 
 // Tách bundle biểu mẫu để trang chủ không phải tải thư viện kiểm tra form ngay.
 const LoginPage = lazy(() => import('../features/auth/pages/LoginPage'));
@@ -44,7 +46,7 @@ export function AppRouter() {
     <Routes>
       {/* Khu vực công khai của Khách hàng sử dụng PublicLayout (Light-First) */}
       <Route element={<PublicLayout />}>
-        <Route path="/" element={<HomePlaceholderPage />} />
+        <Route path="/" element={<HomePage />} />
         <Route
           path="/movies"
           element={

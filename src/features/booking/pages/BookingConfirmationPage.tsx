@@ -8,6 +8,7 @@ import { EmptyState } from '../../../shared/components/EmptyState';
 import { ErrorState } from '../../../shared/components/ErrorState';
 import { PageLoader } from '../../../shared/components/PageLoader';
 import { parsePublicId } from '../../../shared/utils/publicSchedule';
+import { checkoutHref, paymentResultHref } from '../../payment/services/paymentRoutes';
 import { getBookingData, getBookingReceipt } from '../services/bookingApi';
 import type { CreatedBooking } from '../types/booking.types';
 
@@ -63,7 +64,19 @@ function ReceiptContent({ bookingId, userId }: { bookingId: number; userId: numb
         </ul>
       )}
       {receipt && <p className="text-sm text-app-secondary">Đơn chưa được thanh toán. Bạn có thể lưu lại mã đơn.</p>}
-      <Link className="inline-block rounded-sm py-2 text-sm font-semibold text-brand focus-visible:outline-brand" to="/showtimes">Về lịch chiếu</Link>
+      {/* Đơn đang chờ mở màn chọn cổng; đơn đã kết thúc chỉ đọc kết quả. */}
+      <div className="flex flex-wrap items-center gap-3">
+        {receipt ? (
+          <Link to={checkoutHref(bookingId)} className="inline-flex min-h-11 items-center rounded-lg bg-brand px-4 text-sm font-semibold text-white hover:bg-brand-hover focus-visible:outline-brand">
+            Chọn phương thức thanh toán
+          </Link>
+        ) : order && (
+          <Link to={paymentResultHref(order.bookingCode)} className="inline-block rounded-sm py-2 text-sm font-semibold text-brand-text-light focus-visible:outline-brand">
+            Xem kết quả thanh toán
+          </Link>
+        )}
+        <Link className="inline-block rounded-sm py-2 text-sm font-semibold text-brand focus-visible:outline-brand" to="/showtimes">Về lịch chiếu</Link>
+      </div>
     </section>
   );
 }

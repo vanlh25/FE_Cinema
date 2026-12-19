@@ -24,6 +24,9 @@ const CinemaShowtimesPage = lazy(() => import('../features/showtimes/pages/Cinem
 // Cả ba bước dùng chung bộ khung; xác nhận đơn là route chỉ đọc riêng.
 const BookingPage = lazy(() => import('../features/booking/pages/BookingPage'));
 const BookingConfirmationPage = lazy(() => import('../features/booking/pages/BookingConfirmationPage'));
+// Hai trang riêng để callback từ cổng có thể mở trực tiếp trang kết quả.
+const PaymentCheckoutPage = lazy(() => import('../features/payment/pages/PaymentCheckoutPage'));
+const PaymentResultPage = lazy(() => import('../features/payment/pages/PaymentResultPage'));
 const CUSTOMER_ROLES = [EUserRole.CUSTOMER] as const;
 
 // Tách bundle biểu mẫu để trang chủ không phải tải thư viện kiểm tra form ngay.
@@ -122,6 +125,8 @@ export function AppRouter() {
           <Route path="/booking/concessions" element={<Suspense fallback={<PageLoader />}><BookingPage step="concessions" /></Suspense>} />
           <Route path="/booking/review" element={<Suspense fallback={<PageLoader />}><BookingPage step="review" /></Suspense>} />
           <Route path="/booking/confirmation" element={<Suspense fallback={<PageLoader />}><BookingConfirmationPage /></Suspense>} />
+          <Route path="/booking/payment" element={<Suspense fallback={<PageLoader />}><PaymentCheckoutPage /></Suspense>} />
+          <Route path="/booking/payment-result" element={<Suspense fallback={<PageLoader />}><PaymentResultPage /></Suspense>} />
         </Route>
 
         {/* Tuyến yêu cầu đã đăng nhập cho tài khoản Khách hàng / Thành viên */}

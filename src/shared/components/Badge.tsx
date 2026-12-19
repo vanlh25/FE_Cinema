@@ -1,11 +1,12 @@
 import type { HTMLAttributes, ReactNode } from 'react';
 import { cn } from '../../core/utils/formatters';
 
-// 7 biến thể ngữ nghĩa của nhãn trạng thái trên toàn hệ thống
+// 8 biến thể ngữ nghĩa của nhãn trạng thái trên toàn hệ thống (bổ sung couple cho Ghế Đôi Violet)
 export type BadgeVariant =
   | 'neutral'
   | 'brand'
   | 'vip'
+  | 'couple'
   | 'success'
   | 'warning'
   | 'danger'
@@ -32,6 +33,9 @@ const BADGE_VARIANT_STYLES: Record<BadgeVariant, string> = {
   brand: 'bg-surface-brand-soft text-surface-brand-text border border-brand/25',
   // Nhãn Vàng Amber chỉ dành riêng cho đánh giá sao, hạng thành viên & ghế VIP
   vip: 'bg-surface-vip-soft text-surface-vip-text border border-vip/30',
+  // Nhãn Tím Violet chỉ dành riêng cho hạng Ghế Đôi Sweetbox tách biệt hoàn toàn với màu Đỏ Đang chọn
+  couple:
+    'bg-surface-couple-soft text-surface-couple-text border border-seat-couple-border/35',
   // Nhãn xanh lục cho thanh toán thành công, vé hợp lệ
   success:
     'bg-surface-success-bg text-surface-success-text border border-surface-success-text/20',

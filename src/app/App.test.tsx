@@ -11,8 +11,8 @@ describe('App', () => {
     clearAccessToken();
   });
 
-  // Xác nhận màn hình trang chủ hiển thị đúng tiêu đề và liên kết tới /ui-preview
-  it('hiển thị trang chủ CinePulse với liên kết tới trang xem thử giao diện', () => {
+  // Xác nhận màn hình trang chủ hiển thị đúng tiêu đề và các liên kết chính
+  it('hiển thị trang chủ CinePulse với liên kết xem phim và đăng nhập', () => {
     // Render App bên trong MemoryRouter tại đường dẫn gốc '/'
     render(
       <MemoryRouter initialEntries={['/']}>
@@ -25,10 +25,13 @@ describe('App', () => {
     });
     // Khẳng định tiêu đề đã xuất hiện trên DOM
     expect(headingElement).toBeInTheDocument();
-    // Khẳng định nút điều hướng sang trang xem thử UI có mặt
+    // Khẳng định nút điều hướng sang danh sách phim và đăng nhập có mặt
     expect(
-      screen.getByRole('link', { name: /Xem giao diện hệ thống/i }),
-    ).toHaveAttribute('href', '/ui-preview');
+      screen.getByRole('link', { name: /Xem phim đang chiếu/i }),
+    ).toHaveAttribute('href', '/movies');
+    expect(
+      screen.getByRole('link', { name: /Đăng nhập tài khoản/i }),
+    ).toHaveAttribute('href', '/login');
   });
 
   // Xác nhận đường dẫn không tồn tại hiển thị trang 404 thân thiện

@@ -20,7 +20,7 @@ export interface IEmptyStateProps {
  * Component hiển thị trạng thái chưa có dữ liệu rõ ràng, có hướng dẫn hành động thay vì để khoảng trắng.
  *
  * @param props Chứa title, description, icon và nút action tùy chọn
- * @returns Khung EmptyState nhất quán trên cả Cinema Dark Mode và Ops Light Mode
+ * @returns Khung EmptyState nhất quán theo Gu A (Light-First) và khung phòng chiếu tối (theater)
  */
 export function EmptyState({
   title,

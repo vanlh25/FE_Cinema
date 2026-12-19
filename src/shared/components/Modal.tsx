@@ -32,8 +32,8 @@ export interface IModalProps {
   onClose: () => void;
   // Chiều rộng tối đa của hộp thoại
   size?: ModalSize;
-  // Chế độ nền Cinema Dark hoặc Ops Light áp dụng lên lớp Portal độc lập
-  surface?: 'cinema' | 'ops';
+  // Chế độ nền Sáng mặc định (light) hoặc Rạp tối Midnight Slate (theater) áp dụng lên lớp Portal độc lập
+  surface?: 'light' | 'theater';
   // Cho phép đóng hộp thoại khi bấm vào vùng nền mờ bên ngoài
   shouldCloseOnBackdrop?: boolean;
   // Nội dung bên trong thường gồm Modal.Header, Modal.Body và Modal.Footer
@@ -62,7 +62,7 @@ function ModalRoot({
   isOpen,
   onClose,
   size = 'md',
-  surface = 'cinema',
+  surface = 'light',
   shouldCloseOnBackdrop = true,
   children,
 }: IModalProps) {
@@ -133,7 +133,7 @@ function ModalRoot({
         data-surface={surface}
         className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6"
       >
-        {/* Lớp nền mờ tối phía sau, bấm vào sẽ đóng Modal nếu được cho phép */}
+        {/* Lớp nền mờ tối nhẹ phía sau, bấm vào sẽ đóng Modal nếu được cho phép */}
         <div
           aria-hidden="true"
           onClick={() => {
@@ -141,7 +141,7 @@ function ModalRoot({
               onClose();
             }
           }}
-          className="fixed inset-0 bg-black/70 backdrop-blur-[2px] transition-opacity duration-150"
+          className="fixed inset-0 bg-theater-bg/60 backdrop-blur-[2px] transition-opacity duration-150"
         />
 
         {/* Khung hộp thoại chính có giới hạn chiều cao và overscroll-behavior: contain */}
@@ -153,7 +153,7 @@ function ModalRoot({
           tabIndex={-1}
           className={cn(
             // Định vị nổi trên lớp nền mờ, bo góc 12px và viền theo surface hiện hành
-            'relative z-10 flex max-h-[90dvh] w-full flex-col overflow-hidden rounded-xl border border-surface-border bg-surface-elevated text-surface-text shadow-cinema-card',
+            'relative z-10 flex max-h-[90dvh] w-full flex-col overflow-hidden rounded-xl border border-surface-border bg-surface-elevated text-surface-text shadow-app-elevated',
             // Ngăn cuộn tràn sang trang chính và giữ focus-visible sạch sẽ
             'overscroll-contain focus:outline-none',
             // Kích thước chiều rộng tối đa theo prop size

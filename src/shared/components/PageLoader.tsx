@@ -2,8 +2,8 @@ import { Loader2 } from 'lucide-react';
 
 // Props của màn hình tải trung gian dùng cho React.Suspense và RouteGuard
 interface IPageLoaderProps {
-  // Chế độ nền khớp với khu vực đang chuyển trang (Dark cho Khách hàng, Light cho Staff/Admin)
-  surface?: 'cinema' | 'ops';
+  // Chế độ nền khớp với khu vực đang chuyển trang (mặc định light sáng sạch)
+  surface?: 'light' | 'theater';
   // Thông điệp ngắn mô tả trạng thái tải (kết thúc bằng dấu … chuẩn typography)
   label?: string;
 }
@@ -16,7 +16,7 @@ interface IPageLoaderProps {
  * @returns Khung tải toàn màn hình không gây nháy nền sai chế độ sáng/tối
  */
 export function PageLoader({
-  surface = 'cinema',
+  surface = 'light',
   label = 'Đang tải trang…',
 }: IPageLoaderProps) {
   // Render khung căn giữa với màu nền ăn khớp đúng surface hiện tại

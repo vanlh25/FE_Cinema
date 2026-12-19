@@ -1,0 +1,79 @@
+import { Link, useSearchParams } from 'react-router-dom';
+import { useAuth } from '../../../core/auth/useAuth';
+import { formatVietnamDateTime } from '../../../core/utils/formatters';
+import { EmptyState } from '../../../shared/components/EmptyState';
+import { ErrorState } from '../../../shared/components/ErrorState';
+import { PageLoader } from '../../../shared/components/PageLoader';
+import { parsePublicId } from '../../../shared/utils/publicSchedule';
+import { BookingClock } from '../components/BookingClock';
+import { BookingReview } from '../components/BookingReview';
+import { ConcessionSelection } from '../components/ConcessionSelection';
+import { SeatSelection } from '../components/SeatSelection';
+import { useBookingSeats } from '../hooks/useBookingSeats';
+import { bookingScope, readPendingSeats } from '../services/bookingDraft';
+import { bookingHref, type BookingStep } from '../services/bookingRoutes';
+
+// Tên các bước dùng thống nhất ở tiêu đề và thanh tiến trình.
+const steps: readonly { id: BookingStep; label: string }[] = [
+  { id: 'seats', label: 'Chọn ghế' },
+  { id: 'concessions', label: 'Bắp nước' },
+  { id: 'review', label: 'Xác nhận đơn' },
+];
+
+/** Phiên đặt thật chỉ bắt đầu khi ID đã hợp lệ và đã đăng nhập. */
+function BookingContent({ userId, showtimeId, step }: { userId: number; showtimeId: number; step: BookingStep }) {
+  const seatState = useBookingSeats(userId, showtimeId);
+  const scope = bookingScope(userId, showtimeId);
+  const hold = seatState.activeHold;
+  // Cùng một phiên giữ cho phép reload giỏ mà không trộn với lần giữ mới.
+  const holdKey = hold?.expiredAt ? hold.expiredAt + ':' + [...hold.seatIds].sort((a, b) => a - b).join(',') : '';
+  const pending = readPendingSeats(scope);
+  const showtime = seatState.showtime.data;
+  const shouldCheckHold = step !== 'seats' && !pending;
+  // Tải cấu trúc và quyền giữ trước khi cho truy cập lại các bước sau.
+  if (seatState.showtime.isPending || (shouldCheckHold && seatState.reservation.isPending)) return <PageLoader label="Đang tải phiên đặt vé…" />;
+  if (!showtime || seatState.showtime.isError) return <ErrorState title="Không thể tải suất chiếu" message={seatState.showtime.error?.message ?? 'Vui lòng thử lại.'} onRetry={() => void seatState.showtime.refetch()} />;
+  if (shouldCheckHold && seatState.reservation.isError) return <ErrorState title="Không thể xác nhận ghế đang giữ" message={seatState.reservation.error?.message ?? 'Vui lòng thử lại.'} onRetry={seatState.resync} />;
+  if (shouldCheckHold && !hold) {
+    return <EmptyState title="Bạn chưa giữ ghế hoặc phiên đã hết hạn" description="Hãy chọn và giữ ghế để tiếp tục." action={<Link className="font-semibold text-brand" to={bookingHref('seats', showtimeId)}>Quay lại chọn ghế</Link>} />;
+  }
+
+  // Không bắt đầu bước khác trong khi một yêu cầu tạo đơn chưa rõ kết quả.
+  if (pending && step !== 'review') {
+    return <EmptyState title="Cần kiểm tra đơn đang gửi" description="Xác minh đơn trước khi thay đổi ghế hoặc bắp nước." action={<Link className="font-semibold text-brand" to={bookingHref('review', showtimeId)}>Kiểm tra đơn</Link>} />;
+  }
+  const title = steps.find((item) => item.id === step)?.label;
+  return (
+    <div className="mx-auto max-w-7xl space-y-6 px-4 pb-14 pt-7 sm:px-6 sm:pt-10 lg:px-8">
+      <ol aria-label="Các bước đặt vé" className="flex flex-wrap gap-2 border-b border-app-border pb-4 text-sm font-medium">
+        {steps.map((item) => (
+          <li key={item.id} aria-current={item.id === step ? 'step' : undefined} className={item.id === step ? 'rounded-lg bg-brand-soft-light px-3 py-2 text-brand-text-light' : 'px-3 py-2 text-app-secondary'}>
+            {item.label}
+          </li>
+        ))}
+      </ol>
+      <header className="flex flex-wrap items-start justify-between gap-4">
+        <div className="min-w-0">
+          <h1 className="break-words text-3xl font-bold tracking-tight">{title}</h1>
+          <p className="mt-2 break-words text-sm text-app-secondary">{showtime.movie.title} · {showtime.room.name} · {formatVietnamDateTime(showtime.publicStartTime)}</p>
+        </div>
+        {hold?.expiredAt && <BookingClock expiredAt={hold.expiredAt} />}
+      </header>
+      {step === 'seats' && <SeatSelection showtime={showtime} seatState={seatState} />}
+      {step === 'concessions' && <ConcessionSelection key={holdKey} scope={scope} holdKey={holdKey} showtimeId={showtimeId} />}
+      {step === 'review' && <BookingReview showtime={showtime} hold={hold} scope={scope} holdKey={holdKey} onRefreshHold={seatState.resync} />}
+    </div>
+  );
+}
+
+/** Route được bảo vệ bởi CUSTOMER guard ở router, validate ID trước mọi request. */
+export default function BookingPage({ step }: { step: BookingStep }) {
+  const { user } = useAuth();
+  const [params] = useSearchParams();
+  const showtimeId = parsePublicId(params.get('showtimeId'));
+  if (!user || showtimeId === null) {
+    return <EmptyState title="Chưa chọn suất chiếu" action={<Link className="font-semibold text-brand" to="/showtimes">Xem lịch chiếu</Link>} />;
+  }
+  // Đổi tài khoản hoặc suất sẽ không tái dùng state bản nháp của suất trước.
+  return <BookingContent key={user.id + ':' + showtimeId} userId={user.id} showtimeId={showtimeId} step={step} />;
+}

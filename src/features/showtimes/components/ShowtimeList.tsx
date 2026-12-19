@@ -6,6 +6,7 @@ import { EmptyState } from '../../../shared/components/EmptyState';
 import { ErrorState } from '../../../shared/components/ErrorState';
 import { SkeletonBlock } from '../../../shared/components/Skeleton';
 import { labelScheduleDate } from '../../../shared/utils/publicSchedule';
+import { bookingHref } from '../../booking/services/bookingRoutes';
 import { FORMAT_LABELS, type PublicShowtime, type ShowtimeDays } from '../types/showtimes.types';
 
 // Khi tra theo phim, các nhóm là rạp; khi tra theo rạp, các nhóm là phim.
@@ -115,11 +116,23 @@ export function ShowtimeList({ mode, days, isPending, error, onRetry }: Showtime
                       <span className="min-w-11 text-xs font-medium text-app-secondary">{FORMAT_LABELS[format] ?? 'Khác'}</span>
                       <ul className="flex min-w-0 flex-wrap gap-2">
                         {showtimes.map((showtime) => (
-                          // Giữ showtime.id trong dữ liệu và DOM; P4.06 mới chuyển thành hành động chọn ghế.
-                          <li key={showtime.id} data-showtime-id={showtime.id} className="inline-flex max-w-full items-center gap-1.5 rounded-lg border border-app-border px-2.5 py-1.5 text-xs">
-                            <Clock3 className="h-3.5 w-3.5 shrink-0 text-app-muted" strokeWidth={1.75} aria-hidden="true" />
-                            <time dateTime={showtime.publicStartTime} className="shrink-0 font-mono font-tabular font-medium">{formatVietnamTime(showtime.publicStartTime)}</time>
-                            {showtime.room?.name && <span className="min-w-0 break-words text-app-secondary">{showtime.room.name}</span>}
+                          <li key={showtime.id} data-showtime-id={showtime.id} className="max-w-full">
+                            {Date.parse(showtime.publicStartTime) > Date.now() ? (
+                              <Link
+                                to={bookingHref('seats', showtime.id)}
+                                aria-label={'Chọn ghế lúc ' + formatVietnamTime(showtime.publicStartTime) + (showtime.room?.name ? ', ' + showtime.room.name : '')}
+                                className="inline-flex min-h-10 max-w-full items-center gap-1.5 rounded-lg border border-brand-soft-light px-2.5 py-1.5 text-xs font-semibold text-brand-text-light hover:bg-brand-soft-light focus-visible:outline-brand"
+                              >
+                                <Clock3 className="h-3.5 w-3.5 shrink-0" strokeWidth={1.75} aria-hidden="true" />
+                                <time dateTime={showtime.publicStartTime} className="shrink-0 font-mono font-tabular">{formatVietnamTime(showtime.publicStartTime)}</time>
+                                {showtime.room?.name && <span className="min-w-0 break-words">{showtime.room.name}</span>}
+                              </Link>
+                            ) : (
+                              <span className="inline-flex min-h-10 items-center gap-1.5 rounded-lg border border-app-border px-2.5 py-1.5 text-xs text-app-muted">
+                                <time dateTime={showtime.publicStartTime} className="font-mono font-tabular">{formatVietnamTime(showtime.publicStartTime)}</time>
+                                <span>Đã qua giờ</span>
+                              </span>
+                            )}
                           </li>
                         ))}
                       </ul>

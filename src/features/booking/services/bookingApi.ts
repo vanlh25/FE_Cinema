@@ -1,0 +1,73 @@
+import { httpClient, unwrapApiData } from '../../../core/api/httpClient';
+import type { IApiResponse } from '../../../core/types/api.types';
+import type {
+  BookingReceipt, BookingShowtime, CheckedPromotion, ConcessionProduct,
+  CreateBookingRequest, CreatedBooking, LoyaltyInfo, SeatAvailability, SeatReservation,
+} from '../types/booking.types';
+
+/** Tất cả request đặt vé đi qua HTTP client dùng chung. */
+export async function getBookingData<T>(path: string, signal?: AbortSignal) {
+  // Truyền tín hiệu hủy của TanStack Query cho các request đọc.
+  return unwrapApiData((await httpClient.get<IApiResponse<T>>(path, { signal })).data);
+}
+
+// Snapshot suất, trạng thái công khai và phiên cá nhân có cache khác nhau.
+export const getSeatMap = (id: number, signal: AbortSignal) => getBookingData<BookingShowtime>('/showtimes/' + id, signal);
+export const getAvailability = (id: number, signal: AbortSignal) => getBookingData<SeatAvailability>('/bookings/showtime/' + id + '/seats', signal);
+export const getMyHold = (id: number, signal: AbortSignal) => getBookingData<SeatReservation>('/bookings/showtime/' + id + '/my-hold', signal);
+export const getLoyalty = (signal: AbortSignal) => getBookingData<LoyaltyInfo>('/users/loyalty-info', signal);
+export const getBookingReceipt = (id: number, signal: AbortSignal) => getBookingData<BookingReceipt>('/payments/prepare/' + id, signal);
+
+/** Đọc hết trang bắp nước công khai, gồm cả hàng hết tồn để kiểm tra giỏ cũ. */
+export async function getConcessions(signal: AbortSignal) {
+  // Map loại mục trùng nếu catalog thay đổi giữa hai trang.
+  const items = new Map<number, ConcessionProduct>();
+  let lastPage = 1;
+  for (let page = 1; page <= lastPage; page += 1) {
+    // Trần phân trang theo DTO backend.
+    const { data } = await httpClient.get<IApiResponse<ConcessionProduct[]>>('/concessions', {
+      params: { page, pageSize: 100 },
+      signal,
+    });
+    // API mặc định chỉ nạp hàng đang bán.
+    for (const item of unwrapApiData(data)) if (item.isActive) items.set(item.id, item);
+    lastPage = data.pagination?.totalPages ?? page;
+  }
+  return [...items.values()];
+}
+
+/** Yêu cầu giữ cả nhóm ghế trong một lần, không tự ghi trạng thái thành công. */
+export async function reserveSeats(showtimeId: number, seatIds: number[]) {
+  const { data } = await httpClient.post<IApiResponse<SeatReservation>>('/bookings/hold-seats', { showtimeId, seatIds });
+  return unwrapApiData(data);
+}
+
+/** Nhả ghế theo chủ sở hữu xác thực ở backend. */
+export async function releaseBookingSeats(showtimeId: number, seatIds: number[]) {
+  await httpClient.post('/bookings/release-seats', { showtimeId, seatIds });
+}
+
+/** Kiểm tra mã cho đúng phim trước khi tạo đơn. */
+export async function checkBookingPromotion(code: string, movieId: number) {
+  const { data } = await httpClient.post<IApiResponse<CheckedPromotion>>('/promotions/check-promotion', { code, movieId });
+  return unwrapApiData(data);
+}
+
+/** Tạo đơn, không gọi POST checkout hay cổng thanh toán. */
+export async function createBooking(request: CreateBookingRequest) {
+  const { data } = await httpClient.post<IApiResponse<CreatedBooking>>('/bookings', request);
+  return unwrapApiData(data);
+}
+
+/** Tìm đơn đang chờ có đúng suất và nhóm ghế, dùng khi phản hồi tạo đơn bị gián đoạn. */
+export async function recoverPendingBooking(showtimeId: number, seatIds: number[]) {
+  // Chỉ đọc lịch sử của tài khoản hiện tại, các đơn mới nhất ở trang đầu.
+  const orders = await getBookingData<CreatedBooking[]>('/bookings/my-bookings?page=1&pageSize=20');
+  // Dùng cùng tập ghế, không so sánh thứ tự từ server.
+  const expected = new Set(seatIds);
+  return orders.find((order) => order.showtimeId === showtimeId
+    && order.status === 'PENDING'
+    && Date.parse(order.expiredAt) > Date.now()
+    && order.seatHolds.length === expected.size
+    && order.seatHolds.every((seat) => expected.has(seat.seatId)));
+}

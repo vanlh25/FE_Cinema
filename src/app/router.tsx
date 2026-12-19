@@ -15,6 +15,9 @@ import {
 // Tách bundle Trang chủ để phần điều hướng khởi động nhanh hơn.
 const HomePage = lazy(() => import('../features/home/pages/HomePage'));
 
+// Chỉ tải bộ lọc và mã danh sách khi người dùng mở mục Phim chiếu rạp.
+const MoviesPage = lazy(() => import('../features/movies/pages/MoviesPage'));
+
 // Tách bundle biểu mẫu để trang chủ không phải tải thư viện kiểm tra form ngay.
 const LoginPage = lazy(() => import('../features/auth/pages/LoginPage'));
 // Chỉ tải trang đăng ký khi người dùng mở đường dẫn tương ứng.
@@ -50,10 +53,10 @@ export function AppRouter() {
         <Route
           path="/movies"
           element={
-            <FeaturePlaceholderPage
-              title="Danh sách phim chiếu rạp"
-              description="Trang tìm kiếm và lọc phim theo thể loại, trạng thái đang chiếu và sắp chiếu đang được kết nối dữ liệu."
-            />
+            // Giữ header và footer công khai trong lúc tải mã của trang phim.
+            <Suspense fallback={<PageLoader label="Đang mở danh sách phim…" />}>
+              <MoviesPage />
+            </Suspense>
           }
         />
         <Route

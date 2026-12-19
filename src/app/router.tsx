@@ -1,6 +1,8 @@
-import { Route, Routes } from 'react-router-dom';
+import { lazy, Suspense } from 'react';
+import { Link, Outlet, Route, Routes } from 'react-router-dom';
 import { GuestOnlyRoute, ProtectedRoute } from '../core/auth/RouteGuards';
 import { EUserRole } from '../core/types/auth.types';
+import { PageLoader } from '../shared/components/PageLoader';
 import { AdminLayout } from '../shared/layouts/AdminLayout';
 import { PublicLayout } from '../shared/layouts/PublicLayout';
 import { StaffLayout } from '../shared/layouts/StaffLayout';
@@ -10,6 +12,24 @@ import {
   HomePlaceholderPage,
   NotFoundPage,
 } from './SystemPages';
+
+// Tách bundle biểu mẫu để trang chủ không phải tải thư viện kiểm tra form ngay.
+const LoginPage = lazy(() => import('../features/auth/pages/LoginPage'));
+// Chỉ tải trang đăng ký khi người dùng mở đường dẫn tương ứng.
+const RegisterPage = lazy(() => import('../features/auth/pages/RegisterPage'));
+// Hai thao tác mật khẩu vẫn có URL riêng và có thể tải độc lập.
+const ForgotPasswordPage = lazy(() => import('../features/auth/pages/ForgotPasswordPage'));
+const ChangePasswordPage = lazy(() => import('../features/auth/pages/ChangePasswordPage'));
+
+/** Giữ khung điều hướng công khai trong lúc tải mã của biểu mẫu tài khoản. */
+function AuthRouteOutlet() {
+  // Chỉ phần nội dung xác thực dùng fallback này, không ảnh hưởng route ngoài phạm vi.
+  return (
+    <Suspense fallback={<PageLoader label="Đang tải biểu mẫu…" />}>
+      <Outlet />
+    </Suspense>
+  );
+}
 
 /**
  * Hệ thống định tuyến trung tâm của FE_Cinema:
@@ -62,26 +82,18 @@ export function AppRouter() {
           }
         />
 
-        {/* Tuyến chỉ dành cho khách chưa đăng nhập */}
-        <Route element={<GuestOnlyRoute />}>
-          <Route
-            path="/login"
-            element={
-              <FeaturePlaceholderPage
-                title="Đăng nhập tài khoản"
-                description="Biểu mẫu đăng nhập và khôi phục mật khẩu bằng mã OTP sẽ được tích hợp ở bước tiếp theo."
-              />
-            }
-          />
-          <Route
-            path="/register"
-            element={
-              <FeaturePlaceholderPage
-                title="Đăng ký thành viên"
-                description="Biểu mẫu đăng ký tài khoản kèm xác thực OTP email sẽ được tích hợp ở bước tiếp theo."
-              />
-            }
-          />
+        {/* Chỉ các trang xác thực mới vào ranh giới tải riêng. */}
+        <Route element={<AuthRouteOutlet />}>
+          {/* Các trang này chỉ dành cho khách chưa có phiên hợp lệ. */}
+          <Route element={<GuestOnlyRoute />}>
+            <Route path="/login" element={<LoginPage />} />
+            <Route path="/register" element={<RegisterPage />} />
+            <Route path="/forgot-password" element={<ForgotPasswordPage />} />
+          </Route>
+          {/* Có phiên rồi mới được truy cập thao tác đổi mật khẩu. */}
+          <Route element={<ProtectedRoute />}>
+            <Route path="/account/change-password" element={<ChangePasswordPage />} />
+          </Route>
         </Route>
 
         {/* Tuyến yêu cầu đã đăng nhập cho tài khoản Khách hàng / Thành viên */}
@@ -101,6 +113,15 @@ export function AppRouter() {
               <FeaturePlaceholderPage
                 title="Hồ sơ cá nhân"
                 description="Thông tin cá nhân, điểm tích lũy và lịch sử thông báo sẽ hiển thị tại đây."
+                action={
+                  // Tính năng bảo mật đã dùng được dù phần hồ sơ đầy đủ chưa triển khai.
+                  <Link
+                    to="/account/change-password"
+                    className="inline-flex min-h-11 items-center rounded-lg bg-brand px-4 text-sm font-semibold text-white hover:bg-brand-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2"
+                  >
+                    Đổi mật khẩu
+                  </Link>
+                }
               />
             }
           />

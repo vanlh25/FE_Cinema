@@ -1,7 +1,7 @@
 import { Navigate, Outlet, useLocation } from 'react-router-dom';
 import { PageLoader } from '../../shared/components/PageLoader';
 import { EUserRole } from '../types/auth.types';
-import { getDefaultRouteByRole } from './authNavigation';
+import { getPostAuthRoute } from './authNavigation';
 import { useAuth } from './useAuth';
 
 // Props cho cổng bảo vệ route yêu cầu đăng nhập và kiểm tra phân quyền theo vai trò
@@ -39,7 +39,7 @@ export function ProtectedRoute({
       <Navigate
         to="/login"
         replace
-        state={{ from: `${location.pathname}${location.search}` }}
+        state={{ from: `${location.pathname}${location.search}${location.hash}` }}
       />
     );
   }
@@ -63,6 +63,8 @@ export function ProtectedRoute({
 export function GuestOnlyRoute() {
   // Đọc thông tin người dùng hiện tại từ AuthContext
   const { user, isInitializing } = useAuth();
+  // Lấy đích đã được ghi lại trước khi khách được chuyển sang đăng nhập.
+  const { state } = useLocation();
 
   // Chờ khôi phục phiên xong trước khi quyết định hiển thị form đăng nhập
   if (isInitializing) {
@@ -71,7 +73,7 @@ export function GuestOnlyRoute() {
 
   // Nếu đã đăng nhập rồi thì không cho ở lại trang đăng nhập mà chuyển về đúng không gian làm việc
   if (user) {
-    return <Navigate to={getDefaultRouteByRole(user.role)} replace />;
+    return <Navigate to={getPostAuthRoute(state, user.role)} replace />;
   }
 
   // Cho phép khách vãng lai xem trang đăng nhập / đăng ký

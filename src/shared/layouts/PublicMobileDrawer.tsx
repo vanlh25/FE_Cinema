@@ -74,6 +74,14 @@ export function PublicMobileDrawer({
             >
               Vé của tôi ({user.fullName})
             </Link>
+            {/* Cho thành viên mở phần bảo mật trực tiếp từ menu trên điện thoại. */}
+            <Link
+              to="/account/change-password"
+              onClick={onClose}
+              className="rounded-lg px-3 py-2 text-sm font-medium text-app-text hover:bg-app-subtle focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
+            >
+              Đổi mật khẩu
+            </Link>
             <Button
               variant="outline"
               size="sm"
@@ -85,15 +93,20 @@ export function PublicMobileDrawer({
           </>
         ) : (
           <div className="grid grid-cols-2 gap-2">
-            <Link to="/login" onClick={onClose}>
-              <Button variant="outline" size="sm" isFullWidth>
-                Đăng nhập
-              </Button>
+            {/* Mỗi lối vào chỉ có một điểm focus để bấm bằng bàn phím hoặc cảm ứng. */}
+            <Link
+              to="/login"
+              onClick={onClose}
+              className="inline-flex min-h-11 items-center justify-center rounded-lg border border-app-border-strong px-3 text-sm font-medium text-app-text hover:bg-app-subtle focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
+            >
+              Đăng nhập
             </Link>
-            <Link to="/register" onClick={onClose}>
-              <Button variant="primary" size="sm" isFullWidth>
-                Đăng ký
-              </Button>
+            <Link
+              to="/register"
+              onClick={onClose}
+              className="inline-flex min-h-11 items-center justify-center rounded-lg bg-brand px-3 text-sm font-medium text-white hover:bg-brand-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2"
+            >
+              Đăng ký
             </Link>
           </div>
         )}

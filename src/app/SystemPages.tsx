@@ -1,4 +1,5 @@
 import { ArrowLeft, Clapperboard, Lock, Ticket } from 'lucide-react';
+import type { ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { Button } from '../shared/components/Button';
 import { EmptyState } from '../shared/components/EmptyState';
@@ -56,6 +57,8 @@ interface IFeaturePlaceholderPageProps {
   title: string;
   // Mô tả ngắn gọn chức năng của màn hình
   description: string;
+  // Cho phép cung cấp một hành động đã dùng được trong phần này của ứng dụng.
+  action?: ReactNode;
 }
 
 /**
@@ -67,6 +70,7 @@ interface IFeaturePlaceholderPageProps {
 export function FeaturePlaceholderPage({
   title,
   description,
+  action,
 }: IFeaturePlaceholderPageProps) {
   // Render khung trạng thái chờ hoàn thiện dữ liệu kèm nút quay về trang chủ
   return (
@@ -74,7 +78,7 @@ export function FeaturePlaceholderPage({
       <EmptyState
         title={title}
         description={description}
-        action={
+        action={action ?? (
           <Link to="/">
             <Button
               variant="secondary"
@@ -84,7 +88,7 @@ export function FeaturePlaceholderPage({
               Quay về trang chủ
             </Button>
           </Link>
-        }
+        )}
       />
     </div>
   );

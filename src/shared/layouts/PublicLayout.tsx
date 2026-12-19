@@ -12,7 +12,6 @@ import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../core/auth/useAuth';
 import { EUserRole } from '../../core/types/auth.types';
 import { cn } from '../../core/utils/formatters';
-import { Button } from '../components/Button';
 import {
   PublicMobileDrawer,
   type IPublicNavItem,
@@ -183,10 +182,12 @@ export function PublicLayout() {
                 >
                   Đăng nhập
                 </Link>
-                <Link to="/register">
-                  <Button size="sm" variant="primary">
-                    Đăng ký
-                  </Button>
+                {/* Dùng link làm điểm bấm duy nhất thay vì lồng thêm một nút bên trong. */}
+                <Link
+                  to="/register"
+                  className="inline-flex h-9 items-center whitespace-nowrap rounded-lg bg-brand px-3 text-xs font-medium text-white transition-colors hover:bg-brand-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2"
+                >
+                  Đăng ký
                 </Link>
               </>
             )}

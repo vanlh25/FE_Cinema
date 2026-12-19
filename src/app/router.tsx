@@ -1,8 +1,6 @@
-import { lazy, Suspense } from 'react';
 import { Route, Routes } from 'react-router-dom';
 import { GuestOnlyRoute, ProtectedRoute } from '../core/auth/RouteGuards';
 import { EUserRole } from '../core/types/auth.types';
-import { PageLoader } from '../shared/components/PageLoader';
 import { AdminLayout } from '../shared/layouts/AdminLayout';
 import { PublicLayout } from '../shared/layouts/PublicLayout';
 import { StaffLayout } from '../shared/layouts/StaffLayout';
@@ -13,18 +11,10 @@ import {
   NotFoundPage,
 } from './SystemPages';
 
-// Lazy-load trang xem thử Design System để tách riêng thành chunk độc lập không nặng bundle chính
-const LazyUiPreviewPage = lazy(() =>
-  import('../features/ui-preview/UiPreviewPage').then((module) => ({
-    default: module.UiPreviewPage,
-  })),
-);
-
 /**
  * Hệ thống định tuyến trung tâm của FE_Cinema:
- * - Tách riêng 3 lớp layout Public (Dark), Staff (Light) và Admin (Light)
+ * - Tách riêng 3 lớp layout Public, Staff và Admin theo Gu A (Light-First đồng nhất)
  * - Áp dụng ProtectedRoute / GuestOnlyRoute theo đúng 3 vai trò CUSTOMER, STAFF, ADMIN
- * - Áp dụng React.lazy + Suspense cho các trang nặng nhằm tối ưu tốc độ tải ban đầu
  *
  * @returns Cây định tuyến React Router v7 đầy đủ
  */
@@ -32,17 +22,7 @@ export function AppRouter() {
   // Khai báo toàn bộ nhánh định tuyến của ứng dụng Web
   return (
     <Routes>
-      {/* Tuyến đường xem thử trực quan Design System trên localhost */}
-      <Route
-        path="/ui-preview"
-        element={
-          <Suspense fallback={<PageLoader surface="cinema" />}>
-            <LazyUiPreviewPage />
-          </Suspense>
-        }
-      />
-
-      {/* Khu vực công khai của Khách hàng sử dụng PublicLayout (Cinema Dark Mode) */}
+      {/* Khu vực công khai của Khách hàng sử dụng PublicLayout (Light-First) */}
       <Route element={<PublicLayout />}>
         <Route path="/" element={<HomePlaceholderPage />} />
         <Route
@@ -105,7 +85,7 @@ export function AppRouter() {
         </Route>
 
         {/* Tuyến yêu cầu đã đăng nhập cho tài khoản Khách hàng / Thành viên */}
-        <Route element={<ProtectedRoute surface="cinema" />}>
+        <Route element={<ProtectedRoute surface="light" />}>
           <Route
             path="/account/tickets"
             element={
@@ -132,7 +112,7 @@ export function AppRouter() {
         element={
           <ProtectedRoute
             allowedRoles={[EUserRole.STAFF, EUserRole.ADMIN]}
-            surface="ops"
+            surface="light"
           />
         }
       >
@@ -170,7 +150,7 @@ export function AppRouter() {
       {/* Khu vực Quản trị viên (chỉ ADMIN) dùng AdminLayout (Clean Light Mode) */}
       <Route
         element={
-          <ProtectedRoute allowedRoles={[EUserRole.ADMIN]} surface="ops" />
+          <ProtectedRoute allowedRoles={[EUserRole.ADMIN]} surface="light" />
         }
       >
         <Route path="/admin" element={<AdminLayout />}>

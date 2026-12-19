@@ -1,6 +1,6 @@
 import { httpClient, unwrapApiData } from '../../../core/api/httpClient';
 import { AppApiError, type IApiResponse } from '../../../core/types/api.types';
-import type { MovieListItem, MovieListQuery, MovieListResult } from '../types/movies.types';
+import type { MovieDetail, MovieListItem, MovieListQuery, MovieListResult } from '../types/movies.types';
 import { serializeMovieQuery } from './movieListParams';
 
 /**
@@ -26,4 +26,12 @@ export async function fetchMovies(query: MovieListQuery, signal: AbortSignal): P
   }
   // Không làm mất metadata khi bóc lớp ApiResponse.
   return { movies, pagination: data.pagination };
+}
+
+/** Lấy thông tin chi tiết từ endpoint công khai, không dựa vào cache danh sách. */
+export async function fetchMovieDetail(movieId: number, signal: AbortSignal) {
+  // movieId đã được kiểm tra ở route; tín hiệu hủy đi thẳng đến Axios.
+  const response = await httpClient.get<IApiResponse<MovieDetail>>('/movies/get-movie/' + movieId, { signal });
+  // Dùng cùng cách bóc response và chuẩn hóa lỗi với danh sách.
+  return unwrapApiData(response.data);
 }

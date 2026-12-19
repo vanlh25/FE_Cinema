@@ -17,6 +17,10 @@ const HomePage = lazy(() => import('../features/home/pages/HomePage'));
 
 // Chỉ tải bộ lọc và mã danh sách khi người dùng mở mục Phim chiếu rạp.
 const MoviesPage = lazy(() => import('../features/movies/pages/MoviesPage'));
+// Tách trang chi tiết và mã trình phát khỏi danh sách.
+const MovieDetailPage = lazy(() => import('../features/movies/pages/MovieDetailPage'));
+// Tải danh mục rạp và lịch chỉ khi mở màn tra cứu lịch.
+const CinemaShowtimesPage = lazy(() => import('../features/showtimes/pages/CinemaShowtimesPage'));
 
 // Tách bundle biểu mẫu để trang chủ không phải tải thư viện kiểm tra form ngay.
 const LoginPage = lazy(() => import('../features/auth/pages/LoginPage'));
@@ -60,12 +64,19 @@ export function AppRouter() {
           }
         />
         <Route
+          path="/movies/:movieId"
+          element={
+            <Suspense fallback={<PageLoader label="Đang mở chi tiết phim…" />}>
+              <MovieDetailPage />
+            </Suspense>
+          }
+        />
+        <Route
           path="/showtimes"
           element={
-            <FeaturePlaceholderPage
-              title="Lịch chiếu theo rạp"
-              description="Trang tra cứu lịch chiếu theo từng rạp và khung giờ trong ngày đang được chuẩn bị."
-            />
+            <Suspense fallback={<PageLoader label="Đang mở lịch chiếu…" />}>
+              <CinemaShowtimesPage />
+            </Suspense>
           }
         />
         <Route

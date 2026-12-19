@@ -91,6 +91,8 @@ export interface BookingReceipt {
   totalAmount: number | string;
   discountAmount: number | string;
   expiredAt: string;
+  // Số giây do server tính khi đọc prepare, tránh lệch đồng hồ thiết bị.
+  secondsRemaining?: number;
 }
 
 // Trạng thái kiểm tra mã chỉ là sơ bộ, backend vẫn xác nhận khi tạo đơn.

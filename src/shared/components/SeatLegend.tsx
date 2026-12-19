@@ -83,7 +83,7 @@ export function SeatLegend({ className }: ISeatLegendProps) {
     <ul
       aria-label="Chú thích trạng thái ghế"
       className={cn(
-        'flex flex-wrap items-center justify-center gap-x-5 gap-y-2.5 text-xs text-cinema-secondary',
+        'flex flex-wrap items-center justify-center gap-x-5 gap-y-2.5 text-xs text-theater-secondary',
         className,
       )}
     >

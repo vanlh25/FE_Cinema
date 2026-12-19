@@ -36,14 +36,14 @@ export function StaffLayout() {
     navigate('/login');
   };
 
-  // Render không gian làm việc Staff ở chế độ Clean Light Mode
+  // Render không gian làm việc Staff ở chế độ Light-First thống nhất toàn hệ thống
   return (
     <div
-      data-surface="ops"
-      className="flex min-h-[100dvh] flex-col bg-admin-bg text-admin-text"
+      data-surface="light"
+      className="flex min-h-[100dvh] flex-col bg-app-bg text-app-text"
     >
       {/* Thanh điều hướng quầy vé sạch sẽ, tương phản cao và cố định trên đỉnh */}
-      <header className="sticky top-0 z-30 border-b border-admin-border bg-admin-surface">
+      <header className="sticky top-0 z-30 border-b border-app-border bg-app-surface">
         <div className="mx-auto flex min-h-16 max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-2 sm:px-6 lg:px-8">
           {/* Khu vực logo và nhãn cổng Quầy vé */}
           <div className="flex items-center gap-3">
@@ -60,7 +60,7 @@ export function StaffLayout() {
               </span>
               <span
                 translate="no"
-                className="text-base font-bold tracking-tight text-admin-text"
+                className="text-base font-bold tracking-tight text-app-text"
               >
                 CinePulse
               </span>
@@ -73,7 +73,7 @@ export function StaffLayout() {
           {/* Thanh chuyển nhanh giữa 3 tác vụ chính của nhân viên */}
           <nav
             aria-label="Điều hướng nhân viên quầy vé"
-            className="flex items-center gap-1 overflow-x-auto"
+            className="no-scrollbar flex items-center gap-1 overflow-x-auto"
           >
             {STAFF_NAV_ITEMS.map((item) => {
               // Gán component icon từ danh sách để render trong JSX
@@ -87,8 +87,8 @@ export function StaffLayout() {
                       'inline-flex items-center gap-2 whitespace-nowrap rounded-lg px-3.5 py-2 text-sm font-medium transition-colors duration-150',
                       'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand',
                       isActive
-                        ? 'bg-brand-soft-light text-brand-text-light'
-                        : 'text-admin-secondary hover:bg-admin-subtle hover:text-admin-text',
+                        ? 'bg-brand-soft-light font-semibold text-brand-text-light'
+                        : 'text-app-secondary hover:bg-app-subtle hover:text-app-text',
                     )
                   }
                 >
@@ -107,10 +107,10 @@ export function StaffLayout() {
           <div className="flex items-center gap-3">
             {user && (
               <div className="hidden text-right sm:block">
-                <p className="text-sm font-medium leading-tight text-admin-text">
+                <p className="text-sm font-medium leading-tight text-app-text">
                   {user.fullName}
                 </p>
-                <p className="text-xs text-admin-muted">{user.email}</p>
+                <p className="text-xs text-app-muted">{user.email}</p>
               </div>
             )}
             <Button

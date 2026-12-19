@@ -8,8 +8,8 @@ import { useAuth } from './useAuth';
 interface IProtectedRouteProps {
   // Danh sách vai trò được phép truy cập (nếu bỏ trống thì mọi tài khoản đã đăng nhập đều vào được)
   allowedRoles?: readonly EUserRole[];
-  // Chế độ nền loading tương ứng khu vực Public (cinema) hay Staff/Admin (ops)
-  surface?: 'cinema' | 'ops';
+  // Chế độ nền loading mặc định theo Gu A Light-First
+  surface?: 'light' | 'theater';
 }
 
 /**
@@ -21,7 +21,7 @@ interface IProtectedRouteProps {
  */
 export function ProtectedRoute({
   allowedRoles,
-  surface = 'cinema',
+  surface = 'light',
 }: IProtectedRouteProps) {
   // Đọc thông tin người dùng và trạng thái khởi tạo phiên từ AuthContext
   const { user, isInitializing } = useAuth();
@@ -66,7 +66,7 @@ export function GuestOnlyRoute() {
 
   // Chờ khôi phục phiên xong trước khi quyết định hiển thị form đăng nhập
   if (isInitializing) {
-    return <PageLoader surface="cinema" label="Đang tải dữ liệu phiên…" />;
+    return <PageLoader surface="light" label="Đang tải dữ liệu phiên…" />;
   }
 
   // Nếu đã đăng nhập rồi thì không cho ở lại trang đăng nhập mà chuyển về đúng không gian làm việc

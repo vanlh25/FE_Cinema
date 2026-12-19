@@ -28,7 +28,7 @@ interface IPublicMobileDrawerProps {
 }
 
 /**
- * Menu điều hướng di động tách riêng khỏi PublicLayout giúp giữ mỗi component gọn dưới 250 dòng code thực.
+ * Menu điều hướng di động nền sáng sạch tách riêng khỏi PublicLayout.
  *
  * @param props Danh sách link, trạng thái đăng nhập và các callback đóng/đăng xuất
  * @returns Khung menu di động hiển thị trên màn hình nhỏ hơn 1024px
@@ -40,9 +40,9 @@ export function PublicMobileDrawer({
   onClose,
   onLogout,
 }: IPublicMobileDrawerProps) {
-  // Render khung menu thả xuống cùng nút tài khoản gọn gàng
+  // Render khung menu thả xuống đồng bộ bề mặt Light-First
   return (
-    <div className="border-b border-cinema-border bg-cinema-surface px-4 pb-4 pt-2 lg:hidden">
+    <div className="border-b border-app-border bg-app-surface px-4 pb-4 pt-2 shadow-app-card lg:hidden">
       <nav aria-label="Điều hướng di động" className="flex flex-col gap-1">
         {navItems.map((item) => (
           <NavLink
@@ -54,8 +54,8 @@ export function PublicMobileDrawer({
               cn(
                 'rounded-lg px-3 py-2.5 text-sm font-medium transition-colors duration-150',
                 isActive
-                  ? 'bg-cinema-elevated text-cinema-text'
-                  : 'text-cinema-secondary hover:bg-cinema-elevated/60 hover:text-cinema-text',
+                  ? 'bg-brand-soft-light font-semibold text-brand-text-light'
+                  : 'text-app-secondary hover:bg-app-subtle hover:text-app-text',
               )
             }
           >
@@ -64,13 +64,13 @@ export function PublicMobileDrawer({
         ))}
       </nav>
 
-      <div className="mt-3 flex flex-col gap-2 border-t border-cinema-border pt-3">
+      <div className="mt-3 flex flex-col gap-2 border-t border-app-border pt-3">
         {isAuthenticated && user ? (
           <>
             <Link
               to="/account/tickets"
               onClick={onClose}
-              className="rounded-lg px-3 py-2 text-sm font-medium text-cinema-text hover:bg-cinema-elevated"
+              className="rounded-lg px-3 py-2 text-sm font-medium text-app-text hover:bg-app-subtle"
             >
               Vé của tôi ({user.fullName})
             </Link>

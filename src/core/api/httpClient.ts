@@ -215,17 +215,21 @@ export const httpClient: AxiosInstance = axios.create({
 // Gắn Request Interceptor: tự động đính kèm Authorization Bearer token nếu đang có trong RAM
 httpClient.interceptors.request.use(
   (config: InternalAxiosRequestConfig) => {
+    // Chuẩn hóa đối tượng headers theo kiểu AxiosHeaders để tránh lỗi kiểu trong Axios v1
+    const headers = AxiosHeaders.from(config.headers);
+    // Nếu payload là FormData thì gỡ Content-Type mặc định để trình duyệt tự gắn boundary multipart
+    if (config.data instanceof FormData) {
+      headers.delete('Content-Type');
+    }
     // Đọc Access Token hiện tại từ RAM
     const token = getAccessToken();
     // Nếu có token thì gắn vào header Authorization
     if (token) {
-      // Chuẩn hóa đối tượng headers theo kiểu AxiosHeaders để tránh lỗi kiểu trong Axios v1
-      const headers = AxiosHeaders.from(config.headers);
       // Đặt header chuẩn Bearer <accessToken>
       headers.set('Authorization', `Bearer ${token}`);
-      // Gán lại headers đã cập nhật vào config request
-      config.headers = headers;
     }
+    // Gán lại headers đã cập nhật vào config request
+    config.headers = headers;
     // Trả về config đã sẵn sàng gửi lên server
     return config;
   },

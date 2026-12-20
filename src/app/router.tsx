@@ -41,6 +41,8 @@ const StaffPosPage = lazy(() => import('../features/pos/PosPage'));
 // Tải tách biệt khu vực quản trị để không làm nặng bundle khách hàng.
 const AdminDashboardPage = lazy(() => import('../features/admin-dashboard/pages/AdminDashboardPage'));
 const AdminMoviesPage = lazy(() => import('../features/admin-movies/pages/AdminMoviesPage'));
+const AdminCinemasPage = lazy(() => import('../features/admin-cinemas/pages/AdminCinemasPage'));
+const AdminCinemaRoomsPage = lazy(() => import('../features/admin-cinemas/pages/AdminCinemaRoomsPage'));
 
 // Tách bundle biểu mẫu để trang chủ không phải tải thư viện kiểm tra form ngay.
 const LoginPage = lazy(() => import('../features/auth/pages/LoginPage'));
@@ -206,6 +208,22 @@ export function AppRouter() {
             element={
               <Suspense fallback={<PageLoader label="Đang tải quản lý phim…" />}>
                 <AdminMoviesPage />
+              </Suspense>
+            }
+          />
+          <Route
+            path="cinemas"
+            element={
+              <Suspense fallback={<PageLoader label="Đang tải quản lý rạp…" />}>
+                <AdminCinemasPage />
+              </Suspense>
+            }
+          />
+          <Route
+            path="cinemas/:cinemaId/rooms"
+            element={
+              <Suspense fallback={<PageLoader label="Đang tải phòng chiếu…" />}>
+                <AdminCinemaRoomsPage />
               </Suspense>
             }
           />

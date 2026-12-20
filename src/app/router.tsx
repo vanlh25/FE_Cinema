@@ -38,6 +38,9 @@ const CUSTOMER_ROLES = [EUserRole.CUSTOMER] as const;
 const StaffCheckinPage = lazy(() => import('../features/staff/CheckinPage'));
 const StaffCheckinHistoryPage = lazy(() => import('../features/staff/CheckinHistoryPage'));
 const StaffPosPage = lazy(() => import('../features/pos/PosPage'));
+// Tải tách biệt khu vực quản trị để không làm nặng bundle khách hàng.
+const AdminDashboardPage = lazy(() => import('../features/admin-dashboard/pages/AdminDashboardPage'));
+const AdminMoviesPage = lazy(() => import('../features/admin-movies/pages/AdminMoviesPage'));
 
 // Tách bundle biểu mẫu để trang chủ không phải tải thư viện kiểm tra form ngay.
 const LoginPage = lazy(() => import('../features/auth/pages/LoginPage'));
@@ -193,10 +196,17 @@ export function AppRouter() {
           <Route
             index
             element={
-              <FeaturePlaceholderPage
-                title="Tổng quan thống kê doanh thu"
-                description="Biểu đồ doanh thu, tỷ lệ lấp đầy và hiệu suất phim sẽ hiển thị tại đây."
-              />
+              <Suspense fallback={<PageLoader label="Đang tải thống kê…" />}>
+                <AdminDashboardPage />
+              </Suspense>
+            }
+          />
+          <Route
+            path="movies"
+            element={
+              <Suspense fallback={<PageLoader label="Đang tải quản lý phim…" />}>
+                <AdminMoviesPage />
+              </Suspense>
             }
           />
           <Route

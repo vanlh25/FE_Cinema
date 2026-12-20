@@ -35,6 +35,7 @@ function renderProtectedScenario(
     isAuthenticated: user !== null,
     isInitializing: false,
     setSession: vi.fn(),
+    updateProfileIdentity: vi.fn(),
     clearSession: vi.fn(),
     logout: vi.fn(async () => undefined),
     refreshSession: vi.fn(async () => user),

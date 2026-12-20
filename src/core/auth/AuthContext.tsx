@@ -45,6 +45,13 @@ export function AuthProvider({ children }: IAuthProviderProps) {
     setUser(payload.user);
   }, []);
 
+  // Chỉ cập nhật đúng tài khoản đang mở nếu phản hồi từ lần lưu đến muộn.
+  const updateProfileIdentity = useCallback((profile: Pick<IAuthUser, 'id' | 'fullName' | 'phone'>) => {
+    setUser((current) => current?.id === profile.id
+      ? { ...current, fullName: profile.fullName, phone: profile.phone }
+      : current);
+  }, []);
+
   // Hàm dọn sạch toàn bộ trạng thái phiên cục bộ trên client
   const clearSession = useCallback(() => {
     // Xóa Access Token trong RAM và xóa cờ gợi ý phiên
@@ -136,11 +143,12 @@ export function AuthProvider({ children }: IAuthProviderProps) {
       isInitializing,
       // Các hàm thao tác phiên ổn định tham chiếu
       setSession,
+      updateProfileIdentity,
       clearSession,
       logout,
       refreshSession,
     }),
-    [user, isInitializing, setSession, clearSession, logout, refreshSession],
+    [user, isInitializing, setSession, updateProfileIdentity, clearSession, logout, refreshSession],
   );
 
   // Truyền giá trị AuthContext xuống toàn bộ cây ứng dụng con

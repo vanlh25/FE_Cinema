@@ -22,6 +22,11 @@ vi.mock('../home/services/homeService', () => ({
   })),
 }));
 
+// Các ca Auth không mở WebSocket hoặc đọc badge từ dịch vụ thật.
+vi.mock('../../core/socket/useNotificationSocket', () => ({
+  useNotificationSocket: () => ({ isConnected: false }),
+}));
+
 // Dữ liệu tổ chức kiểm thử không trỏ tới tài khoản hoặc phiên thật.
 const TEST_EMAIL = 'member@example.test';
 const TEST_PASSWORD = 'test-password';
@@ -40,6 +45,7 @@ function CurrentPath() {
 function openPage(path: string) {
   // API phải được cấu hình trong từng ca trước khi người dùng thực hiện thao tác.
   const post = vi.spyOn(httpClient, 'post');
+  vi.spyOn(httpClient, 'get').mockResolvedValue({ data: { success: true, data: { count: 0 } } });
   const user = userEvent.setup();
   render(
     <QueryClientProvider client={createAppQueryClient()}>

@@ -1,0 +1,52 @@
+import { readAccountData, readAccountPage } from './accountApi';
+
+// Chỉ khai báo phần payload công khai dùng ở khu vực vé khách hàng.
+export interface TicketShowtime {
+  publicStartTime: string;
+  movie?: { title: string };
+  room?: { name: string; cinema?: { name: string; address?: string } };
+}
+
+interface TicketSeat {
+  label?: string | null;
+  row: string;
+  number: number;
+}
+
+export interface AccountTicket {
+  id: number;
+  bookingId: number;
+  status: 'ACTIVE' | 'USED' | 'CANCELLED';
+  isCheckedIn: boolean;
+  checkedInAt?: string | null;
+  qrCode?: string | null;
+  price: number | string;
+  seat?: TicketSeat;
+  showtime?: TicketShowtime;
+  booking?: { bookingCode: string; status: AccountBooking['status'] };
+}
+
+export interface AccountBooking {
+  id: number;
+  bookingCode: string;
+  status: 'PENDING' | 'PAID' | 'CANCELLED' | 'EXPIRED';
+  createdAt: string;
+  expiredAt?: string | null;
+  totalAmount: number | string;
+  discountAmount: number | string;
+  showtime?: TicketShowtime;
+  seatHolds?: { seatId: number; seat?: TicketSeat }[];
+  tickets?: AccountTicket[];
+  bookingConcessions?: { productId: number; product?: { name: string }; quantity: number; subtotal: number | string }[];
+}
+
+// Danh sách dùng pagination; chi tiết dùng endpoint đã xác minh quyền ở backend.
+export const loadMyTickets = (page: number, signal: AbortSignal) => readAccountPage<AccountTicket>('/tickets/my-tickets', page, signal);
+export const loadTicket = (ticketId: number, signal: AbortSignal) => readAccountData<AccountTicket>('/tickets/' + ticketId, signal);
+export const loadMyBookings = (page: number, signal: AbortSignal) => readAccountPage<AccountBooking>('/bookings/my-bookings', page, signal);
+export const loadBookingDetail = (bookingId: number, signal: AbortSignal) => readAccountData<AccountBooking>('/bookings/' + bookingId, signal);
+
+/** Ưu tiên nhãn sơ đồ thật, không dùng ID ghế làm nhãn chỗ ngồi. */
+export function seatLabel(seat?: TicketSeat) {
+  return seat ? seat.label || seat.row + seat.number : 'Chưa rõ';
+}

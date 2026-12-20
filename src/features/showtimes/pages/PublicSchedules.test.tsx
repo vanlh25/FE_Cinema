@@ -137,7 +137,7 @@ describe('Chi tiết phim và lịch chiếu công khai', () => {
     expect(await screen.findByText('Chưa có suất chiếu')).toBeInTheDocument();
     const today = todayInVietnam();
     expect(today).toMatch(/^\d{4}-\d{2}-\d{2}$/);
-    expect(screen.getByLabelText('URL lịch')).toHaveTextContent('/showtimes?cinemaId=5&date=' + today);
+    await waitFor(() => expect(screen.getByLabelText('URL lịch')).toHaveTextContent('/showtimes?cinemaId=5&date=' + today));
     expect(get).toHaveBeenLastCalledWith('/showtimes/by-cinema/5', expect.objectContaining({ params: { fromDate: today, toDate: today } }));
   });
 });

@@ -38,7 +38,7 @@ function openPayment(path: string, isAuthenticated = true) {
     <QueryClientProvider client={client}>
       <AuthContext.Provider value={{
         user: isAuthenticated ? guest : null, isAuthenticated, isInitializing: false,
-        setSession: vi.fn(), clearSession: vi.fn(), logout: vi.fn(), refreshSession: vi.fn(),
+        setSession: vi.fn(), updateProfileIdentity: vi.fn(), clearSession: vi.fn(), logout: vi.fn(), refreshSession: vi.fn(),
       }}>
         <MemoryRouter initialEntries={[path]}><AppRouter /><LocationProbe /></MemoryRouter>
       </AuthContext.Provider>
@@ -62,9 +62,10 @@ describe('Thanh toán khách hàng', () => {
     gateway.mockClear();
     serverStatus = status;
     amount = receipt.totalAmount;
-    get = spyGet().mockImplementation(async (path) => path.startsWith('/payments/prepare/')
-      ? ok({ ...receipt, totalAmount: amount })
-      : ok(serverStatus));
+    get = spyGet().mockImplementation(async (path) => {
+      if (path === '/notifications/unread-count') return ok({ count: 0 });
+      return path.startsWith('/payments/prepare/') ? ok({ ...receipt, totalAmount: amount }) : ok(serverStatus);
+    });
     post = spyPost();
   });
   afterEach(() => vi.restoreAllMocks());
@@ -104,7 +105,7 @@ describe('Thanh toán khách hàng', () => {
     view.unmount();
     openPayment(resultPath, false);
     expect(await screen.findByRole('heading', { name: 'Đăng nhập' })).toBeInTheDocument();
-    expect(get).not.toHaveBeenCalled();
+    expect(get.mock.calls.some(([path]) => path.startsWith('/payments/'))).toBe(false);
   });
 
   it.each([

@@ -43,6 +43,7 @@ const AdminDashboardPage = lazy(() => import('../features/admin-dashboard/pages/
 const AdminMoviesPage = lazy(() => import('../features/admin-movies/pages/AdminMoviesPage'));
 const AdminCinemasPage = lazy(() => import('../features/admin-cinemas/pages/AdminCinemasPage'));
 const AdminCinemaRoomsPage = lazy(() => import('../features/admin-cinemas/pages/AdminCinemaRoomsPage'));
+const AdminShowtimesPage = lazy(() => import('../features/admin-showtimes/pages/AdminShowtimesPage'));
 
 // Tách bundle biểu mẫu để trang chủ không phải tải thư viện kiểm tra form ngay.
 const LoginPage = lazy(() => import('../features/auth/pages/LoginPage'));
@@ -224,6 +225,14 @@ export function AppRouter() {
             element={
               <Suspense fallback={<PageLoader label="Đang tải phòng chiếu…" />}>
                 <AdminCinemaRoomsPage />
+              </Suspense>
+            }
+          />
+          <Route
+            path="showtimes"
+            element={
+              <Suspense fallback={<PageLoader label="Đang tải quản lý suất chiếu…" />}>
+                <AdminShowtimesPage />
               </Suspense>
             }
           />

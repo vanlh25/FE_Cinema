@@ -63,19 +63,23 @@ function openAccount(path: string, isSignedIn = true) {
 }
 
 const spyGet = () => vi.spyOn(httpClient, 'get');
+const spyPost = () => vi.spyOn(httpClient, 'post');
 const spyPut = () => vi.spyOn(httpClient, 'put');
 const spyPatch = () => vi.spyOn(httpClient, 'patch');
 
 describe('Hồ sơ, vé và thông báo của khách hàng', () => {
   let get: ReturnType<typeof spyGet>;
+  let post: ReturnType<typeof spyPost>;
   let put: ReturnType<typeof spyPut>;
   let patch: ReturnType<typeof spyPatch>;
   let notifications: INotificationEvent[];
   let activeTicket: { status: string; isCheckedIn: boolean };
+  let pendingBookingStatus: 'PENDING' | 'CANCELLED' = 'PENDING';
   let forbidden = false;
 
   beforeEach(() => {
     forbidden = false;
+    pendingBookingStatus = 'PENDING';
     activeTicket = ticket;
     notifications = [notice(1, 'Thông báo đầu')];
     vi.mocked(toDataURL).mockClear();
@@ -94,9 +98,26 @@ describe('Hồ sơ, vé và thông báo của khách hàng', () => {
       }
       if (path === '/bookings/my-bookings') return ok([booking], 1);
       if (path === '/bookings/6') return ok(booking);
+      if (path === '/bookings/99') {
+        return ok({
+          ...booking,
+          id: 99,
+          bookingCode: 'BK-QA-99',
+          status: pendingBookingStatus,
+          expiredAt: '2099-01-02T12:00:00Z',
+          tickets: [],
+        });
+      }
       if (path === '/notifications/unread-count') return ok({ count: notifications.filter((item) => !item.isRead).length });
       if (path === '/notifications') return ok(notifications, 1);
       throw new Error('API thử chưa khai báo.');
+    });
+    post = spyPost().mockImplementation(async (path) => {
+      if (path === '/bookings/99/cancel') {
+        pendingBookingStatus = 'CANCELLED';
+        return ok(null);
+      }
+      throw new Error('POST thử chưa khai báo.');
     });
     put = spyPut().mockImplementation(async (_path, data) => ok({
       ...profile, ...(typeof data === 'object' && data !== null ? data : {}),
@@ -190,5 +211,20 @@ describe('Hồ sơ, vé và thông báo của khách hàng', () => {
     await user.click(screen.getByRole('button', { name: 'Đánh dấu đọc tất cả' }));
     expect(await screen.findByText('0 thông báo chưa đọc')).toBeInTheDocument();
     await waitFor(() => expect(patch).toHaveBeenCalledTimes(2));
+  });
+
+  it('cho phép khách hàng tự hủy đơn PENDING đang còn hạn qua hộp thoại xác nhận', async () => {
+    const { user } = openAccount('/account/bookings/99');
+    expect(await screen.findByText('BK-QA-99')).toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: 'Hủy đơn chờ thanh toán' }));
+    await user.click(screen.getByRole('button', { name: 'Xác nhận hủy đơn' }));
+
+    await waitFor(() => {
+      expect(post).toHaveBeenCalledWith('/bookings/99/cancel');
+    });
+    expect(
+      await screen.findByText(/Đã hủy đơn chờ thanh toán/),
+    ).toBeInTheDocument();
   });
 });

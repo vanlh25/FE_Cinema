@@ -17,11 +17,13 @@ vi.mock('../services/adminUsersService', async (importOriginal) => {
     ...actual,
     fetchAdminUsers: vi.fn(),
     updateAdminUserStatus: vi.fn(),
+    updateAdminUserRole: vi.fn(),
   };
 });
 
 const fetchUsersMock = vi.mocked(usersService.fetchAdminUsers);
 const updateStatusMock = vi.mocked(usersService.updateAdminUserStatus);
+const updateRoleMock = vi.mocked(usersService.updateAdminUserRole);
 
 const ADMIN_USER: IAuthUser = {
   id: 1,
@@ -69,6 +71,7 @@ describe('AdminUsersPage (P6.11)', () => {
   beforeEach(() => {
     fetchUsersMock.mockReset();
     updateStatusMock.mockReset();
+    updateRoleMock.mockReset();
 
     fetchUsersMock.mockResolvedValue({
       users: [
@@ -145,6 +148,39 @@ describe('AdminUsersPage (P6.11)', () => {
     });
     expect(
       await screen.findByText(/Đã khóa tài khoản "Trần Minh Nhân Viên"/),
+    ).toBeInTheDocument();
+  });
+
+  it('cho phép ADMIN chuyển vai trò STAFF về CUSTOMER qua modal xác nhận và không hiện nút đổi vai trò cho ADMIN', async () => {
+    updateRoleMock.mockResolvedValueOnce({
+      id: 9,
+      fullName: 'Trần Minh Nhân Viên',
+      email: 'staff9@cinepulse.test',
+      phone: '0988777666',
+      gender: null,
+      dateOfBirth: null,
+      role: EUserRole.CUSTOMER,
+      status: EUserStatus.ACTIVE,
+      loyaltyPoints: 2500,
+      createdAt: '2026-02-01T08:00:00+07:00',
+    });
+
+    const { user } = renderPage();
+    expect(await screen.findByText('Trần Minh Nhân Viên')).toBeInTheDocument();
+
+    // Chỉ tài khoản không phải ADMIN (#9) mới có nút đổi vai trò.
+    const roleButtons = screen.getAllByRole('button', { name: 'Về khách hàng' });
+    expect(roleButtons).toHaveLength(1);
+
+    await user.click(roleButtons[0]!);
+    const dialog = screen.getByRole('dialog');
+    await user.click(within(dialog).getByRole('button', { name: 'Xác nhận đổi vai trò' }));
+
+    await waitFor(() => {
+      expect(updateRoleMock).toHaveBeenCalledWith(9, EUserRole.CUSTOMER);
+    });
+    expect(
+      await screen.findByText(/Đã chuyển "Trần Minh Nhân Viên" về vai trò Khách hàng/),
     ).toBeInTheDocument();
   });
 });

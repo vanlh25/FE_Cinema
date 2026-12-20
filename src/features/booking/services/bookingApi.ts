@@ -59,6 +59,12 @@ export async function createBooking(request: CreateBookingRequest) {
   return unwrapApiData(data);
 }
 
+/** Chủ động hủy đơn đặt vé đang chờ thanh toán (PENDING) của chính khách hàng. */
+export async function cancelCustomerBooking(bookingId: number): Promise<void> {
+  // Backend xác minh quyền sở hữu đơn, nhả ghế Redis và hoàn điểm/voucher/tồn kho trong transaction.
+  await httpClient.post<IApiResponse<null>>(`/bookings/${bookingId}/cancel`);
+}
+
 /** Tìm đơn đang chờ có đúng suất và nhóm ghế, dùng khi phản hồi tạo đơn bị gián đoạn. */
 export async function recoverPendingBooking(showtimeId: number, seatIds: number[]) {
   // Chỉ đọc lịch sử của tài khoản hiện tại, các đơn mới nhất ở trang đầu.

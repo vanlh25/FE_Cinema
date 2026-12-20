@@ -23,6 +23,7 @@ interface AdminRoomSeatMapProps {
   error: unknown;
   onRetry: () => void;
   onRegenerateClick: (room: AdminRoom) => void;
+  onSeatClick: (room: AdminRoom, seat: AdminSeat) => void;
 }
 
 /**
@@ -37,6 +38,7 @@ export function AdminRoomSeatMap({
   error,
   onRetry,
   onRegenerateClick,
+  onSeatClick,
 }: AdminRoomSeatMapProps) {
   // Gom danh sách ghế theo từng hàng (A, B, C...) và sắp xếp đúng thứ tự cột tăng dần.
   const rows = useMemo(() => {
@@ -98,11 +100,13 @@ export function AdminRoomSeatMap({
         </Button>
       </div>
 
-      {/* Ghi chú minh bạch giới hạn hợp đồng API hiện tại: không tạo công tắc giả chỉ đổi UI */}
+      {/* Hướng dẫn thao tác bảo trì trực tiếp từng ghế trên sơ đồ */}
       <div className="mt-4 flex items-start gap-2.5 rounded-lg border border-app-border bg-app-bg px-3.5 py-2.5 text-xs text-app-secondary">
         <Info className="mt-0.5 h-4 w-4 shrink-0 text-surface-info-text" strokeWidth={1.75} aria-hidden="true" />
         <p className="leading-relaxed">
-          Sơ đồ ghế được cố định theo cấu hình loại phòng trên máy chủ. Hiện API chỉ hỗ trợ đổi trạng thái bảo trì ở cấp phòng chiếu và sinh lại toàn bộ sơ đồ khi phòng chưa có suất chiếu; thao tác khóa từng ghế lẻ sẽ được mở khi có endpoint tương ứng.
+          Nhấn trực tiếp vào từng ghế bên dưới để chuyển trạng thái <strong>Bảo trì</strong> hoặc{' '}
+          <strong>Mở lại</strong>. Hệ thống tự động chặn khóa bảo trì nếu ghế đã có vé bán hoặc đang
+          được giữ ở suất chiếu sắp tới.
         </p>
       </div>
 
@@ -162,23 +166,34 @@ export function AdminRoomSeatMap({
                       const label = seat.label || `${seat.row}${seat.number}`;
                       const isMaintenance = seat.status === 'MAINTENANCE';
                       return (
-                        <div
+                        <button
                           key={seat.id}
-                          title={isMaintenance ? `${label} — Đang bảo trì` : label}
+                          type="button"
+                          onClick={() => onSeatClick(room, seat)}
+                          title={
+                            isMaintenance
+                              ? `${label} — Đang bảo trì (nhấn để mở lại)`
+                              : `${label} — Hoạt động (nhấn để chuyển bảo trì)`
+                          }
+                          aria-label={
+                            isMaintenance
+                              ? `Ghế ${label} đang bảo trì, nhấn để mở lại`
+                              : `Ghế ${label} đang hoạt động, nhấn để bảo trì`
+                          }
                           className={cn(
-                            'relative flex h-8 items-center justify-center rounded-t-lg rounded-b-[4px] border font-mono text-[11px] font-medium tabular-nums select-none',
+                            'relative flex h-8 cursor-pointer items-center justify-center rounded-t-lg rounded-b-[4px] border font-mono text-[11px] font-medium tabular-nums select-none transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand',
                             isCoupleRoom ? 'w-16 gap-1' : 'w-8',
                             isMaintenance
-                              ? 'border-seat-sold-border bg-seat-sold-fill text-seat-sold-text'
+                              ? 'border-seat-sold-border bg-seat-sold-fill text-seat-sold-text hover:border-theater-border-strong'
                               : isCoupleRoom
-                                ? 'border-seat-couple-border bg-seat-couple-fill text-seat-couple-text'
+                                ? 'border-seat-couple-border bg-seat-couple-fill text-seat-couple-text hover:bg-seat-couple-hover-fill'
                                 : isVipRoom
-                                  ? 'border-seat-vip-border bg-seat-vip-fill text-seat-vip-text'
-                                  : 'border-seat-standard-border bg-seat-standard-fill text-seat-standard-text',
+                                  ? 'border-seat-vip-border bg-seat-vip-fill text-seat-vip-text hover:bg-seat-vip-hover-fill'
+                                  : 'border-seat-standard-border bg-seat-standard-fill text-seat-standard-text hover:bg-seat-standard-hover-fill',
                           )}
                         >
                           {isMaintenance ? (
-                            <Wrench className="h-3.5 w-3.5" strokeWidth={1.75} aria-label={`${label} bảo trì`} />
+                            <Wrench className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />
                           ) : (
                             <span>{label}</span>
                           )}
@@ -188,7 +203,7 @@ export function AdminRoomSeatMap({
                               className="absolute bottom-0.5 h-0.5 w-4 rounded-full bg-vip"
                             />
                           )}
-                        </div>
+                        </button>
                       );
                     })}
                   </div>

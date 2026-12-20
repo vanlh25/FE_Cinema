@@ -22,6 +22,9 @@ const MoviesPage = lazy(() => import('../features/movies/pages/MoviesPage'));
 const MovieDetailPage = lazy(() => import('../features/movies/pages/MovieDetailPage'));
 // Tải danh mục rạp và lịch chỉ khi mở màn tra cứu lịch.
 const CinemaShowtimesPage = lazy(() => import('../features/showtimes/pages/CinemaShowtimesPage'));
+// Tải tách biệt hai trang công khai Hệ thống rạp và Ưu đãi.
+const CinemasPage = lazy(() => import('../features/cinemas/pages/CinemasPage'));
+const PromotionsPage = lazy(() => import('../features/promotions/pages/PromotionsPage'));
 // Cả ba bước dùng chung bộ khung; xác nhận đơn là route chỉ đọc riêng.
 const BookingPage = lazy(() => import('../features/booking/pages/BookingPage'));
 const BookingConfirmationPage = lazy(() => import('../features/booking/pages/BookingConfirmationPage'));
@@ -110,19 +113,17 @@ export function AppRouter() {
         <Route
           path="/cinemas"
           element={
-            <FeaturePlaceholderPage
-              title="Hệ thống cụm rạp"
-              description="Thông tin địa chỉ, định dạng phòng chiếu IMAX, VIP và ghế đôi sẽ hiển thị tại đây."
-            />
+            <Suspense fallback={<PageLoader label="Đang tải hệ thống cụm rạp…" />}>
+              <CinemasPage />
+            </Suspense>
           }
         />
         <Route
           path="/promotions"
           element={
-            <FeaturePlaceholderPage
-              title="Ưu đãi & Khuyến mãi"
-              description="Danh sách mã giảm giá và chương trình ưu đãi thành viên sẽ hiển thị tại đây."
-            />
+            <Suspense fallback={<PageLoader label="Đang tải chương trình ưu đãi…" />}>
+              <PromotionsPage />
+            </Suspense>
           }
         />
 

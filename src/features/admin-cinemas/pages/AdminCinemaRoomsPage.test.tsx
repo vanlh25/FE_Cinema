@@ -23,6 +23,7 @@ vi.mock('../services/adminCinemasService', async (importOriginal) => {
     updateAdminRoom: vi.fn(),
     deleteAdminRoom: vi.fn(),
     regenerateRoomSeats: vi.fn(),
+    updateAdminSeatStatus: vi.fn(),
   };
 });
 
@@ -33,6 +34,7 @@ const createRoomMock = vi.mocked(adminCinemasService.createAdminRoom);
 const updateRoomMock = vi.mocked(adminCinemasService.updateAdminRoom);
 const deleteRoomMock = vi.mocked(adminCinemasService.deleteAdminRoom);
 const regenerateSeatsMock = vi.mocked(adminCinemasService.regenerateRoomSeats);
+const updateSeatStatusMock = vi.mocked(adminCinemasService.updateAdminSeatStatus);
 
 const ADMIN_USER: IAuthUser = {
   id: 1,
@@ -81,9 +83,10 @@ describe('AdminCinemaRoomsPage (P6.04)', () => {
     updateRoomMock.mockReset();
     deleteRoomMock.mockReset();
     regenerateSeatsMock.mockReset();
+    updateSeatStatusMock.mockReset();
   });
 
-  it('hiển thị phòng ghế đôi Sweetbox đúng bố cục, không có công tắc bảo trì ghế giả và xử lý 409 ROOM_IN_USE', async () => {
+  it('hiển thị phòng ghế đôi Sweetbox, cho phép bảo trì từng ghế lẻ và xử lý 409 ROOM_IN_USE / SEAT_IN_USE', async () => {
     fetchCinemaByIdMock.mockResolvedValue({
       id: 7,
       name: 'CinePulse Quận 1',
@@ -126,12 +129,47 @@ describe('AdminCinemaRoomsPage (P6.04)', () => {
 
     const user = renderCinemaRooms();
 
-    // Kiểm tra tên rạp, sơ đồ ghế đôi và ghi chú minh bạch về giới hạn API bảo trì ghế lẻ.
+    // Kiểm tra tên rạp, sơ đồ ghế đôi và nút thao tác bảo trì trực tiếp từng ghế lẻ.
     expect(await screen.findByText('Phòng chiếu — CinePulse Quận 1')).toBeInTheDocument();
     expect(await screen.findByText('A1')).toBeInTheDocument();
     expect(screen.getByText('Ghế đôi Sweetbox (rộng 2×)')).toBeInTheDocument();
-    expect(screen.getByLabelText('A2 bảo trì')).toBeInTheDocument();
-    expect(screen.queryByRole('switch')).not.toBeInTheDocument();
+    expect(
+      screen.getByRole('button', { name: 'Ghế A2 đang bảo trì, nhấn để mở lại' }),
+    ).toBeInTheDocument();
+
+    // Bấm vào ghế A1 đang hoạt động -> báo lỗi 409 SEAT_IN_USE khi ghế đang có vé bán ở suất sắp tới.
+    updateSeatStatusMock.mockRejectedValueOnce(
+      new AppApiError(
+        'Không thể chuyển ghế sang bảo trì vì ghế đang có vé đã bán hoặc đang được giữ ở suất chiếu sắp tới',
+        409,
+        'SEAT_IN_USE',
+      ),
+    );
+    await user.click(screen.getByRole('button', { name: 'Ghế A1 đang hoạt động, nhấn để bảo trì' }));
+    await user.click(screen.getByRole('button', { name: 'Chuyển sang bảo trì' }));
+    await waitFor(() => {
+      expect(updateSeatStatusMock).toHaveBeenCalledWith(21, 1, 'MAINTENANCE');
+    });
+    expect(
+      await screen.findByText(/Không thể chuyển ghế sang bảo trì vì ghế đang có vé đã bán/),
+    ).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Đóng' }));
+
+    // Bấm vào ghế A2 đang bảo trì -> mở lại thành công sang EMPTY.
+    updateSeatStatusMock.mockResolvedValueOnce({
+      id: 2,
+      roomId: 21,
+      row: 'A',
+      number: 2,
+      label: 'A2',
+      status: 'EMPTY',
+    });
+    await user.click(screen.getByRole('button', { name: 'Ghế A2 đang bảo trì, nhấn để mở lại' }));
+    await user.click(screen.getByRole('button', { name: 'Mở lại ghế' }));
+    await waitFor(() => {
+      expect(updateSeatStatusMock).toHaveBeenCalledWith(21, 2, 'EMPTY');
+    });
+    expect(await screen.findByText('Đã mở lại ghế A2 để hoạt động.')).toBeInTheDocument();
 
     // Đổi loại phòng -> hiện cảnh báo sinh lại ghế và báo lỗi 409 từ BE.
     await user.click(screen.getByRole('button', { name: 'Sửa phòng Phòng Couple 01' }));

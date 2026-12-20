@@ -1,11 +1,12 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { EUserStatus } from '../../../core/types/auth.types';
+import { EUserRole, EUserStatus } from '../../../core/types/auth.types';
 import {
   fetchAdminUsers,
   parseUserQuery,
   serializeUserQuery,
+  updateAdminUserRole,
   updateAdminUserStatus,
 } from '../services/adminUsersService';
 import type { AdminUserRecord, UserFilterPatch } from '../types/adminUsers.types';
@@ -21,8 +22,9 @@ export function useAdminUsers() {
   const [searchParams, setSearchParams] = useSearchParams();
   const query = useMemo(() => parseUserQuery(searchParams), [searchParams]);
 
-  // Tài khoản đang mở hộp thoại xác nhận khóa hoặc mở khóa.
+  // Tài khoản đang mở hộp thoại xác nhận khóa/mở khóa hoặc chuyển đổi vai trò.
   const [targetUser, setTargetUser] = useState<AdminUserRecord | null>(null);
+  const [roleTargetUser, setRoleTargetUser] = useState<AdminUserRecord | null>(null);
   const [feedbackMessage, setFeedbackMessage] = useState<string | null>(null);
 
   // Truy vấn danh sách người dùng theo bộ lọc URL.
@@ -60,6 +62,24 @@ export function useAdminUsers() {
     },
   });
 
+  // Mutation chuyển đổi vai trò giữa Khách hàng và Nhân viên (chỉ ADMIN).
+  const roleMutation = useMutation({
+    mutationFn: (input: { userId: number; nextRole: EUserRole.CUSTOMER | EUserRole.STAFF }) =>
+      updateAdminUserRole(input.userId, input.nextRole),
+    onSuccess: async (updated) => {
+      // Tải lại danh sách người dùng sau khi cập nhật vai trò trên máy chủ.
+      await queryClient.invalidateQueries({ queryKey: ADMIN_USERS_QUERY_KEY });
+      // Đóng hộp thoại xác nhận đổi vai trò.
+      setRoleTargetUser(null);
+      // Hiển thị thông báo kết quả rõ ràng kèm lưu ý thu hồi phiên cũ.
+      setFeedbackMessage(
+        updated.role === EUserRole.STAFF
+          ? `Đã cấp quyền Nhân viên cho "${updated.fullName}" và thu hồi phiên đăng nhập cũ.`
+          : `Đã chuyển "${updated.fullName}" về vai trò Khách hàng và thu hồi phiên đăng nhập cũ.`,
+      );
+    },
+  });
+
   const setFilters = (patch: UserFilterPatch) => {
     setSearchParams(serializeUserQuery({ ...query, ...patch, page: 1 }, searchParams));
   };
@@ -88,18 +108,35 @@ export function useAdminUsers() {
     setTargetUser(null);
   };
 
+  // Mở hộp thoại xác nhận đổi vai trò cho tài khoản được chọn.
+  const openRoleModal = (user: AdminUserRecord) => {
+    roleMutation.reset();
+    setRoleTargetUser(user);
+  };
+
+  // Đóng hộp thoại đổi vai trò khi không có yêu cầu đang gửi.
+  const closeRoleModal = () => {
+    if (roleMutation.isPending) return;
+    roleMutation.reset();
+    setRoleTargetUser(null);
+  };
+
   return {
     query,
     listQuery,
     isCorrectingPage,
     targetUser,
+    roleTargetUser,
     feedbackMessage,
     setFeedbackMessage,
     statusMutation,
+    roleMutation,
     setFilters,
     clearFilters,
     setPage,
     openStatusModal,
     closeStatusModal,
+    openRoleModal,
+    closeRoleModal,
   };
 }

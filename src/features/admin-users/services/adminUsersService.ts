@@ -90,9 +90,25 @@ export async function updateAdminUserStatus(
   userId: number,
   status: EUserStatus,
 ): Promise<AdminUserRecord> {
+  // Gửi trạng thái hoạt động mới tới endpoint chỉ dành cho quản trị viên.
   const response = await httpClient.put<IApiResponse<AdminUserRecord>>(
     `/users/${userId}/status`,
     { status },
   );
+  // Giải nén bản ghi người dùng sau khi máy chủ cập nhật thành công.
+  return unwrapApiData(response.data);
+}
+
+/** Chuyển đổi vai trò tài khoản giữa Khách hàng và Nhân viên qua PUT /users/:id/role (chỉ ADMIN). */
+export async function updateAdminUserRole(
+  userId: number,
+  role: EUserRole.CUSTOMER | EUserRole.STAFF,
+): Promise<AdminUserRecord> {
+  // Gửi vai trò mới tới máy chủ để cập nhật quyền và thu hồi phiên đăng nhập cũ.
+  const response = await httpClient.put<IApiResponse<AdminUserRecord>>(
+    `/users/${userId}/role`,
+    { role },
+  );
+  // Trả về bản ghi tài khoản mới nhất sau khi đổi vai trò.
   return unwrapApiData(response.data);
 }

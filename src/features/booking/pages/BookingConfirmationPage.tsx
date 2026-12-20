@@ -1,19 +1,28 @@
-import { useQuery } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { CheckCircle2, XCircle } from 'lucide-react';
+import { useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { useAuth } from '../../../core/auth/useAuth';
 import { AppApiError } from '../../../core/types/api.types';
 import { formatCurrencyVnd, formatVietnamDateTime } from '../../../core/utils/formatters';
 import { Badge } from '../../../shared/components/Badge';
+import { Button } from '../../../shared/components/Button';
 import { EmptyState } from '../../../shared/components/EmptyState';
 import { ErrorState } from '../../../shared/components/ErrorState';
 import { PageLoader } from '../../../shared/components/PageLoader';
 import { parsePublicId } from '../../../shared/utils/publicSchedule';
 import { checkoutHref, paymentResultHref } from '../../payment/services/paymentRoutes';
-import { getBookingData, getBookingReceipt } from '../services/bookingApi';
+import { CancelPendingBookingModal } from '../components/CancelPendingBookingModal';
+import { cancelCustomerBooking, getBookingData, getBookingReceipt } from '../services/bookingApi';
 import type { CreatedBooking } from '../types/booking.types';
 
 /** Xác nhận đơn đã tạo, tổng tiền lấy từ backend ngay cả khi reload. */
 function ReceiptContent({ bookingId, userId }: { bookingId: number; userId: number }) {
+  // Quản lý xác nhận hủy đơn PENDING và thông báo kết quả sau khi hủy.
+  const queryClient = useQueryClient();
+  const [isCancelModalOpen, setIsCancelModalOpen] = useState(false);
+  const [cancelNotice, setCancelNotice] = useState<string | null>(null);
+
   const result = useQuery({
     queryKey: ['booking-receipt', userId, bookingId],
     queryFn: async ({ signal }) => {
@@ -25,6 +34,21 @@ function ReceiptContent({ bookingId, userId }: { bookingId: number; userId: numb
         if (!(error instanceof AppApiError) || !['BOOKING_EXPIRED', 'BOOKING_NOT_PENDING'].includes(error.code)) throw error;
         return { receipt: null, order: await getBookingData<CreatedBooking>('/bookings/' + bookingId, signal) };
       }
+    },
+  });
+
+  // Gọi POST /bookings/:id/cancel khi khách muốn hủy ngay đơn vừa tạo.
+  const cancelMutation = useMutation({
+    mutationFn: () => cancelCustomerBooking(bookingId),
+    onSuccess: async () => {
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: ['booking-receipt', userId, bookingId] }),
+        queryClient.invalidateQueries({ queryKey: ['customer-booking', userId, bookingId] }),
+        queryClient.invalidateQueries({ queryKey: ['customer-bookings'] }),
+        queryClient.invalidateQueries({ queryKey: ['customer-loyalty'] }),
+      ]);
+      setIsCancelModalOpen(false);
+      setCancelNotice('Đã hủy đơn thành công. Ghế đang giữ, điểm và mã khuyến mãi đã được giải phóng.');
     },
   });
   if (result.isPending) return <PageLoader label="Đang xác nhận đơn với máy chủ…" />;
@@ -63,13 +87,37 @@ function ReceiptContent({ bookingId, userId }: { bookingId: number; userId: numb
           ))}
         </ul>
       )}
+      {cancelNotice && (
+        <div
+          role="status"
+          className="flex items-center gap-2 rounded-lg border border-surface-success-text/25 bg-surface-success-bg px-3.5 py-2.5 text-sm text-surface-success-text"
+        >
+          <CheckCircle2 className="h-4 w-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
+          <span>{cancelNotice}</span>
+        </div>
+      )}
       {receipt && <p className="text-sm text-app-secondary">Đơn chưa được thanh toán. Bạn có thể lưu lại mã đơn.</p>}
       {/* Đơn đang chờ mở màn chọn cổng; đơn đã kết thúc chỉ đọc kết quả. */}
       <div className="flex flex-wrap items-center gap-3">
         {receipt ? (
-          <Link to={checkoutHref(bookingId)} className="inline-flex min-h-11 items-center rounded-lg bg-brand px-4 text-sm font-semibold text-white hover:bg-brand-hover focus-visible:outline-brand">
-            Chọn phương thức thanh toán
-          </Link>
+          <>
+            <Link to={checkoutHref(bookingId)} className="inline-flex min-h-11 items-center rounded-lg bg-brand px-4 text-sm font-semibold text-white hover:bg-brand-hover focus-visible:outline-brand">
+              Chọn phương thức thanh toán
+            </Link>
+            <Button
+              type="button"
+              variant="ghost"
+              size="md"
+              className="text-surface-danger-text hover:bg-surface-danger-bg"
+              leftIcon={<XCircle className="h-4 w-4" strokeWidth={1.75} />}
+              onClick={() => {
+                cancelMutation.reset();
+                setIsCancelModalOpen(true);
+              }}
+            >
+              Hủy đơn này
+            </Button>
+          </>
         ) : order && (
           <Link to={paymentResultHref(order.bookingCode)} className="inline-block rounded-sm py-2 text-sm font-semibold text-brand-text-light focus-visible:outline-brand">
             Xem kết quả thanh toán
@@ -77,6 +125,16 @@ function ReceiptContent({ bookingId, userId }: { bookingId: number; userId: numb
         )}
         <Link className="inline-block rounded-sm py-2 text-sm font-semibold text-brand focus-visible:outline-brand" to="/showtimes">Về lịch chiếu</Link>
       </div>
+      <CancelPendingBookingModal
+        isOpen={isCancelModalOpen}
+        bookingCode={receipt?.bookingCode ?? order?.bookingCode ?? `#${bookingId}`}
+        isSubmitting={cancelMutation.isPending}
+        error={cancelMutation.error}
+        onClose={() => {
+          if (!cancelMutation.isPending) setIsCancelModalOpen(false);
+        }}
+        onConfirm={() => cancelMutation.mutate()}
+      />
     </section>
   );
 }

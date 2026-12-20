@@ -1,5 +1,4 @@
 import { CalendarDays, MapPin, Percent } from 'lucide-react';
-import { formatVietnamDateTime } from '../../../core/utils/formatters';
 import { Badge } from '../../../shared/components/Badge';
 import type { IHomePageData } from '../types/home.types';
 
@@ -18,7 +17,7 @@ export function HomeHighlights({ data }: IHomeHighlightsProps) {
       {hasPromotions && (
         <div className="rounded-xl border border-app-border bg-app-surface p-5 shadow-app-card">
           <div className="flex items-center gap-3"><span className="flex h-10 w-10 items-center justify-center rounded-lg bg-surface-brand-soft text-brand-text-light"><Percent className="h-5 w-5" strokeWidth={1.75} aria-hidden="true" /></span><div><h2 className="font-semibold text-app-text">Ưu đãi đang có</h2><p className="text-sm text-app-secondary">Chọn ưu đãi phù hợp cho lần xem tiếp theo.</p></div></div>
-          <div className="mt-5 space-y-3">{data.activePromotions.slice(0, 3).map((promotion) => <div key={promotion.id} className="rounded-lg bg-app-subtle p-3"><div className="flex items-center justify-between gap-3"><Badge variant="brand" size="sm">{promotion.code}</Badge><span className="text-xs text-app-muted">Đến {formatVietnamDateTime(promotion.endDate).split(' ')[0]}</span></div><p className="mt-2 text-sm font-medium text-app-text">{promotion.description || 'Ưu đãi dành cho thành viên'}</p></div>)}</div>
+          <div className="mt-5 space-y-3">{data.activePromotions.slice(0, 3).map((promotion) => <div key={promotion.id} className="rounded-lg bg-app-subtle p-3"><div className="flex items-center justify-between gap-3"><Badge variant="brand" size="sm">{promotion.code}</Badge><span className="text-xs text-app-muted">Đến {promotion.endDate.slice(0, 10).split('-').reverse().join('/')}</span></div><p className="mt-2 text-sm font-medium text-app-text">{promotion.description || 'Ưu đãi dành cho thành viên'}</p></div>)}</div>
         </div>
       )}
       {hasCinemas && (

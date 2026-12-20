@@ -37,6 +37,7 @@ const NotificationsPage = lazy(() => import('../features/notifications/pages/Not
 const CUSTOMER_ROLES = [EUserRole.CUSTOMER] as const;
 const StaffCheckinPage = lazy(() => import('../features/staff/CheckinPage'));
 const StaffCheckinHistoryPage = lazy(() => import('../features/staff/CheckinHistoryPage'));
+const StaffPosPage = lazy(() => import('../features/pos/PosPage'));
 
 // Tách bundle biểu mẫu để trang chủ không phải tải thư viện kiểm tra form ngay.
 const LoginPage = lazy(() => import('../features/auth/pages/LoginPage'));
@@ -170,10 +171,7 @@ export function AppRouter() {
           <Route
             path="pos"
             element={
-              <FeaturePlaceholderPage
-                title="Bán vé trực tiếp tại quầy"
-                description="Màn hình chọn suất chiếu, sơ đồ ghế và xuất vé tại quầy sẽ hiển thị tại đây."
-              />
+              <Suspense fallback={<PageLoader />}><StaffPosPage /></Suspense>
             }
           />
           <Route

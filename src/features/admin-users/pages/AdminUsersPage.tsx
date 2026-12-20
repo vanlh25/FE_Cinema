@@ -1,6 +1,7 @@
-import { CheckCircle2, Info, X } from 'lucide-react';
+import { CheckCircle2, X } from 'lucide-react';
 import { useAuth } from '../../../core/auth/useAuth';
 import { AdminUserFilters } from '../components/AdminUserFilters';
+import { AdminUserRoleModal } from '../components/AdminUserRoleModal';
 import { AdminUserStatusModal } from '../components/AdminUserStatusModal';
 import { AdminUserTable } from '../components/AdminUserTable';
 import { useAdminUsers } from '../hooks/useAdminUsers';
@@ -16,19 +17,25 @@ export default function AdminUsersPage() {
     listQuery,
     isCorrectingPage,
     targetUser,
+    roleTargetUser,
     feedbackMessage,
     setFeedbackMessage,
     statusMutation,
+    roleMutation,
     setFilters,
     clearFilters,
     setPage,
     openStatusModal,
     closeStatusModal,
+    openRoleModal,
+    closeRoleModal,
   } = useAdminUsers();
 
   const hasActiveFilters = Boolean(query.keyword || query.role || query.status);
   const statusErrorMessage =
     statusMutation.error instanceof Error ? statusMutation.error.message : null;
+  const roleErrorMessage =
+    roleMutation.error instanceof Error ? roleMutation.error.message : null;
 
   return (
     <div className="space-y-5">
@@ -37,17 +44,8 @@ export default function AdminUsersPage() {
           Quản lý người dùng &amp; quyền
         </h1>
         <p className="mt-1 text-sm text-app-secondary">
-          Tra cứu tài khoản thành viên và nhân viên, kiểm soát trạng thái hoạt động và thu hồi
-          phiên đăng nhập khi cần thiết.
-        </p>
-      </div>
-
-      {/* Ghi chú minh bạch về phạm vi thao tác phân quyền hiện tại */}
-      <div className="flex items-start gap-2.5 rounded-xl border border-app-border bg-app-surface px-4 py-3 text-xs text-app-secondary">
-        <Info className="mt-0.5 h-4 w-4 shrink-0 text-surface-info-text" strokeWidth={1.75} />
-        <p>
-          Vai trò tài khoản hiện hiển thị ở chế độ chỉ xem; thao tác chuyển đổi vai trò giữa Nhân
-          viên và Khách hàng chưa được mở ở phiên bản API hiện tại.
+          Tra cứu tài khoản, chuyển đổi vai trò giữa Khách hàng và Nhân viên rạp, kiểm soát trạng
+          thái hoạt động và thu hồi phiên đăng nhập khi cần thiết.
         </p>
       </div>
 
@@ -89,6 +87,7 @@ export default function AdminUsersPage() {
         onRetry={() => void listQuery.refetch()}
         onPageChange={setPage}
         onRequestStatusChange={openStatusModal}
+        onRequestRoleChange={openRoleModal}
         onClearFilters={clearFilters}
       />
 
@@ -98,6 +97,14 @@ export default function AdminUsersPage() {
         errorMessage={statusErrorMessage}
         onClose={closeStatusModal}
         onConfirm={(userId, nextStatus) => statusMutation.mutate({ userId, nextStatus })}
+      />
+
+      <AdminUserRoleModal
+        user={roleTargetUser}
+        isSubmitting={roleMutation.isPending}
+        errorMessage={roleErrorMessage}
+        onClose={closeRoleModal}
+        onConfirm={(userId, nextRole) => roleMutation.mutate({ userId, nextRole })}
       />
     </div>
   );

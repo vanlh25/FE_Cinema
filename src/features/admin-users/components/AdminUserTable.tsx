@@ -1,6 +1,6 @@
-import { ChevronLeft, ChevronRight, Lock, Unlock, Users } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Lock, Unlock, UserCog, Users } from 'lucide-react';
 import type { IPaginationMeta } from '../../../core/types/api.types';
-import { EUserStatus } from '../../../core/types/auth.types';
+import { EUserRole, EUserStatus } from '../../../core/types/auth.types';
 import { formatVietnamDateTime } from '../../../core/utils/formatters';
 import { Badge } from '../../../shared/components/Badge';
 import { Button } from '../../../shared/components/Button';
@@ -25,6 +25,7 @@ interface AdminUserTableProps {
   onRetry: () => void;
   onPageChange: (page: number) => void;
   onRequestStatusChange: (user: AdminUserRecord) => void;
+  onRequestRoleChange: (user: AdminUserRecord) => void;
   onClearFilters: () => void;
 }
 
@@ -43,6 +44,7 @@ export function AdminUserTable({
   onRetry,
   onPageChange,
   onRequestStatusChange,
+  onRequestRoleChange,
   onClearFilters,
 }: AdminUserTableProps) {
   if (isLoading) {
@@ -113,6 +115,7 @@ export function AdminUserTable({
               const statusMeta = USER_STATUS_META[item.status];
               const isSelf = currentAdminId !== null && item.id === currentAdminId;
               const isBlocked = item.status === EUserStatus.BLOCKED;
+              const canChangeRole = !isSelf && item.role !== EUserRole.ADMIN;
 
               return (
                 <tr
@@ -146,30 +149,43 @@ export function AdminUserTable({
                   </td>
 
                   <td className="px-4 py-3 text-right">
-                    {isSelf && !isBlocked ? (
-                      <span className="text-xs text-app-muted">Không thể tự khóa</span>
-                    ) : (
-                      <Button
-                        type="button"
-                        variant={isBlocked ? 'outline' : 'ghost'}
-                        size="sm"
-                        className={
-                          isBlocked
-                            ? undefined
-                            : 'text-surface-danger-text hover:bg-surface-danger-bg'
-                        }
-                        leftIcon={
-                          isBlocked ? (
-                            <Unlock className="h-3.5 w-3.5" strokeWidth={1.75} />
-                          ) : (
-                            <Lock className="h-3.5 w-3.5" strokeWidth={1.75} />
-                          )
-                        }
-                        onClick={() => onRequestStatusChange(item)}
-                      >
-                        {isBlocked ? 'Mở khóa' : 'Khóa tài khoản'}
-                      </Button>
-                    )}
+                    <div className="inline-flex flex-wrap items-center justify-end gap-2">
+                      {canChangeRole && (
+                        <Button
+                          type="button"
+                          variant="outline"
+                          size="sm"
+                          leftIcon={<UserCog className="h-3.5 w-3.5" strokeWidth={1.75} />}
+                          onClick={() => onRequestRoleChange(item)}
+                        >
+                          {item.role === EUserRole.CUSTOMER ? 'Cấp quyền NV' : 'Về khách hàng'}
+                        </Button>
+                      )}
+                      {isSelf && !isBlocked ? (
+                        <span className="text-xs text-app-muted">Không thể tự khóa</span>
+                      ) : (
+                        <Button
+                          type="button"
+                          variant={isBlocked ? 'outline' : 'ghost'}
+                          size="sm"
+                          className={
+                            isBlocked
+                              ? undefined
+                              : 'text-surface-danger-text hover:bg-surface-danger-bg'
+                          }
+                          leftIcon={
+                            isBlocked ? (
+                              <Unlock className="h-3.5 w-3.5" strokeWidth={1.75} />
+                            ) : (
+                              <Lock className="h-3.5 w-3.5" strokeWidth={1.75} />
+                            )
+                          }
+                          onClick={() => onRequestStatusChange(item)}
+                        >
+                          {isBlocked ? 'Mở khóa' : 'Khóa tài khoản'}
+                        </Button>
+                      )}
+                    </div>
                   </td>
                 </tr>
               );

@@ -130,7 +130,7 @@ describe('Các trang tài khoản', () => {
     expect(await screen.findByRole('alert')).toHaveTextContent('Email hoặc mật khẩu không đúng');
     expect(getAccessToken()).toBeNull();
     await user.click(screen.getByRole('button', { name: /^Đăng nhập$/ }));
-    expect(await screen.findByRole('heading', { name: 'Soát vé trực tuyến bằng mã QR' })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: 'Soát vé' })).toBeInTheDocument();
     expect(screen.getByTestId('current-path')).toHaveTextContent('/staff/checkin');
   });
 

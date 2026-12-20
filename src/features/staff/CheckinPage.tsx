@@ -7,9 +7,8 @@ import { CameraScanner } from "./CameraScanner";
 import { checkInTicket, lookupTicket, type TicketLookup } from "./staffApi";
 
 export default function CheckinPage() {
-  // Giữ mã tra cứu và rạp đang trực trong phiên làm việc của màn hình.
+  // Giữ mã tra cứu trong phiên làm việc của màn hình.
   const [code, setCode] = useState("");
-  const [cinemaId, setCinemaId] = useState("");
   const [result, setResult] = useState<TicketLookup | null>(null);
   const [isCameraOpen, setIsCameraOpen] = useState(false);
   const [message, setMessage] = useState("");
@@ -92,18 +91,6 @@ export default function CheckinPage() {
           required
           maxLength={100}
         />
-        <label htmlFor="cinema-id" className="block font-medium">
-          Mã rạp đang soát (nếu có)
-        </label>
-        <input
-          id="cinema-id"
-          type="number"
-          min="1"
-          step="1"
-          value={cinemaId}
-          onChange={(event) => setCinemaId(event.target.value)}
-          className="w-full rounded-lg border border-app-border-strong px-3 py-2"
-        />
         <div className="flex flex-wrap gap-3">
           <button
             disabled={lookup.isPending || checkin.isPending || isCameraOpen}
@@ -172,18 +159,12 @@ export default function CheckinPage() {
                   ticket.isCheckedIn ||
                   ticket.status !== "ACTIVE" ||
                   !ticket.qrCode ||
-                  result.bookingStatus !== "PAID" ||
-                  (cinemaId !== "" &&
-                    (!Number.isInteger(Number(cinemaId)) ||
-                      Number(cinemaId) < 1))
+                  result.bookingStatus !== "PAID"
                 }
                 onClick={() => {
                   if (ticket.qrCode && !isSubmitting.current) {
                     isSubmitting.current = true;
-                    checkin.mutate({
-                      code: ticket.qrCode,
-                      ...(cinemaId ? { cinemaId: Number(cinemaId) } : {}),
-                    });
+                    checkin.mutate({ code: ticket.qrCode });
                   }
                 }}
                 className="rounded-lg bg-brand px-4 py-2 text-white disabled:opacity-50"

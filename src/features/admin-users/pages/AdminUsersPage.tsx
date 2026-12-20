@@ -22,6 +22,8 @@ export default function AdminUsersPage() {
     setFeedbackMessage,
     statusMutation,
     roleMutation,
+    cinemaMutation,
+    cinemas,
     setFilters,
     clearFilters,
     setPage,
@@ -76,7 +78,16 @@ export default function AdminUsersPage() {
         onReset={clearFilters}
       />
 
+      {cinemaMutation.error && (
+        <p role="alert" className="text-sm text-surface-danger-text">
+          {cinemaMutation.error.message}
+        </p>
+      )}
+
       <AdminUserTable
+        cinemas={cinemas}
+        isSavingCinema={cinemaMutation.isPending}
+        onChangeStaffCinema={(userId, cinemaId) => cinemaMutation.mutate({ userId, cinemaId })}
         users={listQuery.data?.users ?? []}
         currentAdminId={currentAdmin?.id ?? null}
         pagination={listQuery.data?.pagination}

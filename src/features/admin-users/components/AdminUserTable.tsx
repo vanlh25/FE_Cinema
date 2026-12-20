@@ -27,6 +27,9 @@ interface AdminUserTableProps {
   onRequestStatusChange: (user: AdminUserRecord) => void;
   onRequestRoleChange: (user: AdminUserRecord) => void;
   onClearFilters: () => void;
+  cinemas: Array<{ id: number; name: string }>;
+  isSavingCinema: boolean;
+  onChangeStaffCinema: (userId: number, cinemaId: number | null) => void;
 }
 
 /**
@@ -46,6 +49,9 @@ export function AdminUserTable({
   onRequestStatusChange,
   onRequestRoleChange,
   onClearFilters,
+  cinemas,
+  isSavingCinema,
+  onChangeStaffCinema,
 }: AdminUserTableProps) {
   if (isLoading) {
     return (
@@ -138,6 +144,25 @@ export function AdminUserTable({
 
                   <td className="px-4 py-3">
                     <Badge variant={roleMeta.variant}>{roleMeta.label}</Badge>
+                    {/* Nhân viên chỉ soát được vé của rạp được chọn ở đây */}
+                    {item.role === EUserRole.STAFF && (
+                      <select
+                        aria-label={`Rạp phụ trách của ${item.fullName}`}
+                        value={item.cinemaId ?? ''}
+                        disabled={isSavingCinema}
+                        onChange={(event) =>
+                          onChangeStaffCinema(item.id, event.target.value ? Number(event.target.value) : null)
+                        }
+                        className="mt-2 block w-full max-w-[220px] rounded-lg border border-app-border-strong bg-app-surface px-2 py-1 text-xs"
+                      >
+                        <option value="">Chưa phân công rạp</option>
+                        {cinemas.map((cinema) => (
+                          <option key={cinema.id} value={cinema.id}>
+                            {cinema.name}
+                          </option>
+                        ))}
+                      </select>
+                    )}
                   </td>
 
                   <td className="px-4 py-3 font-mono font-semibold text-app-text font-tabular">

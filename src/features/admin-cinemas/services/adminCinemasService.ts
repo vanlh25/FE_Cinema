@@ -193,9 +193,26 @@ export async function deleteAdminRoom(roomId: number): Promise<void> {
 
 /** Sinh lại toàn bộ sơ đồ ghế cố định của phòng theo loại phòng (chỉ ADMIN; chặn 409 nếu đang sử dụng). */
 export async function regenerateRoomSeats(roomId: number): Promise<AdminSeat[]> {
+  // Gửi lệnh khởi tạo lại toàn bộ ghế của phòng chiếu.
   const response = await httpClient.post<IApiResponse<AdminSeat[]>>(
     `/cinemas/rooms/${roomId}/generate-seats`,
     {},
   );
+  // Giải nén danh sách ghế mới được tạo từ máy chủ.
+  return unwrapApiData(response.data);
+}
+
+/** Chuyển trạng thái hoạt động / bảo trì cho một ghế lẻ qua PATCH /cinemas/rooms/:roomId/seats/:seatId/status. */
+export async function updateAdminSeatStatus(
+  roomId: number,
+  seatId: number,
+  status: AdminSeat['status'],
+): Promise<AdminSeat> {
+  // Gửi trạng thái ghế mới tới endpoint bảo trì ghế lẻ của phòng.
+  const response = await httpClient.patch<IApiResponse<AdminSeat>>(
+    `/cinemas/rooms/${roomId}/seats/${seatId}/status`,
+    { status },
+  );
+  // Trả về bản ghi ghế sau khi máy chủ cập nhật thành công.
   return unwrapApiData(response.data);
 }

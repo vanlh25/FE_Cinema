@@ -11,6 +11,7 @@ import { AdminRoomActionModal } from '../components/AdminRoomActionModal';
 import { AdminRoomFormModal } from '../components/AdminRoomFormModal';
 import { AdminRoomList } from '../components/AdminRoomList';
 import { AdminRoomSeatMap } from '../components/AdminRoomSeatMap';
+import { AdminSeatStatusModal } from '../components/AdminSeatStatusModal';
 import { useAdminRooms } from '../hooks/useAdminRooms';
 import {
   CINEMA_STATUS_LABELS,
@@ -41,17 +42,21 @@ function AdminCinemaRoomsContent({ cinemaId }: { cinemaId: number }) {
     isFormOpen,
     editingRoom,
     pendingAction,
+    pendingSeatToggle,
     feedbackMessage,
     dismissFeedback,
     upsertRoomMutation,
     deleteRoomMutation,
     regenerateSeatsMutation,
+    seatStatusMutation,
     openCreateModal,
     openEditModal,
     closeFormModal,
     openDeleteModal,
     openRegenerateModal,
     closeActionModal,
+    openSeatModal,
+    closeSeatModal,
   } = useAdminRooms(cinemaId);
 
   if (cinemaQuery.isPending) {
@@ -163,6 +168,7 @@ function AdminCinemaRoomsContent({ cinemaId }: { cinemaId: number }) {
             error={seatsQuery.error}
             onRetry={() => void seatsQuery.refetch()}
             onRegenerateClick={openRegenerateModal}
+            onSeatClick={openSeatModal}
           />
         </div>
       </div>
@@ -197,6 +203,16 @@ function AdminCinemaRoomsContent({ cinemaId }: { cinemaId: number }) {
             regenerateSeatsMutation.mutate(action.room.id);
           }
         }}
+      />
+
+      <AdminSeatStatusModal
+        target={pendingSeatToggle}
+        isBusy={seatStatusMutation.isPending}
+        error={seatStatusMutation.error}
+        onClose={closeSeatModal}
+        onConfirm={(roomId, seatId, status) =>
+          seatStatusMutation.mutate({ roomId, seatId, status })
+        }
       />
     </div>
   );

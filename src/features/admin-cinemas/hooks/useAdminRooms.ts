@@ -10,8 +10,10 @@ import {
   fetchSeatsByRoom,
   regenerateRoomSeats,
   updateAdminRoom,
+  updateAdminSeatStatus,
 } from '../services/adminCinemasService';
-import type { AdminRoom, RoomFormValues } from '../types/adminCinemas.types';
+import type { AdminRoom, AdminSeat, RoomFormValues } from '../types/adminCinemas.types';
+import type { PendingSeatToggle } from '../components/AdminSeatStatusModal';
 
 // Loại thao tác xác nhận rủi ro cao trên phòng chiếu (xóa phòng hoặc sinh lại toàn bộ ghế).
 export interface PendingRoomAction {
@@ -29,6 +31,7 @@ export function useAdminRooms(cinemaId: number) {
   const [isFormOpen, setIsFormOpen] = useState(false);
   const [editingRoom, setEditingRoom] = useState<AdminRoom | null>(null);
   const [pendingAction, setPendingAction] = useState<PendingRoomAction | null>(null);
+  const [pendingSeatToggle, setPendingSeatToggle] = useState<PendingSeatToggle | null>(null);
   const [feedbackMessage, setFeedbackMessage] = useState<string | null>(null);
 
   // Tải thông tin rạp để hiển thị tên, địa chỉ và kiểm tra rạp tồn tại.
@@ -124,6 +127,25 @@ export function useAdminRooms(cinemaId: number) {
     },
   });
 
+  // Mutation chuyển trạng thái bảo trì / hoạt động cho từng ghế đơn lẻ.
+  const seatStatusMutation = useMutation({
+    mutationFn: (input: { roomId: number; seatId: number; status: AdminSeat['status'] }) =>
+      updateAdminSeatStatus(input.roomId, input.seatId, input.status),
+    onSuccess: async (updatedSeat, input) => {
+      // Làm mới sơ đồ ghế phòng đang xem sau khi máy chủ cập nhật.
+      await queryClient.invalidateQueries({ queryKey: ['admin-room-seats', input.roomId] });
+      // Đóng hộp thoại xác nhận bảo trì ghế.
+      setPendingSeatToggle(null);
+      // Tính nhãn ghế để hiển thị phản hồi trực quan cho quản trị viên.
+      const label = updatedSeat.label || `${updatedSeat.row}${updatedSeat.number}`;
+      setFeedbackMessage(
+        updatedSeat.status === 'MAINTENANCE'
+          ? `Đã chuyển ghế ${label} sang trạng thái bảo trì.`
+          : `Đã mở lại ghế ${label} để hoạt động.`,
+      );
+    },
+  });
+
   const openCreateModal = () => {
     upsertRoomMutation.reset();
     setEditingRoom(null);
@@ -162,6 +184,19 @@ export function useAdminRooms(cinemaId: number) {
     regenerateSeatsMutation.reset();
   };
 
+  // Mở hộp thoại chuyển trạng thái bảo trì / hoạt động cho ghế vừa bấm.
+  const openSeatModal = (room: AdminRoom, seat: AdminSeat) => {
+    seatStatusMutation.reset();
+    setPendingSeatToggle({ room, seat });
+  };
+
+  // Đóng hộp thoại bảo trì ghế khi không có mutation đang chờ.
+  const closeSeatModal = () => {
+    if (seatStatusMutation.isPending) return;
+    setPendingSeatToggle(null);
+    seatStatusMutation.reset();
+  };
+
   return {
     cinemaQuery,
     roomsQuery,
@@ -171,16 +206,20 @@ export function useAdminRooms(cinemaId: number) {
     isFormOpen,
     editingRoom,
     pendingAction,
+    pendingSeatToggle,
     feedbackMessage,
     dismissFeedback: () => setFeedbackMessage(null),
     upsertRoomMutation,
     deleteRoomMutation,
     regenerateSeatsMutation,
+    seatStatusMutation,
     openCreateModal,
     openEditModal,
     closeFormModal,
     openDeleteModal,
     openRegenerateModal,
     closeActionModal,
+    openSeatModal,
+    closeSeatModal,
   };
 }

@@ -35,6 +35,8 @@ const TicketDetailPage = lazy(() => import('../features/account/pages/TicketDeta
 const BookingHistoryDetailPage = lazy(() => import('../features/account/pages/BookingHistoryDetailPage'));
 const NotificationsPage = lazy(() => import('../features/notifications/pages/NotificationsPage'));
 const CUSTOMER_ROLES = [EUserRole.CUSTOMER] as const;
+const StaffCheckinPage = lazy(() => import('../features/staff/CheckinPage'));
+const StaffCheckinHistoryPage = lazy(() => import('../features/staff/CheckinHistoryPage'));
 
 // Tách bundle biểu mẫu để trang chủ không phải tải thư viện kiểm tra form ngay.
 const LoginPage = lazy(() => import('../features/auth/pages/LoginPage'));
@@ -162,10 +164,7 @@ export function AppRouter() {
           <Route
             path="checkin"
             element={
-              <FeaturePlaceholderPage
-                title="Soát vé trực tuyến bằng mã QR"
-                description="Màn hình quét QR bằng camera hoặc nhập mã vé kiểm tra hợp lệ sẽ hiển thị tại đây."
-              />
+              <Suspense fallback={<PageLoader />}><StaffCheckinPage /></Suspense>
             }
           />
           <Route
@@ -180,10 +179,7 @@ export function AppRouter() {
           <Route
             path="history"
             element={
-              <FeaturePlaceholderPage
-                title="Lịch sử soát vé"
-                description="Bảng tra cứu lịch sử check-in theo suất chiếu và nhân viên sẽ hiển thị tại đây."
-              />
+              <Suspense fallback={<PageLoader />}><StaffCheckinHistoryPage /></Suspense>
             }
           />
         </Route>

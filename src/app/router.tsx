@@ -47,6 +47,8 @@ const AdminShowtimesPage = lazy(() => import('../features/admin-showtimes/pages/
 const AdminTicketPricesPage = lazy(() => import('../features/admin-ticket-prices/pages/AdminTicketPricesPage'));
 const AdminConcessionsPage = lazy(() => import('../features/admin-concessions/pages/AdminConcessionsPage'));
 const AdminPromotionsPage = lazy(() => import('../features/admin-promotions/pages/AdminPromotionsPage'));
+const AdminBookingsPage = lazy(() => import('../features/admin-bookings/pages/AdminBookingsPage'));
+const AdminUsersPage = lazy(() => import('../features/admin-users/pages/AdminUsersPage'));
 
 // Tách bundle biểu mẫu để trang chủ không phải tải thư viện kiểm tra form ngay.
 const LoginPage = lazy(() => import('../features/auth/pages/LoginPage'));
@@ -260,6 +262,22 @@ export function AppRouter() {
             element={
               <Suspense fallback={<PageLoader label="Đang tải khuyến mãi…" />}>
                 <AdminPromotionsPage />
+              </Suspense>
+            }
+          />
+          <Route
+            path="bookings"
+            element={
+              <Suspense fallback={<PageLoader label="Đang tải quản lý đơn đặt vé…" />}>
+                <AdminBookingsPage />
+              </Suspense>
+            }
+          />
+          <Route
+            path="users"
+            element={
+              <Suspense fallback={<PageLoader label="Đang tải quản lý người dùng…" />}>
+                <AdminUsersPage />
               </Suspense>
             }
           />

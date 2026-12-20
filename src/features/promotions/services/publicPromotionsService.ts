@@ -1,0 +1,80 @@
+import { httpClient, unwrapApiData } from '../../../core/api/httpClient';
+import {
+  AppApiError,
+  type IApiResponse,
+  type IPaginationMeta,
+} from '../../../core/types/api.types';
+
+// Loại giảm giá khớp EDiscountType của Backend.
+export type PublicDiscountType = 'PERCENTAGE' | 'FIXED_AMOUNT';
+
+// Thông tin phim rút gọn gắn với ưu đãi dành riêng cho phim (nếu có).
+export interface PublicPromotionMovie {
+  id: number;
+  title: string;
+  posterUrl: string | null;
+}
+
+// Bản ghi ưu đãi công khai trả về từ GET /promotions/public.
+export interface PublicPromotionItem {
+  id: number;
+  code: string;
+  description: string | null;
+  discountType: PublicDiscountType;
+  discountValue: number;
+  startDate: string;
+  endDate: string;
+  movieId: number | null;
+  movie: PublicPromotionMovie | null;
+  remainingUsage: number | null;
+}
+
+// Kết quả phân trang danh sách ưu đãi công khai.
+export interface PublicPromotionsResult {
+  promotions: PublicPromotionItem[];
+  pagination: IPaginationMeta;
+}
+
+// Hằng số phân trang cho trang Ưu đãi công khai.
+const FIRST_PAGE = 1;
+const PROMOTIONS_PAGE_SIZE = 9;
+
+/** Đọc số trang hợp lệ từ URLSearchParams. */
+export function parsePromotionsPage(params: URLSearchParams): number {
+  const raw = params.get('page');
+  if (!raw || !/^\d+$/.test(raw)) return FIRST_PAGE;
+  const parsed = Number(raw);
+  return Number.isSafeInteger(parsed) && parsed >= FIRST_PAGE ? parsed : FIRST_PAGE;
+}
+
+/** Định dạng ngày ISO YYYY-MM-DD sang dd/MM/yyyy theo chuẩn hiển thị Việt Nam. */
+export function formatPromotionDate(value: string): string {
+  // Tách trực tiếp phần ngày YYYY-MM-DD để không bị lệch múi giờ khi parse Date.
+  const dateOnly = value.slice(0, 10);
+  const parts = dateOnly.split('-');
+  if (parts.length !== 3) return value;
+  const [year, month, day] = parts;
+  return `${day}/${month}/${year}`;
+}
+
+/** Tải danh sách chương trình ưu đãi đang hiệu lực từ GET /promotions/public. */
+export async function fetchPublicPromotions(
+  page: number,
+  signal: AbortSignal,
+): Promise<PublicPromotionsResult> {
+  // Gửi yêu cầu phân trang tới endpoint ưu đãi công khai không cần đăng nhập.
+  const response = await httpClient.get<IApiResponse<PublicPromotionItem[]>>('/promotions/public', {
+    params: { page, pageSize: PROMOTIONS_PAGE_SIZE },
+    signal,
+  });
+  // Giải nén danh sách ưu đãi và đối chiếu metadata phân trang.
+  const promotions = unwrapApiData(response.data);
+  if (!response.data.pagination) {
+    throw new AppApiError(
+      'Không nhận được thông tin phân trang ưu đãi.',
+      502,
+      'MISSING_PAGINATION',
+    );
+  }
+  return { promotions, pagination: response.data.pagination };
+}

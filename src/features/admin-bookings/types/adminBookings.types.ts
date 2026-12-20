@@ -1,0 +1,148 @@
+import type { IPaginationMeta } from '../../../core/types/api.types';
+import type { BadgeVariant } from '../../../shared/components/Badge';
+
+// Trạng thái đơn đặt vé khớp enum EBookingStatus của BE_Cinema.
+export type AdminBookingStatus = 'PENDING' | 'PAID' | 'CANCELLED' | 'EXPIRED';
+
+// Kênh tạo đơn khớp enum EBookingSource của BE_Cinema.
+export type AdminBookingSource = 'ONLINE' | 'OFFLINE';
+
+// Trạng thái vé điện tử khớp enum ETicketStatus của BE_Cinema.
+export type AdminTicketStatus = 'ACTIVE' | 'USED' | 'CANCELLED';
+
+// Thông tin ghế gắn kèm trong seatHolds hoặc tickets.
+export interface AdminBookingSeat {
+  id: number;
+  row: string;
+  number: number;
+}
+
+// Vé điện tử thuộc đơn đặt vé.
+export interface AdminBookingTicket {
+  id: number;
+  qrCode: string;
+  price: number;
+  status: AdminTicketStatus;
+  checkedInAt?: string | null;
+  seat?: AdminBookingSeat | null;
+}
+
+// Bắp nước / combo thuộc đơn đặt vé.
+export interface AdminBookingConcession {
+  id: number;
+  quantity: number;
+  unitPrice: number;
+  subtotal: number;
+  product?: {
+    id: number;
+    name: string;
+  } | null;
+}
+
+// Giao dịch thanh toán gắn với đơn đặt vé.
+export interface AdminBookingPayment {
+  id: number;
+  paymentMethod?: string | null;
+  status?: string | null;
+  amount?: number | null;
+  paidAt?: string | null;
+}
+
+// Bản ghi đơn đặt vé trả về từ GET /bookings và GET /bookings/:id.
+export interface AdminBookingRecord {
+  id: number;
+  bookingCode: string;
+  userId: number | null;
+  staffId: number | null;
+  showtimeId: number;
+  totalAmount: number;
+  discountAmount: number;
+  pointsUsed: number;
+  status: AdminBookingStatus;
+  source: AdminBookingSource;
+  expiresAt?: string | null;
+  createdAt: string;
+  updatedAt?: string;
+  user?: {
+    id: number;
+    fullName: string;
+    email: string;
+    phone?: string | null;
+  } | null;
+  staff?: {
+    id: number;
+    fullName: string;
+    email: string;
+  } | null;
+  showtime?: {
+    id: number;
+    publicStartTime: string;
+    format?: string;
+    movie?: {
+      id: number;
+      title: string;
+    } | null;
+    room?: {
+      id: number;
+      name: string;
+      cinema?: {
+        id: number;
+        name: string;
+      } | null;
+    } | null;
+  } | null;
+  seatHolds?: Array<{
+    id: number;
+    seatId: number;
+    status: string;
+    seat?: AdminBookingSeat | null;
+  }>;
+  tickets?: AdminBookingTicket[];
+  bookingConcessions?: AdminBookingConcession[];
+  payment?: AdminBookingPayment | null;
+  promotion?: {
+    id: number;
+    code: string;
+    discountType: string;
+    discountValue: number;
+  } | null;
+}
+
+// Tham số phân trang đồng bộ URL cho GET /bookings.
+export interface BookingListQuery {
+  page: number;
+  pageSize: number;
+}
+
+// Kết quả phân trang danh sách đơn đặt vé.
+export interface BookingListResult {
+  bookings: AdminBookingRecord[];
+  pagination: IPaginationMeta;
+}
+
+// Nhãn tiếng Việt và màu badge cho trạng thái đơn đặt vé.
+export const BOOKING_STATUS_META: Record<
+  AdminBookingStatus,
+  { label: string; variant: BadgeVariant }
+> = {
+  PENDING: { label: 'Chờ thanh toán', variant: 'warning' },
+  PAID: { label: 'Đã thanh toán', variant: 'success' },
+  CANCELLED: { label: 'Đã hủy', variant: 'danger' },
+  EXPIRED: { label: 'Hết hạn', variant: 'neutral' },
+};
+
+// Nhãn tiếng Việt cho kênh tạo đơn.
+export const BOOKING_SOURCE_LABELS: Record<AdminBookingSource, string> = {
+  ONLINE: 'Trực tuyến',
+  OFFLINE: 'Tại quầy',
+};
+
+// Nhãn tiếng Việt cho trạng thái từng vé.
+export const TICKET_STATUS_META: Record<
+  AdminTicketStatus,
+  { label: string; variant: BadgeVariant }
+> = {
+  ACTIVE: { label: 'Chưa soát', variant: 'info' },
+  USED: { label: 'Đã soát vé', variant: 'success' },
+  CANCELLED: { label: 'Đã hủy', variant: 'danger' },
+};

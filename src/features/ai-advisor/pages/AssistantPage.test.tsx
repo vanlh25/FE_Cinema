@@ -1,0 +1,73 @@
+import '@testing-library/jest-dom/vitest';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { MemoryRouter } from 'react-router-dom';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { useAuth } from '../../../core/auth/useAuth';
+import { AppApiError } from '../../../core/types/api.types';
+import { AdvisorChatProvider } from '../hooks/AdvisorChatProvider';
+import { askAdvisor } from '../services/aiAdvisorService';
+import AssistantPage from './AssistantPage';
+
+vi.mock('../../../core/auth/useAuth', () => ({ useAuth: vi.fn() }));
+vi.mock('../services/aiAdvisorService', () => ({ askAdvisor: vi.fn(), MAX_MESSAGE_LENGTH: 500 }));
+
+const askMock = vi.mocked(askAdvisor);
+
+function setup(isAuthenticated = true) {
+  vi.mocked(useAuth).mockReturnValue({
+    user: isAuthenticated ? { id: 1, role: 'CUSTOMER' } : null,
+    isAuthenticated,
+  } as ReturnType<typeof useAuth>);
+  render(
+    <QueryClientProvider client={new QueryClient()}>
+      <MemoryRouter>
+        <AdvisorChatProvider>
+          <AssistantPage />
+        </AdvisorChatProvider>
+      </MemoryRouter>
+    </QueryClientProvider>,
+  );
+  return userEvent.setup();
+}
+
+describe('AssistantPage', () => {
+  beforeEach(() => askMock.mockReset());
+
+  it('asks guests to sign in', () => {
+    setup(false);
+    expect(screen.getByRole('link', { name: 'Đăng nhập' })).toBeInTheDocument();
+    expect(screen.queryByRole('textbox')).not.toBeInTheDocument();
+  });
+
+  it('shows the answer with movie and seat links', async () => {
+    askMock.mockResolvedValue({
+      reply: 'Bạn thử phim này nhé',
+      suggestions: [{
+        movieId: 3, title: 'Phim Vui', posterUrl: null, reason: 'Nhẹ nhàng',
+        showtimes: [{ showtimeId: 9, startTime: '2030-01-01T12:00:00Z', cinemaName: 'Rạp A', format: 'FORMAT_2D' }],
+      }],
+    });
+    const user = setup();
+
+    await user.type(screen.getByRole('textbox'), 'Có phim hài không?{Enter}');
+
+    expect(await screen.findByText('Bạn thử phim này nhé')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Phim Vui' })).toHaveAttribute('href', '/movies/3');
+    expect(screen.getByRole('link', { name: /Rạp A/ })).toHaveAttribute('href', '/booking/seats?showtimeId=9');
+  });
+
+  it('keeps the question and retries after an error', async () => {
+    askMock.mockRejectedValueOnce(new AppApiError('Trợ lý đang bận', 503, 'AI_UNAVAILABLE'));
+    askMock.mockResolvedValue({ reply: 'Đây rồi', suggestions: [] });
+    const user = setup();
+
+    await user.click(screen.getByRole('button', { name: 'Sắp tới có phim mới nào?' }));
+    expect(await screen.findByRole('alert')).toHaveTextContent('Trợ lý đang bận');
+    await user.click(screen.getByRole('button', { name: 'Thử lại' }));
+
+    expect(await screen.findByText('Đây rồi')).toBeInTheDocument();
+    expect(askMock).toHaveBeenLastCalledWith('Sắp tới có phim mới nào?', []);
+  });
+});

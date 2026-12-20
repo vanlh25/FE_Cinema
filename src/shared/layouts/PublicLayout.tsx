@@ -9,6 +9,8 @@ import {
 } from 'lucide-react';
 import { useState } from 'react';
 import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom';
+import { AdvisorWidget } from '../../features/ai-advisor/components/AdvisorWidget';
+import { AdvisorChatProvider } from '../../features/ai-advisor/hooks/AdvisorChatProvider';
 import { useAuth } from '../../core/auth/useAuth';
 import { EUserRole } from '../../core/types/auth.types';
 import { cn } from '../../core/utils/formatters';
@@ -231,9 +233,13 @@ export function PublicLayout() {
       </header>
 
       {/* Vùng nội dung chính render các trang khách hàng */}
-      <main id="main-content" className="flex-1">
-        <Outlet />
-      </main>
+      <AdvisorChatProvider>
+        <main id="main-content" className="flex-1">
+          <Outlet />
+        </main>
+        {/* Khung chat nổi dùng chung hội thoại với trang trợ lý */}
+        <AdvisorWidget />
+      </AdvisorChatProvider>
 
       {/* Chân trang nền trắng sáng gọn gàng */}
       <footer className="border-t border-app-border bg-app-surface">

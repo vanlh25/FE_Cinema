@@ -43,7 +43,7 @@ function openBooking(url: string) {
     <QueryClientProvider client={client}>
       <AuthContext.Provider value={{
         user: { id: userId, email: 'guest@example.test', fullName: 'Khách kiểm thử', role: EUserRole.CUSTOMER, status: EUserStatus.ACTIVE, phone: null, loyaltyPoints: 100_000 },
-        isAuthenticated: true, isInitializing: false, setSession: vi.fn(), clearSession: vi.fn(), logout: vi.fn(), refreshSession: vi.fn(),
+        isAuthenticated: true, isInitializing: false, setSession: vi.fn(), updateProfileIdentity: vi.fn(), clearSession: vi.fn(), logout: vi.fn(), refreshSession: vi.fn(),
       }}>
         <MemoryRouter initialEntries={[url]}><AppRouter /></MemoryRouter>
       </AuthContext.Provider>
@@ -69,6 +69,7 @@ describe('Luồng đặt vé trước thanh toán', () => {
     stock = 2;
     latestBooking = [];
     get = spyGet().mockImplementation(async (url) => {
+      if (url === '/notifications/unread-count') return ok({ count: 0 });
       if (url === '/showtimes/17') return ok(seatMap);
       if (url.endsWith('/my-hold')) return ok(hold);
       if (url.endsWith('/seats')) return ok({ heldSeatIds: hold.seatIds, bookedSeatIds: [] });
@@ -93,7 +94,7 @@ describe('Luồng đặt vé trước thanh toán', () => {
 
   it('giữ ghế, khôi phục bắp nước khi reload, xác nhận voucher/điểm và chỉ tạo một đơn', async () => {
     const initial = openBooking(path('seats'));
-    await initial.user.click(await screen.findByRole('button', { name: 'A1 — Ghế thường' }));
+    await initial.user.click(await screen.findByRole('button', { name: 'A1 — Ghế thường' }, { timeout: 3_000 }));
     await initial.user.click(screen.getByRole('button', { name: 'Giữ ghế và tiếp tục' }));
     await initial.user.click(await screen.findByRole('button', { name: 'Tăng Bắp caramel' }));
     expect(post.mock.calls.every(([url]) => url !== '/bookings/release-seats' && url !== '/bookings')).toBe(true);

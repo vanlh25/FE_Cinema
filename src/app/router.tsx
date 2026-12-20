@@ -1,11 +1,12 @@
 import { lazy, Suspense } from 'react';
-import { Link, Outlet, Route, Routes } from 'react-router-dom';
+import { Outlet, Route, Routes } from 'react-router-dom';
 import { GuestOnlyRoute, ProtectedRoute } from '../core/auth/RouteGuards';
 import { EUserRole } from '../core/types/auth.types';
 import { PageLoader } from '../shared/components/PageLoader';
 import { AdminLayout } from '../shared/layouts/AdminLayout';
 import { PublicLayout } from '../shared/layouts/PublicLayout';
 import { StaffLayout } from '../shared/layouts/StaffLayout';
+import { AccountLayout } from '../features/account/pages/AccountLayout';
 import {
   FeaturePlaceholderPage,
   ForbiddenPage,
@@ -27,6 +28,12 @@ const BookingConfirmationPage = lazy(() => import('../features/booking/pages/Boo
 // Hai trang riêng để callback từ cổng có thể mở trực tiếp trang kết quả.
 const PaymentCheckoutPage = lazy(() => import('../features/payment/pages/PaymentCheckoutPage'));
 const PaymentResultPage = lazy(() => import('../features/payment/pages/PaymentResultPage'));
+// Không đưa các màn hình riêng tư và thư viện QR vào bundle trang công khai.
+const ProfilePage = lazy(() => import('../features/account/pages/ProfilePage'));
+const TicketHistoryPage = lazy(() => import('../features/account/pages/TicketHistoryPage'));
+const TicketDetailPage = lazy(() => import('../features/account/pages/TicketDetailPage'));
+const BookingHistoryDetailPage = lazy(() => import('../features/account/pages/BookingHistoryDetailPage'));
+const NotificationsPage = lazy(() => import('../features/notifications/pages/NotificationsPage'));
 const CUSTOMER_ROLES = [EUserRole.CUSTOMER] as const;
 
 // Tách bundle biểu mẫu để trang chủ không phải tải thư viện kiểm tra form ngay.
@@ -129,35 +136,16 @@ export function AppRouter() {
           <Route path="/booking/payment-result" element={<Suspense fallback={<PageLoader />}><PaymentResultPage /></Suspense>} />
         </Route>
 
-        {/* Tuyến yêu cầu đã đăng nhập cho tài khoản Khách hàng / Thành viên */}
+        {/* Chỉ tài khoản đăng nhập được tải các màn dùng dữ liệu riêng tư. */}
         <Route element={<ProtectedRoute surface="light" />}>
-          <Route
-            path="/account/tickets"
-            element={
-              <FeaturePlaceholderPage
-                title="Vé điện tử của tôi"
-                description="Danh sách vé đã mua kèm mã QR soát vé tại cổng sẽ hiển thị tại đây."
-              />
-            }
-          />
-          <Route
-            path="/account/profile"
-            element={
-              <FeaturePlaceholderPage
-                title="Hồ sơ cá nhân"
-                description="Thông tin cá nhân, điểm tích lũy và lịch sử thông báo sẽ hiển thị tại đây."
-                action={
-                  // Tính năng bảo mật đã dùng được dù phần hồ sơ đầy đủ chưa triển khai.
-                  <Link
-                    to="/account/change-password"
-                    className="inline-flex min-h-11 items-center rounded-lg bg-brand px-4 text-sm font-semibold text-white hover:bg-brand-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2"
-                  >
-                    Đổi mật khẩu
-                  </Link>
-                }
-              />
-            }
-          />
+          <Route element={<Suspense fallback={<PageLoader label="Đang mở tài khoản…" />}><AccountLayout /></Suspense>}>
+            <Route path="/account/profile" element={<ProfilePage />} />
+            <Route path="/account/tickets" element={<TicketHistoryPage kind="tickets" />} />
+            <Route path="/account/tickets/:ticketId" element={<TicketDetailPage />} />
+            <Route path="/account/bookings" element={<TicketHistoryPage kind="bookings" />} />
+            <Route path="/account/bookings/:bookingId" element={<BookingHistoryDetailPage />} />
+            <Route path="/account/notifications" element={<NotificationsPage />} />
+          </Route>
         </Route>
       </Route>
 

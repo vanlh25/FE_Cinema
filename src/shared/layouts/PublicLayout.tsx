@@ -12,6 +12,8 @@ import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../core/auth/useAuth';
 import { EUserRole } from '../../core/types/auth.types';
 import { cn } from '../../core/utils/formatters';
+import { NotificationBell } from '../../features/notifications/components/NotificationBell';
+import { useNotificationRealtime } from '../../features/notifications/hooks/useUnreadNotifications';
 import {
   PublicMobileDrawer,
   type IPublicNavItem,
@@ -35,6 +37,8 @@ const PUBLIC_NAV_ITEMS: readonly IPublicNavItem[] = [
 export function PublicLayout() {
   // Đọc thông tin người dùng hiện hành và hàm đăng xuất từ AuthContext
   const { user, isAuthenticated, logout } = useAuth();
+  // Duy trì đúng một luồng realtime cho badge trên tất cả trang công khai của tài khoản.
+  const { data: unread } = useNotificationRealtime(user?.id);
   // Trạng thái đóng/mở menu điều hướng trên màn hình di động
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState<boolean>(false);
   // Hook điều hướng sau khi đăng xuất thành công
@@ -71,7 +75,7 @@ export function PublicLayout() {
 
       {/* Thanh điều hướng cố định nền trắng sắc nét cao 68px */}
       <header className="sticky top-0 z-40 h-[68px] border-b border-app-border bg-app-surface/95 backdrop-blur-sm">
-        <div className="mx-auto flex h-full max-w-7xl items-center justify-between gap-6 px-4 sm:px-6 lg:px-8">
+        <div className="mx-auto flex h-full max-w-7xl items-center justify-between gap-3 px-4 sm:px-6 xl:gap-6 xl:px-8">
           {/* Logo thương hiệu CinePulse Đỏ Thuần Điện Ảnh */}
           <Link
             to="/"
@@ -104,7 +108,7 @@ export function PublicLayout() {
                 end={item.isEnd}
                 className={({ isActive }) =>
                   cn(
-                    'whitespace-nowrap rounded-lg px-3.5 py-2 text-sm font-medium transition-colors duration-150',
+                    'whitespace-nowrap rounded-lg px-2 py-2 text-sm font-medium transition-colors duration-150 xl:px-3.5',
                     'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand',
                     isActive
                       ? 'bg-brand-soft-light text-brand-text-light font-semibold'
@@ -151,7 +155,7 @@ export function PublicLayout() {
 
                 <Link
                   to="/account/profile"
-                  className="inline-flex h-9 max-w-[170px] items-center gap-2 rounded-lg border border-app-border bg-app-bg px-3 text-sm font-medium text-app-text transition-colors duration-150 hover:border-app-border-strong focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
+                  className="inline-flex h-9 max-w-[115px] min-w-0 items-center gap-2 rounded-lg border border-app-border bg-app-bg px-3 text-sm font-medium text-app-text transition-colors duration-150 hover:border-app-border-strong focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand xl:max-w-[170px]"
                 >
                   <User
                     className="h-4 w-4 shrink-0 text-app-muted"
@@ -160,6 +164,8 @@ export function PublicLayout() {
                   />
                   <span className="truncate">{user.fullName}</span>
                 </Link>
+
+                <NotificationBell count={unread?.count} />
 
                 <button
                   type="button"
@@ -194,19 +200,22 @@ export function PublicLayout() {
           </div>
 
           {/* Nút bật/tắt menu di động trên màn hình nhỏ hơn 1024px */}
-          <button
-            type="button"
-            onClick={() => setIsMobileMenuOpen((prev) => !prev)}
-            aria-expanded={isMobileMenuOpen}
-            aria-label={isMobileMenuOpen ? 'Đóng menu điều hướng' : 'Mở menu điều hướng'}
-            className="inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-lg border border-app-border text-app-text transition-colors duration-150 hover:bg-app-subtle focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand lg:hidden"
-          >
-            {isMobileMenuOpen ? (
-              <X className="h-5 w-5" strokeWidth={1.75} aria-hidden="true" />
-            ) : (
-              <Menu className="h-5 w-5" strokeWidth={1.75} aria-hidden="true" />
-            )}
-          </button>
+          <div className="flex shrink-0 items-center gap-2 lg:hidden">
+            {isAuthenticated && user && <NotificationBell count={unread?.count} />}
+            <button
+              type="button"
+              onClick={() => setIsMobileMenuOpen((prev) => !prev)}
+              aria-expanded={isMobileMenuOpen}
+              aria-label={isMobileMenuOpen ? 'Đóng menu điều hướng' : 'Mở menu điều hướng'}
+              className="inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-lg border border-app-border text-app-text transition-colors duration-150 hover:bg-app-subtle focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
+            >
+              {isMobileMenuOpen ? (
+                <X className="h-5 w-5" strokeWidth={1.75} aria-hidden="true" />
+              ) : (
+                <Menu className="h-5 w-5" strokeWidth={1.75} aria-hidden="true" />
+              )}
+            </button>
+          </div>
         </div>
 
         {/* Ngăn kéo menu thả xuống dành cho điện thoại và máy tính bảng */}

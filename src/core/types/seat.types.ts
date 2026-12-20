@@ -35,19 +35,3 @@ export interface ISeatUpdateEvent {
   // Tập hợp gộp toàn bộ ID ghế không còn trống
   allUnavailableSeatIds: number[];
 }
-
-// Payload thông báo realtime nhận về từ sự kiện 'new-notification' ở namespace /notification
-export interface INotificationEvent {
-  // Mã thông báo trong PostgreSQL
-  id: number;
-  // Tiêu đề ngắn gọn của thông báo
-  title: string;
-  // Nội dung chi tiết thông báo
-  message: string;
-  // Loại thông báo (xác nhận vé, khuyến mãi, hệ thống...)
-  type: string;
-  // Cờ đánh dấu người dùng đã đọc hay chưa
-  isRead: boolean;
-  // Thời điểm tạo thông báo định dạng ISO
-  createdAt: string;
-}

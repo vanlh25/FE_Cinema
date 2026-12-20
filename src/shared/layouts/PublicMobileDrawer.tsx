@@ -72,7 +72,14 @@ export function PublicMobileDrawer({
               onClick={onClose}
               className="rounded-lg px-3 py-2 text-sm font-medium text-app-text hover:bg-app-subtle"
             >
-              Vé của tôi ({user.fullName})
+              Vé điện tử
+            </Link>
+            <Link
+              to="/account/profile"
+              onClick={onClose}
+              className="rounded-lg px-3 py-2 text-sm font-medium text-app-text hover:bg-app-subtle focus-visible:outline-brand"
+            >
+              Hồ sơ cá nhân
             </Link>
             {/* Cho thành viên mở phần bảo mật trực tiếp từ menu trên điện thoại. */}
             <Link

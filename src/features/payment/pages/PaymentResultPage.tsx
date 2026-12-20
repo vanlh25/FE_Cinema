@@ -52,6 +52,9 @@ function PaymentResult({ bookingCode, userId }: { bookingCode: string; userId: n
         {payment.status === 'PAID' && payment.paymentDate && <div className="flex flex-wrap justify-between gap-2 py-3"><dt>Thời điểm</dt><dd>{formatVietnamDateTime(payment.paymentDate)}</dd></div>}
       </dl>
       <div className="flex flex-wrap items-center gap-3">
+        {payment.status === 'PAID' && (
+          <Link to={'/account/bookings/' + payment.bookingId} className="rounded-sm py-2 text-sm font-semibold text-brand-text-light hover:underline focus-visible:outline-brand">Xem vé của đơn</Link>
+        )}
         {payment.status === 'PENDING' && (
           <>
             <Button onClick={() => void result.refetch()} isLoading={result.isFetching}>Kiểm tra lại</Button>

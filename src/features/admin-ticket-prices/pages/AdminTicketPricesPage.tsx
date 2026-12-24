@@ -2,6 +2,7 @@ import { CheckCircle2, Info, Plus, X } from 'lucide-react';
 import { Button } from '../../../shared/components/Button';
 import { ErrorState } from '../../../shared/components/ErrorState';
 import { SkeletonBlock } from '../../../shared/components/Skeleton';
+import { PriceRulesSection } from '../components/PriceRulesSection';
 import { TicketPriceDeleteModal } from '../components/TicketPriceDeleteModal';
 import { TicketPriceFormModal } from '../components/TicketPriceFormModal';
 import { TicketPriceMatrixCard } from '../components/TicketPriceMatrixCard';
@@ -45,7 +46,7 @@ export default function AdminTicketPricesPage() {
             Quản lý bảng giá vé
           </h1>
           <p className="mt-1 text-sm text-app-secondary">
-            Thiết lập đơn giá vé theo loại phòng chiếu và khung ngày thường / cuối tuần (VND).
+            Giá gốc theo loại phòng và ngày, cộng phụ thu theo loại ghế, giờ chiếu, 3D và ngày lễ.
           </p>
         </div>
         <Button
@@ -62,7 +63,8 @@ export default function AdminTicketPricesPage() {
         <Info className="mt-0.5 h-4 w-4 shrink-0 text-surface-info-text" strokeWidth={1.75} />
         <p>
           Hệ thống tự động xác định giá theo múi giờ Việt Nam: <strong>Ngày thường</strong> (Thứ 2 –
-          Thứ 6) và <strong>Cuối tuần</strong> (Thứ 7, Chủ nhật). Loại phòng chưa cài giá
+          Thứ 6) và <strong>Cuối tuần</strong> (Thứ 7, Chủ nhật). Đây là giá
+          người lớn của ghế chuẩn trong phòng (phòng ghế đôi là giá hai người). Loại phòng chưa cài giá
           thì suất chiếu của phòng đó chưa bán vé được.
         </p>
       </div>
@@ -116,6 +118,8 @@ export default function AdminTicketPricesPage() {
           onDeleteItem={openDeleteModal}
         />
       )}
+
+      <PriceRulesSection onDone={setFeedbackMessage} />
 
       {/* Modal thêm/sửa 1 cấu hình giá vé */}
       <TicketPriceFormModal

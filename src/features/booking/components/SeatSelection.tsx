@@ -8,6 +8,8 @@ import type { BookingSeatsState } from '../hooks/useBookingSeats';
 import { releaseBookingSeats, reserveSeats } from '../services/bookingApi';
 import { bookingHref } from '../services/bookingRoutes';
 import { MAX_BOOKING_SEATS, type BookingShowtime } from '../types/booking.types';
+import { AGE_RATINGS } from '../../../shared/utils/ageRating';
+import { AgeConfirmModal } from './AgeConfirmModal';
 import { SeatMap } from './SeatMap';
 
 /** Khách chọn bản nháp, sau đó giữ một lần trước khi chuyển bước. */
@@ -18,6 +20,10 @@ export function SeatSelection({ showtime, seatState }: { showtime: BookingShowti
   // Khóa đồng bộ, kể cả double click trước khi React render trạng thái mới.
   const inFlight = useRef(false);
   const [isWorking, setIsWorking] = useState(false);
+  const [isAskingAge, setIsAskingAge] = useState(false);
+  // Phim loại P không cần hỏi; đã giữ ghế nghĩa là đã xác nhận trước đó.
+  const ageRating = showtime.movie.ageRating;
+  const needsAgeConfirm = AGE_RATINGS[ageRating].confirm !== null;
   const availability = seatState.availability.data;
   const ownSeats = seatState.activeHold?.seatIds ?? [];
   const unavailable = useMemo(() => new Set([
@@ -91,7 +97,7 @@ export function SeatSelection({ showtime, seatState }: { showtime: BookingShowti
         </div>
         <p className="flex justify-between gap-3 border-t border-app-border pt-4 text-sm">Tạm tính vé <strong>{formatCurrencyVnd(Number(showtime.pricePerSeat) * picked.length)}</strong></p>
         {message && <p role="alert" className="text-sm text-surface-danger-text">{message}</p>}
-        <Button isFullWidth isLoading={isWorking} disabled={!picked.length || picked.length > MAX_BOOKING_SEATS || seatState.reservation.isPending} onClick={() => void updateSeats('hold')}>
+        <Button isFullWidth isLoading={isWorking} disabled={!picked.length || picked.length > MAX_BOOKING_SEATS || seatState.reservation.isPending} onClick={() => (needsAgeConfirm && !ownSeats.length ? setIsAskingAge(true) : void updateSeats('hold'))}>
           {ownSeats.length ? 'Tiếp tục' : 'Giữ ghế và tiếp tục'}
         </Button>
         <div className="flex flex-wrap gap-2">
@@ -99,6 +105,16 @@ export function SeatSelection({ showtime, seatState }: { showtime: BookingShowti
           <Button variant="ghost" disabled={isWorking} onClick={() => void updateSeats('change')}>Đổi suất</Button>
         </div>
       </section>
+      <AgeConfirmModal
+        isOpen={isAskingAge}
+        rating={ageRating}
+        movieTitle={showtime.movie.title}
+        onClose={() => setIsAskingAge(false)}
+        onConfirm={() => {
+          setIsAskingAge(false);
+          void updateSeats('hold');
+        }}
+      />
     </div>
   );
 }

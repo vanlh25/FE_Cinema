@@ -1,7 +1,7 @@
 import { httpClient, unwrapApiData } from '../../../core/api/httpClient';
 import type { IApiResponse } from '../../../core/types/api.types';
 import type {
-  BookingReceipt, BookingShowtime, CheckedPromotion, ConcessionProduct,
+  BookingQuote, BookingReceipt, BookingShowtime, CheckedPromotion, ConcessionProduct,
   CreateBookingRequest, CreatedBooking, LoyaltyInfo, SeatAvailability, SeatReservation,
 } from '../types/booking.types';
 
@@ -50,6 +50,12 @@ export async function releaseBookingSeats(showtimeId: number, seatIds: number[])
 /** Kiểm tra mã cho đúng phim trước khi tạo đơn. */
 export async function checkBookingPromotion(code: string, movieId: number) {
   const { data } = await httpClient.post<IApiResponse<CheckedPromotion>>('/promotions/check-promotion', { code, movieId });
+  return unwrapApiData(data);
+}
+
+/** Hỏi số tiền phải trả, máy chủ không lưu lại gì. */
+export async function getBookingQuote(request: CreateBookingRequest, signal: AbortSignal) {
+  const { data } = await httpClient.post<IApiResponse<BookingQuote>>('/bookings/quote', request, { signal });
   return unwrapApiData(data);
 }
 

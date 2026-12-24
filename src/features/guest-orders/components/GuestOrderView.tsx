@@ -24,6 +24,19 @@ export function GuestOrderView({ order, children }: { order: GuestOrder; childre
   const status = STATUS_META[order.status];
   return (
     <div className="space-y-5">
+      {/* Mã QR là thứ khách cần nhất nên đứng đầu. */}
+      {order.tickets.length > 0 && (
+        <ul aria-label="Vé trong đơn" className="grid gap-4 sm:grid-cols-2">
+          {order.tickets.map((ticket) => (
+            <li key={ticket.id} className="min-w-0 space-y-2">
+              <p className="text-sm font-semibold">Ghế {ticket.seatLabel}</p>
+              {ticket.qrCode
+                ? <TicketQr key={ticket.qrCode} code={ticket.qrCode} seat={ticket.seatLabel} />
+                : <p className="rounded-xl border border-app-border bg-app-subtle p-4 text-sm text-app-secondary">{closedTicketText(ticket)}</p>}
+            </li>
+          ))}
+        </ul>
+      )}
       <section className="space-y-4 rounded-xl border border-app-border bg-app-surface p-5 sm:p-6">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <h2 className="min-w-0 break-words text-xl font-bold">{order.movieTitle}</h2>
@@ -41,18 +54,6 @@ export function GuestOrderView({ order, children }: { order: GuestOrder; childre
         {/* Chỗ cho lựa chọn khi suất chiếu đổi giờ */}
         {children}
       </section>
-      {order.tickets.length > 0 && (
-        <ul aria-label="Vé trong đơn" className="grid gap-4 sm:grid-cols-2">
-          {order.tickets.map((ticket) => (
-            <li key={ticket.id} className="min-w-0 space-y-2">
-              <p className="text-sm font-semibold">Ghế {ticket.seatLabel}</p>
-              {ticket.qrCode
-                ? <TicketQr key={ticket.qrCode} code={ticket.qrCode} seat={ticket.seatLabel} />
-                : <p className="rounded-xl border border-app-border bg-app-subtle p-4 text-sm text-app-secondary">{closedTicketText(ticket)}</p>}
-            </li>
-          ))}
-        </ul>
-      )}
     </div>
   );
 }

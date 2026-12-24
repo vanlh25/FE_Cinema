@@ -10,6 +10,7 @@ import { ErrorState } from '../../../shared/components/ErrorState';
 import { PageLoader } from '../../../shared/components/PageLoader';
 import { parsePublicId } from '../../../shared/utils/publicSchedule';
 import { CancelPendingBookingModal } from '../../booking/components/CancelPendingBookingModal';
+import { PendingRefundList } from '../../booking/components/PendingRefundList';
 import { cancelCustomerBooking } from '../../booking/services/bookingApi';
 import { checkoutHref, paymentResultHref } from '../../payment/services/paymentRoutes';
 import { AccountBookingBadge, ShowtimeCaption, TicketBadge } from '../components/TicketHistoryCards';
@@ -70,6 +71,8 @@ function BookingDetail({ bookingId, userId }: { bookingId: number; userId: numbe
           <div><dt className="text-app-secondary">Tổng tiền</dt><dd className="font-semibold">{formatCurrencyVnd(Number(booking.totalAmount))}</dd></div>
           {Number(booking.discountAmount) > 0 && <div><dt className="text-app-secondary">Đã giảm</dt><dd>{formatCurrencyVnd(Number(booking.discountAmount))}</dd></div>}
         </dl>
+        {/* Cho khách thấy khoản tiền rạp còn phải trả lại. */}
+        <PendingRefundList refunds={booking.pendingRefunds} />
         {cancelNotice && (
           <div
             role="status"

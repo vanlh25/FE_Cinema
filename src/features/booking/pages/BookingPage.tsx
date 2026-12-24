@@ -8,8 +8,10 @@ import { parsePublicId } from '../../../shared/utils/publicSchedule';
 import { BookingClock } from '../components/BookingClock';
 import { BookingReview } from '../components/BookingReview';
 import { ConcessionSelection } from '../components/ConcessionSelection';
+import { PendingOrderNotice } from '../components/PendingOrderNotice';
 import { SeatSelection } from '../components/SeatSelection';
 import { useBookingSeats } from '../hooks/useBookingSeats';
+import { usePendingOrder } from '../hooks/usePendingOrder';
 import { bookingScope, readPendingSeats } from '../services/bookingDraft';
 import { bookingHref, type BookingStep } from '../services/bookingRoutes';
 
@@ -23,6 +25,8 @@ const steps: readonly { id: BookingStep; label: string }[] = [
 /** Phiên đặt thật chỉ bắt đầu khi ID đã hợp lệ và đã đăng nhập. */
 function BookingContent({ userId, showtimeId, step }: { userId: number; showtimeId: number; step: BookingStep }) {
   const seatState = useBookingSeats(userId, showtimeId);
+  // Hủy đơn cũ có thể trả lại ghế của chính suất này nên phải tải lại sơ đồ.
+  const pendingOrder = usePendingOrder(userId, seatState.resync);
   const scope = bookingScope(userId, showtimeId);
   const hold = seatState.activeHold;
   // Cùng một phiên giữ cho phép reload giỏ mà không trộn với lần giữ mới.
@@ -59,9 +63,15 @@ function BookingContent({ userId, showtimeId, step }: { userId: number; showtime
         </div>
         {hold?.expiredAt && <BookingClock expiredAt={hold.expiredAt} />}
       </header>
+      {/* Báo sớm từ lúc chọn ghế, không đợi tới khi tạo đơn mới bị từ chối. */}
+      {step !== 'concessions' && !pending && <PendingOrderNotice state={pendingOrder} />}
       {step === 'seats' && <SeatSelection showtime={showtime} seatState={seatState} />}
       {step === 'concessions' && <ConcessionSelection key={holdKey} scope={scope} holdKey={holdKey} showtimeId={showtimeId} />}
-      {step === 'review' && <BookingReview showtime={showtime} hold={hold} scope={scope} holdKey={holdKey} onRefreshHold={seatState.resync} />}
+      {step === 'review' && <BookingReview showtime={showtime} hold={hold} scope={scope} holdKey={holdKey} onRefreshHold={() => {
+        // Đơn bị từ chối có thể do ghế hết hạn hoặc do còn đơn chờ, nên kiểm tra cả hai.
+        seatState.resync();
+        pendingOrder.refresh();
+      }} />}
     </div>
   );
 }

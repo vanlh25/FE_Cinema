@@ -2,13 +2,15 @@ import { httpClient, unwrapApiData } from '../../../core/api/httpClient';
 import { AppApiError, type IApiResponse } from '../../../core/types/api.types';
 import type { CheckoutResponse, CustomerPaymentMethod, PaymentStatus } from '../types/payment.types';
 
-// Backend có thể gọi lần lượt API lấy token và tạo đơn PayPal, mỗi lần tối đa 15 giây.
-const CHECKOUT_TIMEOUT_MS = 35_000;
+// Máy chủ hỏi kết quả lần trả trước rồi mới tạo link mới, nên cần chờ lâu hơn bình thường.
+const CHECKOUT_TIMEOUT_MS = 60_000;
+// Khi đơn còn chờ, máy chủ hỏi thẳng cổng thanh toán trước khi trả lời.
+const STATUS_TIMEOUT_MS = 45_000;
 
 /** Đọc trạng thái thật theo mã đơn mà các cổng trả về. */
 export async function readPaymentByCode(code: string, signal: AbortSignal) {
   const path = '/payments/status-by-code/' + encodeURIComponent(code);
-  const { data } = await httpClient.get<IApiResponse<PaymentStatus>>(path, { signal });
+  const { data } = await httpClient.get<IApiResponse<PaymentStatus>>(path, { signal, timeout: STATUS_TIMEOUT_MS });
   const payment = unwrapApiData(data);
   // Không hiển thị kết quả nếu định danh phản hồi không cùng mã đã yêu cầu.
   if (payment.bookingCode !== code) throw new AppApiError('Không xác minh được mã đơn thanh toán.', 502, 'PAYMENT_REFERENCE_MISMATCH');
@@ -17,7 +19,7 @@ export async function readPaymentByCode(code: string, signal: AbortSignal) {
 
 /** Đọc trạng thái bằng ID khi người dùng đang ở màn chọn cổng. */
 export async function readPaymentById(id: number, signal?: AbortSignal) {
-  const { data } = await httpClient.get<IApiResponse<PaymentStatus>>('/payments/status/' + id, { signal });
+  const { data } = await httpClient.get<IApiResponse<PaymentStatus>>('/payments/status/' + id, { signal, timeout: STATUS_TIMEOUT_MS });
   const payment = unwrapApiData(data);
   // Chặn trạng thái của phản hồi không khớp đơn đang thao tác.
   if (payment.bookingId !== id) throw new AppApiError('Không xác minh được đơn thanh toán.', 502, 'PAYMENT_REFERENCE_MISMATCH');

@@ -8,6 +8,9 @@ import { openPaymentGateway, parseGatewayUrl } from '../services/paymentRedirect
 import { paymentResultHref } from '../services/paymentRoutes';
 import { readCustomerPaymentMethod, type CustomerPaymentMethod } from '../types/payment.types';
 
+// Các lỗi máy chủ đã giải thích rõ và khách tự xử lý được bằng cách thử lại.
+const RETRYABLE_ERROR_CODES = ['PAYMENT_IN_PROGRESS', 'BOOKING_CHANGED'];
+
 // Backend yêu cầu enum method kể cả khi tổng tiền là 0; không mở cổng trong nhánh đó.
 const FREE_ORDER_METHOD: CustomerPaymentMethod = 'MOMO';
 
@@ -105,6 +108,12 @@ export function useCheckout(userId: number, bookingId: number) {
       if (error instanceof AppApiError && ['BOOKING_NOT_PENDING', 'BOOKING_EXPIRED'].includes(error.code)) {
         // Trạng thái có thể đổi giữa lúc tra giá và gọi tạo liên kết.
         navigate(paymentResultHref(confirmedCode), { replace: true });
+        return;
+      }
+      if (error instanceof AppApiError && RETRYABLE_ERROR_CODES.includes(error.code)) {
+        // Số tiền có thể vừa đổi nên tải lại đơn trước khi khách bấm lần nữa.
+        await refreshReceipt();
+        setMessage(error.message);
         return;
       }
       // Không gửi lại POST khi máy chủ không phản hồi. GET để biết đơn đã đổi trạng thái chưa.

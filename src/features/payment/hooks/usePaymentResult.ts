@@ -18,6 +18,8 @@ export function usePaymentResult(userId: number, bookingCode: string) {
     // Chỉ đếm lần đọc thành công trong vòng đời cache; lỗi dừng ngay.
     refetchInterval: ({ state }) => state.status === 'success'
       && state.data?.status === 'PENDING'
+      // Đã biết lần trả này hỏng thì không cần chờ thêm.
+      && !state.data.isLastAttemptFailed
       && state.dataUpdateCount < MAX_STATUS_READS
       ? PAYMENT_POLL_MS
       : false,

@@ -171,6 +171,33 @@ describe('Luồng đặt vé trước thanh toán', () => {
     expect(get).toHaveBeenCalledWith('/bookings/my-bookings?page=1&pageSize=20', expect.anything());
   });
 
+  it('nhắc đơn chưa thanh toán và cho hủy ngay ở bước chọn ghế', async () => {
+    latestBooking = [
+      { id: 70, bookingCode: 'BK-CU', showtimeId: 8, status: 'PENDING', source: 'ONLINE', expiredAt: expires, seatHolds: [{ seatId: 9 }] },
+    ];
+    post.mockImplementationOnce(async () => {
+      latestBooking = [];
+      return ok(null);
+    });
+    const { user } = openBooking(path('seats'));
+    expect(await screen.findByText('BK-CU')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Thanh toán đơn này' })).toHaveAttribute('href', '/booking/payment?bookingId=70');
+    await user.click(screen.getByRole('button', { name: 'Hủy đơn' }));
+    await user.click(await screen.findByRole('button', { name: 'Xác nhận hủy đơn' }));
+    expect(post).toHaveBeenCalledWith('/bookings/70/cancel');
+    await waitFor(() => expect(screen.queryByText('BK-CU')).not.toBeInTheDocument());
+  });
+
+  it('không nhắc đơn đã hết hạn hoặc đơn bán tại quầy', async () => {
+    latestBooking = [
+      { id: 71, bookingCode: 'BK-HET', status: 'PENDING', source: 'ONLINE', expiredAt: '2000-01-01T00:00:00Z', seatHolds: [] },
+      { id: 72, bookingCode: 'BK-QUAY', status: 'PENDING', source: 'OFFLINE', expiredAt: expires, seatHolds: [] },
+    ];
+    openBooking(path('seats'));
+    await screen.findByRole('button', { name: 'A1 — Ghế thường' });
+    expect(screen.queryByRole('region', { name: 'Đơn đang chờ thanh toán' })).not.toBeInTheDocument();
+  });
+
   it('chỉ cho chọn lại sau khi đã tra đơn và phiên giữ không còn', async () => {
     // Mô phỏng reload sau khi trình duyệt chưa nhận phản hồi POST.
     sessionStorage.setItem('cinepulse:booking:' + userId + ':' + showtimeId + ':pending', '[1]');

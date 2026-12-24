@@ -75,6 +75,8 @@ function CheckoutContent({ userId, bookingId }: { userId: number; bookingId: num
               ))}
             </fieldset>
           )}
+          {/* Khách vừa trả hỏng: nói rõ đơn vẫn còn để chọn cách khác. */}
+          {booking.isLastAttemptFailed && !form.isExpired && !form.message && <p role="status" className="rounded-lg bg-surface-warning-bg p-3 text-sm text-surface-warning-text">Lần thanh toán vừa rồi chưa thành công. Ghế vẫn được giữ, bạn có thể thử lại hoặc chọn cách khác.</p>}
           {form.isExpired && <p role="status" className="text-sm text-surface-warning-text">Đã đến hạn của đơn. Hãy kiểm tra trạng thái trước khi tiếp tục.</p>}
           {form.message && <p role="alert" className="rounded-lg bg-surface-danger-bg p-3 text-sm text-surface-danger-text">{form.message}</p>}
           {form.gatewayUrl && <a className="inline-flex min-h-10 items-center gap-2 rounded-sm text-sm font-semibold text-brand-text-light hover:underline focus-visible:outline-brand" href={form.gatewayUrl}>Mở lại cổng thanh toán <ArrowUpRight className="h-4 w-4" strokeWidth={1.75} aria-hidden /></a>}

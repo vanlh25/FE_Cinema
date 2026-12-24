@@ -118,7 +118,7 @@ export function AdminRoomList({
                   <p className="mt-2 flex items-center gap-1.5 font-mono text-xs tabular-nums text-app-secondary">
                     <Grid3X3 className="h-3.5 w-3.5 shrink-0 text-app-muted" strokeWidth={1.75} aria-hidden="true" />
                     <span>
-                      {room.rows} hàng × {room.columns} cột · {room.totalSeats} ghế
+                      {room.totalSeats} ghế
                       {room.isCouple ? ' (ghế đôi)' : ''}
                     </span>
                   </p>

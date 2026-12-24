@@ -12,6 +12,7 @@ import { AdminRoomActionModal } from '../components/AdminRoomActionModal';
 import { AdminRoomFormModal } from '../components/AdminRoomFormModal';
 import { AdminRoomList } from '../components/AdminRoomList';
 import { AdminRoomSeatMap } from '../components/AdminRoomSeatMap';
+import { AdminSeatLayoutEditor } from '../components/AdminSeatLayoutEditor';
 import { AdminSeatStatusModal } from '../components/AdminSeatStatusModal';
 import { useAdminRooms } from '../hooks/useAdminRooms';
 import {
@@ -59,6 +60,10 @@ function AdminCinemaRoomsContent({ cinemaId }: { cinemaId: number }) {
     openSeatModal,
     closeSeatModal,
     impactQuestion,
+    isEditingLayout,
+    openLayoutEditor,
+    closeLayoutEditor,
+    finishLayoutEdit,
   } = useAdminRooms(cinemaId);
 
   if (cinemaQuery.isPending) {
@@ -162,8 +167,12 @@ function AdminCinemaRoomsContent({ cinemaId }: { cinemaId: number }) {
         </div>
 
         <div className="min-w-0">
+          {isEditingLayout && selectedRoom ? (
+            <AdminSeatLayoutEditor key={selectedRoom.id} room={selectedRoom} onSaved={finishLayoutEdit} onClose={closeLayoutEditor} />
+          ) : (
           <AdminRoomSeatMap
             room={selectedRoom}
+            onEditLayout={openLayoutEditor}
             seats={seatsQuery.data}
             isPending={Boolean(selectedRoom) && seatsQuery.isPending}
             isError={seatsQuery.isError}
@@ -172,6 +181,7 @@ function AdminCinemaRoomsContent({ cinemaId }: { cinemaId: number }) {
             onRegenerateClick={openRegenerateModal}
             onSeatClick={openSeatModal}
           />
+          )}
         </div>
       </div>
 

@@ -33,6 +33,8 @@ export function useAdminRooms(cinemaId: number) {
   const [editingRoom, setEditingRoom] = useState<AdminRoom | null>(null);
   const [pendingAction, setPendingAction] = useState<PendingRoomAction | null>(null);
   const [pendingSeatToggle, setPendingSeatToggle] = useState<PendingSeatToggle | null>(null);
+  // Phòng đang mở màn vẽ; đổi phòng khác thì tự đóng.
+  const [layoutRoomId, setLayoutRoomId] = useState<number | null>(null);
   const [feedbackMessage, setFeedbackMessage] = useState<string | null>(null);
 
   // Tải thông tin rạp để hiển thị tên, địa chỉ và kiểm tra rạp tồn tại.
@@ -203,6 +205,13 @@ export function useAdminRooms(cinemaId: number) {
   };
 
   return {
+    isEditingLayout: selectedRoom !== null && layoutRoomId === selectedRoom.id,
+    openLayoutEditor: () => setLayoutRoomId(selectedRoom?.id ?? null),
+    closeLayoutEditor: () => setLayoutRoomId(null),
+    finishLayoutEdit: () => {
+      setLayoutRoomId(null);
+      setFeedbackMessage(`Đã lưu sơ đồ ghế phòng "${selectedRoom?.name ?? ''}".`);
+    },
     impactQuestion,
     cinemaQuery,
     roomsQuery,

@@ -43,7 +43,7 @@ export function HomeMovieSection({
       ) : (
         <div className="grid grid-cols-2 gap-x-4 gap-y-8 sm:grid-cols-3 sm:gap-x-5 lg:grid-cols-4 xl:grid-cols-5">
           {/* Dùng cùng thẻ poster với trang danh sách phim và cho bấm vào để xem chi tiết. */}
-          {movies.map((movie) => <MovieCard key={movie.id} movie={movie} detailHref={`/movies/${movie.id}`} />)}
+          {movies.map((movie) => <MovieCard key={movie.id} movie={movie} />)}
         </div>
       )}
     </section>

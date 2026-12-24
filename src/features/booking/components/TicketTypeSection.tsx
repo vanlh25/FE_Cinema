@@ -34,7 +34,7 @@ export function TicketTypeSection({ showtime, seatIds, audiences, isDisabled, on
                 <p className="font-semibold">Ghế {name}</p>
                 <p className="text-xs text-app-secondary">{SEAT_TYPE_LABELS[seat.seatType]}</p>
               </div>
-              <div className="flex flex-wrap items-center gap-3">
+              <div className="flex w-full items-center justify-between gap-3 sm:w-auto">
                 {options.length > 1 ? (
                   <select
                     aria-label={'Loại vé ghế ' + name}

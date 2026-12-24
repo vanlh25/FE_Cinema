@@ -215,29 +215,29 @@ export function BookingReview({ buyerId, showtime, hold, holdKey, scope, onRefre
   return (
     <form noValidate onSubmit={submit} className="grid min-w-0 items-start gap-5 lg:grid-cols-[minmax(0,1fr)_22rem]">
       <div className="min-w-0 space-y-5">
-      <TicketTypeSection
-        showtime={showtime}
-        seatIds={seatIds}
-        audiences={audiences}
-        isDisabled={isWorking}
-        onChange={(seatId, audience) => setAudiences((current) => ({ ...current, [seatId]: audience }))}
-      />
-      {/* Khách nhập thông tin nhận vé; mã ưu đãi và điểm chỉ dành cho tài khoản. */}
-      {isGuest ? (
-        <GuestInfoSection form={form} ageRating={ageRating} isDisabled={isWorking} mustLogin={mustLogin} />
-      ) : (
-        <DiscountSection
-          form={form}
+        <TicketTypeSection
+          showtime={showtime}
+          seatIds={seatIds}
+          audiences={audiences}
           isDisabled={isWorking}
-          products={products}
-          loyalty={loyalty.data}
-          isLoyaltyError={loyalty.isError}
-          onReloadLoyalty={() => void loyalty.refetch()}
-          appliedCode={checked?.code}
-          isCheckingVoucher={checkVoucher.isPending}
-          onApplyVoucher={() => void checkEnteredVoucher()}
+          onChange={(seatId, audience) => setAudiences((current) => ({ ...current, [seatId]: audience }))}
         />
-      )}
+        {/* Khách nhập thông tin nhận vé; mã ưu đãi và điểm chỉ dành cho tài khoản. */}
+        {isGuest ? (
+          <GuestInfoSection form={form} ageRating={ageRating} isDisabled={isWorking} mustLogin={mustLogin} />
+        ) : (
+          <DiscountSection
+            form={form}
+            isDisabled={isWorking}
+            products={products}
+            loyalty={loyalty.data}
+            isLoyaltyError={loyalty.isError}
+            onReloadLoyalty={() => void loyalty.refetch()}
+            appliedCode={checked?.code}
+            isCheckingVoucher={checkVoucher.isPending}
+            onApplyVoucher={() => void checkEnteredVoucher()}
+          />
+        )}
       </div>
       <section className="space-y-4 rounded-xl border border-app-border bg-app-surface p-5">
         <h2 className="text-xl font-semibold">Tóm tắt đơn</h2>

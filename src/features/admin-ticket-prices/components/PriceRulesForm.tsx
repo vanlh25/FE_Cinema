@@ -80,9 +80,9 @@ export function PriceRulesForm({ rules, isSaving, error, onSave }: PriceRulesFor
         <legend className="float-left w-full text-base font-semibold">Khung giờ</legend>
         <p className="clear-both text-sm text-app-secondary">Mỗi khung áp dụng tới lúc khung sau bắt đầu, theo giờ công bố của suất. Nhập số âm để giảm giá.</p>
         {slots.fields.map((slot, index) => (
-          <div key={slot.id} className="flex flex-wrap items-start gap-3">
-            <div className="w-32"><Input type="time" label="Từ" error={errors.timeSlots?.[index]?.startTime?.message} {...register(`timeSlots.${index}.startTime`)} /></div>
-            <div className="w-40"><Input label="Cộng hoặc trừ" inputMode="text" error={errors.timeSlots?.[index]?.amount?.message} {...register(`timeSlots.${index}.amount`)} /></div>
+          <div key={slot.id} className="grid max-w-md grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto] items-start gap-2 sm:gap-3">
+            <div className="min-w-0"><Input type="time" label="Từ" error={errors.timeSlots?.[index]?.startTime?.message} {...register(`timeSlots.${index}.startTime`)} /></div>
+            <div className="min-w-0"><Input label="Cộng hoặc trừ" inputMode="text" error={errors.timeSlots?.[index]?.amount?.message} {...register(`timeSlots.${index}.amount`)} /></div>
             <Button variant="ghost" size="sm" className="mt-7" aria-label={`Xóa khung giờ ${index + 1}`} disabled={slots.fields.length === 1} onClick={() => slots.remove(index)}>
               <Trash2 aria-hidden="true" className="h-4 w-4" strokeWidth={1.75} />
             </Button>

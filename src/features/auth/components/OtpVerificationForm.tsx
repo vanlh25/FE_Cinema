@@ -7,11 +7,11 @@ import { formatCountdown } from '../../../core/utils/formatters';
 import { Button } from '../../../shared/components/Button';
 import { Input } from '../../../shared/components/Input';
 import { PasswordInput } from '../../../shared/components/PasswordInput';
-import { otpPasswordSchema } from '../authSchemas';
+import { createOtpPasswordSchema } from '../authSchemas';
 import { AuthFeedback } from './AuthFeedback';
 
 // Kiểu dữ liệu của bước xác minh được suy ra trực tiếp từ quy tắc kiểm tra.
-export type OtpPasswordValues = z.infer<typeof otpPasswordSchema>;
+export type OtpPasswordValues = z.infer<ReturnType<typeof createOtpPasswordSchema>>;
 
 // Chỉ các lỗi xác minh mã mới được gắn vào trường OTP.
 const OTP_ERROR_CODES = new Set(['OTP_INVALID', 'OTP_EXPIRED', 'OTP_MAX_ATTEMPTS']);
@@ -20,6 +20,8 @@ const OTP_ERROR_CODES = new Set(['OTP_INVALID', 'OTP_EXPIRED', 'OTP_MAX_ATTEMPTS
 interface OtpVerificationFormProps {
   // Nhãn hành động chính theo màn hình đang thực hiện.
   submitLabel: string;
+  // Chỉ đăng ký mới hỏi họ tên.
+  hasFullName: boolean;
   // Nhãn mật khẩu phân biệt giữa tạo tài khoản và đặt lại.
   passwordLabel: string;
   // Giây còn lại trước lúc có thể gửi lại.
@@ -38,12 +40,15 @@ interface OtpVerificationFormProps {
 
 /** Nhận OTP và mật khẩu mới, đồng thời cho phép gửi lại mã hoặc sửa email. */
 export function OtpVerificationForm({
-  submitLabel, passwordLabel, remainingSeconds, isSending, sendError,
+  submitLabel, hasFullName, passwordLabel, remainingSeconds, isSending, sendError,
   onVerify, onResend, onEditEmail,
 }: OtpVerificationFormProps) {
   // Dùng nguồn trạng thái lỗi và trạng thái gửi sẵn có của React Hook Form.
   const { register, handleSubmit, setError, setFocus, resetField, clearErrors, formState } =
-    useForm<OtpPasswordValues>({ resolver: zodResolver(otpPasswordSchema) });
+    useForm<OtpPasswordValues>({
+      resolver: zodResolver(createOtpPasswordSchema(hasFullName)),
+      defaultValues: { fullName: '', otp: '', password: '', confirmPassword: '' },
+    });
   // Chỉ một hành động gửi mã, xác minh hoặc đổi email được thực hiện tại một thời điểm.
   const { errors, isSubmitting } = formState;
   const isBusy = isSending || isSubmitting;
@@ -114,6 +119,17 @@ export function OtpVerificationForm({
       {/* Phản hồi của lần gửi mã và lỗi xác minh khác được tách riêng để dễ xử lý. */}
       {sendError ? <AuthFeedback message={sendError} /> : null}
       {hasResent && !sendError ? <AuthFeedback tone="success" message="Đã gửi mã mới. Vui lòng kiểm tra email." /> : null}
+      {hasFullName && (
+        <Input
+          {...register('fullName')}
+          label="Họ và tên"
+          autoComplete="name"
+          className="h-12"
+          disabled={isBusy}
+          error={errors.fullName?.message}
+          required
+        />
+      )}
       <PasswordInput
         {...register('password')}
         label={passwordLabel}

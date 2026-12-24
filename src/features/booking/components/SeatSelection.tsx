@@ -70,6 +70,8 @@ export function SeatSelection({ showtime, seatState }: { showtime: BookingShowti
   }
 
   if (!isOpen) return <EmptyState title="Suất chiếu không còn mở bán" action={<Link className="font-semibold text-brand" to="/showtimes">Chọn suất khác</Link>} />;
+  // Chưa có giá thì báo ngay, không để khách chọn ghế xong mới lỗi.
+  if (showtime.pricePerSeat === null) return <EmptyState title="Suất chiếu chưa mở bán" description="Rạp chưa công bố giá vé cho suất này." action={<Link className="font-semibold text-brand" to="/showtimes">Chọn suất khác</Link>} />;
   if (seatState.availability.isError || seatState.reservation.isError) {
     return <ErrorState message="Chưa thể xác minh trạng thái ghế." onRetry={seatState.resync} />;
   }

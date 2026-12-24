@@ -62,8 +62,8 @@ export default function AdminTicketPricesPage() {
         <Info className="mt-0.5 h-4 w-4 shrink-0 text-surface-info-text" strokeWidth={1.75} />
         <p>
           Hệ thống tự động xác định giá theo múi giờ Việt Nam: <strong>Ngày thường</strong> (Thứ 2 –
-          Thứ 6) và <strong>Cuối tuần</strong> (Thứ 7, Chủ nhật). Các cặp chưa cấu hình sẽ áp dụng
-          mức giá dự phòng 75.000 ₫ khi tính tiền đơn hàng.
+          Thứ 6) và <strong>Cuối tuần</strong> (Thứ 7, Chủ nhật). Loại phòng chưa cài giá
+          thì suất chiếu của phòng đó chưa bán vé được.
         </p>
       </div>
 

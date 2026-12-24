@@ -23,7 +23,10 @@ export interface BookingShowtime {
   room: { name: string; cinemaId: number };
   roomType: 'standard' | 'vip' | 'imax' | 'couple';
   seats: BookingSeat[];
-  pricePerSeat: number | string;
+  // Trống khi quản lý chưa cài giá cho loại phòng và ngày này.
+  pricePerSeat: number | string | null;
+  // Suất bán trước ngày khởi chiếu của phim.
+  isEarlyScreening?: boolean;
 }
 
 // Hai tập ghế công khai; không đủ để suy ra ghế của người đang đăng nhập.

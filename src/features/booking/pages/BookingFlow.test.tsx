@@ -130,6 +130,18 @@ describe('Luồng đặt vé trước thanh toán', () => {
     expect(get.mock.calls.filter(([url]) => url.endsWith('/my-hold')).length).toBeGreaterThan(1);
   });
 
+  it('báo suất chưa mở bán khi chưa có giá vé thay vì cho chọn ghế', async () => {
+    get.mockImplementation(async (url) => {
+      if (url === '/showtimes/17') return ok({ ...seatMap, pricePerSeat: null });
+      if (url.endsWith('/my-hold')) return ok(emptyHold);
+      if (url.endsWith('/seats')) return ok({ heldSeatIds: [], bookedSeatIds: [] });
+      return ok([]);
+    });
+    openBooking(path('seats'));
+    expect(await screen.findByText('Suất chiếu chưa mở bán')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'A1 — Ghế thường' })).not.toBeInTheDocument();
+  });
+
   it('không chuyển bước khi server báo ghế đã bị giữ', async () => {
     post.mockRejectedValueOnce(new AppApiError('Ghế đang được giữ.', 409, 'SEAT_ALREADY_HELD'));
     const { user } = openBooking(path('seats'));

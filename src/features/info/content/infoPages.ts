@@ -20,7 +20,8 @@ export const INFO_PAGES = {
       {
         title: 'Tài khoản',
         paragraphs: [
-          'Bạn cần tài khoản đã xác nhận email để đặt vé. Mỗi email dùng cho một tài khoản.',
+          'Bạn đặt vé được mà không cần tài khoản. Tài khoản dùng để nhận mã ưu đãi, tích điểm và xem lại mọi vé. Mỗi email dùng cho một tài khoản.',
+          'Nếu bạn mua vé khi chưa có tài khoản rồi đăng ký bằng cùng email, các vé đó tự có trong tài khoản nhưng không được cộng điểm.',
           'Bạn tự giữ mật khẩu của mình. Khi đổi mật khẩu, tài khoản được đăng xuất trên mọi thiết bị.',
         ],
       },
@@ -28,7 +29,7 @@ export const INFO_PAGES = {
         title: 'Đặt vé',
         paragraphs: [
           'Mỗi lần đặt tối đa 8 ghế. Ghế được giữ 5 phút để bạn chọn bắp nước và tạo đơn, sau đó bạn có 5 phút để thanh toán.',
-          'Mỗi tài khoản chỉ có một đơn chờ thanh toán. Hãy thanh toán hoặc hủy đơn đó trước khi đặt đơn mới.',
+          'Mỗi người chỉ có một đơn chờ thanh toán. Hãy thanh toán hoặc hủy đơn đó trước khi đặt đơn mới.',
           'Giá vé phụ thuộc loại phòng và ngày chiếu. Số tiền cuối cùng hiện ở bước xác nhận đơn, trước khi bạn thanh toán.',
         ],
       },
@@ -42,7 +43,7 @@ export const INFO_PAGES = {
       {
         title: 'Mã ưu đãi và điểm',
         paragraphs: [
-          'Mỗi mã ưu đãi dùng được một lần cho mỗi tài khoản. Nếu đơn bị hủy hoặc hết hạn, bạn được dùng lại mã.',
+          'Mỗi mã ưu đãi dùng được một lần cho mỗi tài khoản và chỉ dùng được khi đăng nhập. Nếu đơn bị hủy hoặc hết hạn, bạn được dùng lại mã.',
           'Bạn nhận điểm bằng 10% số tiền đã trả. Mỗi điểm trị giá 1 đồng và trả được tối đa 20% giá trị đơn.',
         ],
       },
@@ -55,7 +56,7 @@ export const INFO_PAGES = {
       {
         title: 'Khi rạp hủy suất chiếu',
         paragraphs: [
-          'Bạn được hoàn toàn bộ số tiền đã trả cho đơn, gồm cả bắp nước. Rạp gửi email và thông báo trong tài khoản của bạn.',
+          'Bạn được hoàn toàn bộ số tiền đã trả cho đơn, gồm cả bắp nước. Rạp gửi email cho bạn; nếu có tài khoản, bạn nhận thêm thông báo trên trang.',
         ],
       },
       {
@@ -74,13 +75,13 @@ export const INFO_PAGES = {
       {
         title: 'Nhận lại tiền',
         paragraphs: [
-          'Nhân viên rạp xử lý từng khoản hoàn. Bạn xem tình trạng hoàn tiền trong chi tiết đơn, và nhận email khi rạp đã hoàn xong.',
+          'Nhân viên rạp xử lý từng khoản hoàn. Bạn xem tình trạng hoàn tiền trong chi tiết đơn hoặc trang Tra cứu vé, và nhận email khi rạp đã hoàn xong.',
         ],
       },
       {
         title: 'Vào rạp',
         paragraphs: [
-          'Rạp bắt đầu soát vé trước giờ chiếu 60 phút. Hãy mở mã QR trong mục Vé của tôi; mỗi mã chỉ dùng được một lần.',
+          'Rạp bắt đầu soát vé trước giờ chiếu 60 phút. Hãy mở mã QR trong mục Vé của tôi, trang Tra cứu vé hoặc email vé; mỗi mã chỉ dùng được một lần.',
         ],
       },
     ],
@@ -93,6 +94,7 @@ export const INFO_PAGES = {
         title: 'Thông tin được lưu',
         paragraphs: [
           'Họ tên, email và mật khẩu đã mã hóa khi bạn tạo tài khoản. Số điện thoại, ngày sinh và giới tính chỉ được lưu nếu bạn tự nhập trong hồ sơ.',
+          'Nếu bạn mua vé không đăng nhập: họ tên, số điện thoại và email bạn nhập khi đặt.',
           'Đơn đặt vé, vé, điểm và kết quả thanh toán của bạn.',
         ],
       },
@@ -129,10 +131,12 @@ export type InfoPageKey = keyof typeof INFO_PAGES;
 
 // Câu hỏi thường gặp và câu trả lời ngắn.
 export const FAQ_ITEMS = [
+  { question: 'Tôi có cần tài khoản để mua vé không?', answer: 'Không. Bạn nhập họ tên, số điện thoại và email khi đặt, vé được gửi qua email. Mã ưu đãi và điểm chỉ dùng được khi đăng nhập.' },
+  { question: 'Tôi mua không đăng nhập thì xem lại vé ở đâu?', answer: 'Ở trang Tra cứu vé. Bạn nhập mã đơn cùng email hoặc số điện thoại đã đặt.' },
   { question: 'Tôi có hủy hoặc đổi vé được không?', answer: 'Không. Vé đã thanh toán không hủy và không đổi được. Bạn chỉ được hoàn tiền khi rạp hủy hoặc đổi giờ suất chiếu.' },
   { question: 'Tôi thanh toán bị lỗi thì có mất ghế không?', answer: 'Không mất ngay. Ghế được giữ tới hết hạn của đơn. Bạn mở lại đơn và thử lại hoặc chọn cách thanh toán khác.' },
-  { question: 'Tôi đã trả tiền nhưng chưa thấy vé?', answer: 'Hãy mở lại đơn trong mục tài khoản. Hệ thống tự hỏi lại cổng thanh toán và cập nhật vé khi cổng xác nhận đã nhận tiền.' },
-  { question: 'Vé của tôi nằm ở đâu?', answer: 'Trong mục Vé của tôi. Mỗi ghế có một mã QR, bạn đưa mã này cho nhân viên khi vào rạp.' },
+  { question: 'Tôi đã trả tiền nhưng chưa thấy vé?', answer: 'Hãy mở lại đơn trong tài khoản hoặc trang Tra cứu vé. Hệ thống tự hỏi lại cổng thanh toán và cập nhật vé khi cổng xác nhận đã nhận tiền.' },
+  { question: 'Vé của tôi nằm ở đâu?', answer: 'Trong mục Vé của tôi nếu bạn có tài khoản, và trong email vé. Mỗi ghế có một mã QR, bạn đưa mã này cho nhân viên khi vào rạp.' },
   { question: 'Tôi nên tới rạp lúc nào?', answer: 'Rạp bắt đầu soát vé trước giờ chiếu 60 phút.' },
   { question: 'Một lần đặt được bao nhiêu ghế?', answer: 'Tối đa 8 ghế. Ghế được giữ 5 phút trong lúc bạn hoàn tất đơn.' },
   { question: 'Điểm tích lũy dùng thế nào?', answer: 'Bạn nhận điểm bằng 10% số tiền đã trả. Khi đặt vé, bạn dùng điểm để trừ tiền hoặc đổi bắp nước, tối đa 20% giá trị đơn.' },

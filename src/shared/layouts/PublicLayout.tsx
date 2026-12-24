@@ -185,6 +185,13 @@ export function PublicLayout() {
               </>
             ) : (
               <>
+                {/* Khách mua không tài khoản mở lại vé ở đây. */}
+                <Link
+                  to="/ticket-lookup"
+                  className="inline-flex h-9 items-center whitespace-nowrap rounded-lg px-3 text-sm font-medium text-app-secondary transition-colors duration-150 hover:bg-app-subtle hover:text-app-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
+                >
+                  Tra cứu vé
+                </Link>
                 <Link
                   to="/login"
                   className="inline-flex h-9 items-center whitespace-nowrap rounded-lg px-3.5 text-sm font-medium text-app-secondary transition-colors duration-150 hover:bg-app-subtle hover:text-app-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"

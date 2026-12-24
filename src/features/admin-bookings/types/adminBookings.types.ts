@@ -55,6 +55,10 @@ export interface AdminBookingRecord {
   bookingCode: string;
   userId: number | null;
   staffId: number | null;
+  // Người mua không có tài khoản.
+  guestName?: string | null;
+  guestEmail?: string | null;
+  guestPhone?: string | null;
   showtimeId: number;
   // Tên ghế lưu lúc đặt, vẫn còn khi đơn đã hủy.
   seatLabels?: string | null;

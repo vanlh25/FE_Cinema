@@ -107,10 +107,10 @@ export function AdminBookingTable({
 
                   <td className="px-4 py-3">
                     <p className="font-medium text-app-text">
-                      {booking.user?.fullName ?? 'Khách vãng lai'}
+                      {booking.user?.fullName ?? booking.guestName ?? 'Khách vãng lai'}
                     </p>
                     <p className="text-xs text-app-secondary">
-                      {booking.user?.email ??
+                      {booking.user?.email ?? booking.guestEmail ??
                         (booking.staff ? `NV: ${booking.staff.fullName}` : 'Không gắn tài khoản')}
                     </p>
                   </td>

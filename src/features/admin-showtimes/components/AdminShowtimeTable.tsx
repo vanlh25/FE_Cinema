@@ -160,6 +160,7 @@ export function AdminShowtimeTable({
                       <span className="font-semibold text-app-text">{movieTitle}</span>
                       <div className="flex flex-wrap items-center gap-1.5">
                         <Badge variant={formatMeta.variant}>{formatMeta.label}</Badge>
+                        {item.isEarlyScreening && <Badge variant="info">Chiếu sớm</Badge>}
                         {item.movie?.durationMinutes ? (
                           <span className="font-mono text-xs text-app-muted font-tabular">
                             {item.movie.durationMinutes} phút

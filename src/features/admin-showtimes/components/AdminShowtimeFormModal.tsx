@@ -259,6 +259,12 @@ export function AdminShowtimeFormModal({
             />
           </div>
 
+          {/* Phải chọn rõ để không xếp nhầm ngày */}
+          <label className="flex items-start gap-2 text-sm text-app-text">
+            <input type="checkbox" className="mt-0.5 h-4 w-4 accent-brand" {...register('isEarlyScreening')} />
+            <span>Chiếu sớm <span className="block text-xs text-app-secondary">Cho phép xếp suất trước ngày khởi chiếu. Khách sẽ thấy nhãn "Chiếu sớm".</span></span>
+          </label>
+
           {/* Hộp xem trước tiến trình thời gian trong phòng chiếu */}
           {timePreview && (
             <div className="rounded-lg border border-app-border bg-app-subtle/60 p-3 text-xs text-app-secondary">

@@ -202,6 +202,7 @@ export function toShowtimeFormValues(
       preShowMinutes: String(DEFAULT_PRE_SHOW_MINUTES),
       postMovieBufferMinutes: String(DEFAULT_POST_BUFFER_MINUTES),
       status: 'SCHEDULED',
+      isEarlyScreening: false,
     };
   }
   return {
@@ -214,6 +215,7 @@ export function toShowtimeFormValues(
     preShowMinutes: String(showtime.preShowMinutes),
     postMovieBufferMinutes: String(showtime.postMovieBufferMinutes),
     status: showtime.status,
+    isEarlyScreening: showtime.isEarlyScreening ?? false,
   };
 }
 
@@ -316,6 +318,7 @@ export async function fetchRoomsByCinemaForShowtime(
 /** Tạo một suất chiếu đơn lẻ qua POST /showtimes. */
 export async function createAdminShowtime(
   values: ShowtimeFormValues,
+  isConfirmed: boolean,
 ): Promise<AdminShowtimeRecord> {
   // Đóng gói payload đúng CreateShowtimeDto kèm giờ Việt Nam +07:00.
   const payload: CreateShowtimePayload = {
@@ -326,6 +329,8 @@ export async function createAdminShowtime(
     postMovieBufferMinutes: Number(values.postMovieBufferMinutes),
     format: values.format,
     status: values.status,
+    isEarlyScreening: values.isEarlyScreening,
+    isConfirmed,
   };
   const response = await httpClient.post<IApiResponse<AdminShowtimeRecord>>(
     '/showtimes',

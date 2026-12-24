@@ -3,7 +3,6 @@ import { Input } from '../../../shared/components/Input';
 import { ROOM_TYPE_LABELS, type AdminRoom } from '../../admin-cinemas/types/adminCinemas.types';
 import {
   MOVIE_FORMAT_OPTIONS,
-  SHOWTIME_STATUS_OPTIONS,
   type ShowtimeCinemaOption,
   type ShowtimeMovieOption,
 } from '../types/adminShowtimes.types';
@@ -139,22 +138,6 @@ export function BulkScheduleFields({
             {compatibleRooms.map((room) => (
               <option key={room.id} value={room.id}>
                 {room.name} ({ROOM_TYPE_LABELS[room.roomType]})
-              </option>
-            ))}
-          </select>
-        </div>
-
-        <div>
-          <label
-            htmlFor="bulk-status-select"
-            className="mb-1.5 block text-sm font-medium text-app-text"
-          >
-            Trạng thái mặc định
-          </label>
-          <select id="bulk-status-select" {...register('status')} className={selectClassName}>
-            {SHOWTIME_STATUS_OPTIONS.map((option) => (
-              <option key={option.value} value={option.value}>
-                {option.label}
               </option>
             ))}
           </select>

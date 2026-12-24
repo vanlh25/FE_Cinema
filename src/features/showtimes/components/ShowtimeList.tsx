@@ -2,6 +2,7 @@ import { CalendarDays, Clock3 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { formatVietnamTime } from '../../../core/utils/formatters';
 import { AppApiError } from '../../../core/types/api.types';
+import { Badge } from '../../../shared/components/Badge';
 import { EmptyState } from '../../../shared/components/EmptyState';
 import { ErrorState } from '../../../shared/components/ErrorState';
 import { SkeletonBlock } from '../../../shared/components/Skeleton';
@@ -120,12 +121,14 @@ export function ShowtimeList({ mode, days, isPending, error, onRetry }: Showtime
                             {Date.parse(showtime.publicStartTime) > Date.now() ? (
                               <Link
                                 to={bookingHref('seats', showtime.id)}
-                                aria-label={'Chọn ghế lúc ' + formatVietnamTime(showtime.publicStartTime) + (showtime.room?.name ? ', ' + showtime.room.name : '')}
+                                aria-label={'Chọn ghế lúc ' + formatVietnamTime(showtime.publicStartTime) + (showtime.room?.name ? ', ' + showtime.room.name : '') + (showtime.isEarlyScreening ? ', chiếu sớm' : '')}
                                 className="inline-flex min-h-10 max-w-full items-center gap-1.5 rounded-lg border border-brand-soft-light px-2.5 py-1.5 text-xs font-semibold text-brand-text-light hover:bg-brand-soft-light focus-visible:outline-brand"
                               >
                                 <Clock3 className="h-3.5 w-3.5 shrink-0" strokeWidth={1.75} aria-hidden="true" />
                                 <time dateTime={showtime.publicStartTime} className="shrink-0 font-mono font-tabular">{formatVietnamTime(showtime.publicStartTime)}</time>
                                 {showtime.room?.name && <span className="min-w-0 break-words">{showtime.room.name}</span>}
+                                {/* Suất trước ngày khởi chiếu cần thấy ngay khi chọn giờ */}
+                                {showtime.isEarlyScreening && <Badge variant="info">Chiếu sớm</Badge>}
                               </Link>
                             ) : (
                               <span className="inline-flex min-h-10 items-center gap-1.5 rounded-lg border border-app-border px-2.5 py-1.5 text-xs text-app-muted">

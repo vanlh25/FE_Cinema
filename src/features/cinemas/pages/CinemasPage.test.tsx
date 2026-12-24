@@ -15,6 +15,7 @@ vi.mock('../services/publicCinemasService', async (importOriginal) => {
   return {
     ...actual,
     fetchPublicCinemasDirectory: vi.fn(),
+    fetchCinemaCities: vi.fn(),
   };
 });
 
@@ -55,6 +56,7 @@ function renderCinemasPage(url = '/cinemas') {
 describe('CinemasPage (/cinemas)', () => {
   beforeEach(() => {
     fetchCinemasMock.mockReset();
+    vi.mocked(publicCinemasService.fetchCinemaCities).mockResolvedValue(['Hà Nội', 'TP. Hồ Chí Minh']);
   });
 
   it('hiển thị danh sách cụm rạp thật, đồng bộ tìm kiếm lên URL và gắn link Xem lịch chiếu đúng rạp đang hoạt động', async () => {
@@ -97,5 +99,17 @@ describe('CinemasPage (/cinemas)', () => {
     await waitFor(() => {
       expect(screen.getByLabelText('URL hiện tại')).toHaveTextContent('name=Qu%E1%BA%ADn+1');
     });
+
+    // Tỉnh thành áp dụng ngay và giữ tên rạp đang tìm.
+    await user.selectOptions(screen.getByLabelText('Tỉnh thành'), 'Hà Nội');
+    await waitFor(() => expect(fetchCinemasMock).toHaveBeenLastCalledWith(
+      expect.objectContaining({ name: 'Quận 1', city: 'Hà Nội' }), expect.any(AbortSignal),
+    ));
+
+    // Bản đồ chỉ tải khi mở; đường dẫn chỉ đường mang địa chỉ rạp.
+    expect(document.querySelector('iframe')).toBeNull();
+    expect(await screen.findByRole('link', { name: 'Chỉ đường tới CinePulse Thủ Đức' })).toHaveAttribute('href', expect.stringContaining('google.com/maps/dir'));
+    await user.click(screen.getByRole('button', { name: 'Xem bản đồ CinePulse Quận 1' }));
+    expect(screen.getByTitle('Bản đồ CinePulse Quận 1')).toHaveAttribute('src', expect.stringContaining('output=embed'));
   });
 });

@@ -1,46 +1,41 @@
 import { useQuery } from '@tanstack/react-query';
-import { Building2, Calendar, ChevronLeft, ChevronRight, Mail, MapPin, Phone, Search } from 'lucide-react';
+import { Building2, ChevronLeft, ChevronRight, Search } from 'lucide-react';
 import { useEffect, useMemo, useState, type FormEvent } from 'react';
-import { Link, useSearchParams } from 'react-router-dom';
+import { useSearchParams } from 'react-router-dom';
 import { AppApiError } from '../../../core/types/api.types';
-import { Badge, type BadgeVariant } from '../../../shared/components/Badge';
 import { Button } from '../../../shared/components/Button';
 import { EmptyState } from '../../../shared/components/EmptyState';
 import { ErrorState } from '../../../shared/components/ErrorState';
 import { Input } from '../../../shared/components/Input';
 import { SkeletonBlock } from '../../../shared/components/Skeleton';
+import { CinemaCard } from '../components/CinemaCard';
+import { CinemaMapModal } from '../components/CinemaMapModal';
 import {
+  fetchCinemaCities,
   fetchPublicCinemasDirectory,
   parsePublicCinemaQuery,
   serializePublicCinemaQuery,
-  type PublicCinemaStatus,
+  type PublicCinemaDirectoryItem,
 } from '../services/publicCinemasService';
-
-// Bản đồ nhãn tiếng Việt và màu sắc cho trạng thái cụm rạp công khai.
-const CINEMA_STATUS_META: Record<PublicCinemaStatus, { label: string; variant: BadgeVariant }> = {
-  ACTIVE: { label: 'Đang hoạt động', variant: 'success' },
-  MAINTENANCE: { label: 'Đang bảo trì', variant: 'warning' },
-  INACTIVE: { label: 'Tạm ngừng', variant: 'neutral' },
-};
 
 /**
  * Trang Hệ thống cụm rạp công khai (/cinemas).
- * Kết nối trực tiếp GET /cinemas, hỗ trợ tìm theo tên/khu vực và chuyển nhanh sang lịch chiếu của từng rạp.
+ * Kết nối trực tiếp GET /cinemas, hỗ trợ tìm theo tên, tỉnh thành và chuyển nhanh sang lịch chiếu của từng rạp.
  */
 export default function CinemasPage() {
   // Đồng bộ bộ lọc tìm kiếm và phân trang với thanh địa chỉ URL.
   const [searchParams, setSearchParams] = useSearchParams();
   const query = useMemo(() => parsePublicCinemaQuery(searchParams), [searchParams]);
 
-  // Trạng thái cục bộ cho ô nhập tên rạp và khu vực trước khi bấm Tìm.
+  // Trạng thái cục bộ cho ô nhập tên rạp trước khi bấm Tìm.
   const [nameInput, setNameInput] = useState(query.name);
-  const [addressInput, setAddressInput] = useState(query.address);
+  // Rạp đang mở bản đồ.
+  const [mapCinema, setMapCinema] = useState<PublicCinemaDirectoryItem | null>(null);
 
   // Đồng bộ lại ô nhập khi người dùng bấm Back/Forward trên trình duyệt.
   useEffect(() => {
     setNameInput(query.name);
-    setAddressInput(query.address);
-  }, [query.address, query.name]);
+  }, [query.name]);
 
   // Tải danh sách cụm rạp từ Backend qua TanStack Query.
   const cinemasQuery = useQuery({
@@ -48,22 +43,29 @@ export default function CinemasPage() {
     queryFn: ({ signal }) => fetchPublicCinemasDirectory(query, signal),
   });
 
+  // Danh sách tỉnh thành lấy từ các rạp thật, ít thay đổi.
+  const cities = useQuery({ queryKey: ['cinema-cities'], queryFn: ({ signal }) => fetchCinemaCities(signal), staleTime: Infinity });
+
   // Cập nhật bộ lọc lên URL và quay về trang 1 khi gửi biểu mẫu tìm kiếm.
   const handleSearchSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     const nextParams = serializePublicCinemaQuery(
-      { ...query, name: nameInput.trim(), address: addressInput.trim(), page: 1 },
+      { ...query, name: nameInput.trim(), page: 1 },
       searchParams,
     );
     setSearchParams(nextParams);
   };
 
+  // Đổi tỉnh thành thì áp dụng ngay, giữ tên rạp đang tìm.
+  const handleCityChange = (city: string) => {
+    setSearchParams(serializePublicCinemaQuery({ ...query, city, page: 1 }, searchParams));
+  };
+
   // Xóa sạch điều kiện lọc và tải lại danh sách đầy đủ từ trang 1.
   const handleClearFilters = () => {
     setNameInput('');
-    setAddressInput('');
     setSearchParams(
-      serializePublicCinemaQuery({ ...query, name: '', address: '', page: 1 }, searchParams),
+      serializePublicCinemaQuery({ ...query, name: '', city: '', page: 1 }, searchParams),
     );
   };
 
@@ -73,7 +75,7 @@ export default function CinemasPage() {
   };
 
   // Trích xuất dữ liệu hiển thị và cờ đang có bộ lọc hoạt động.
-  const hasFilters = Boolean(query.name || query.address);
+  const hasFilters = Boolean(query.name || query.city);
   const cinemas = cinemasQuery.data?.cinemas ?? [];
   const pagination = cinemasQuery.data?.pagination;
   const currentPage = pagination?.page ?? query.page;
@@ -91,7 +93,7 @@ export default function CinemasPage() {
         </p>
       </header>
 
-      {/* Thanh tìm kiếm cụm rạp theo tên và khu vực/địa chỉ */}
+      {/* Thanh tìm kiếm cụm rạp theo tên và tỉnh thành */}
       <form
         onSubmit={handleSearchSubmit}
         className="grid gap-3 rounded-xl border border-app-border bg-app-surface p-4 sm:grid-cols-[1fr_1fr_auto]"
@@ -102,12 +104,18 @@ export default function CinemasPage() {
           value={nameInput}
           onChange={(event) => setNameInput(event.target.value)}
         />
-        <Input
-          label="Khu vực / Địa chỉ"
-          placeholder="Nhập tên quận, đường hoặc thành phố"
-          value={addressInput}
-          onChange={(event) => setAddressInput(event.target.value)}
-        />
+        <label className="flex min-w-0 flex-col gap-1.5 text-sm font-medium">
+          Tỉnh thành
+          <select
+            value={query.city}
+            onChange={({ currentTarget }) => handleCityChange(currentTarget.value)}
+            className="h-[42px] w-full rounded-lg border border-app-border-strong bg-app-surface px-3 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
+          >
+            <option value="">Tất cả tỉnh thành</option>
+            {/* Tỉnh thành trên đường dẫn vẫn hiện khi danh sách chưa tải xong. */}
+            {[...new Set([...(cities.data ?? []), ...(query.city ? [query.city] : [])])].map((city) => <option key={city} value={city}>{city}</option>)}
+          </select>
+        </label>
         <div className="flex items-end gap-2">
           <Button
             type="submit"
@@ -147,7 +155,7 @@ export default function CinemasPage() {
           title={hasFilters ? 'Không tìm thấy cụm rạp phù hợp' : 'Hiện chưa có cụm rạp nào'}
           description={
             hasFilters
-              ? 'Thử đổi tên rạp hoặc khu vực tìm kiếm để xem các cụm rạp khác.'
+              ? 'Thử đổi tên rạp hoặc tỉnh thành để xem các cụm rạp khác.'
               : 'Danh sách hệ thống rạp sẽ sớm được cập nhật.'
           }
           action={
@@ -162,77 +170,7 @@ export default function CinemasPage() {
         <>
           {/* Lưới thẻ thông tin từng cụm rạp */}
           <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
-            {cinemas.map((cinema) => {
-              // Tra cứu nhãn hiển thị và xác định rạp có đang mở lịch chiếu hay không.
-              const statusMeta = CINEMA_STATUS_META[cinema.status];
-              const isOpenForShowtimes = cinema.status === 'ACTIVE';
-
-              return (
-                <article
-                  key={cinema.id}
-                  className="flex flex-col justify-between gap-4 rounded-xl border border-app-border bg-app-surface p-5"
-                >
-                  <div className="space-y-3">
-                    <div className="flex items-start justify-between gap-3">
-                      <h2 className="text-lg font-bold leading-snug text-app-text">
-                        {cinema.name}
-                      </h2>
-                      <Badge variant={statusMeta.variant} size="sm" className="shrink-0">
-                        {statusMeta.label}
-                      </Badge>
-                    </div>
-
-                    <ul className="space-y-2 text-sm text-app-secondary">
-                      <li className="flex items-start gap-2">
-                        <MapPin
-                          className="mt-0.5 h-4 w-4 shrink-0 text-app-muted"
-                          strokeWidth={1.75}
-                          aria-hidden="true"
-                        />
-                        <span className="break-words">{cinema.address}</span>
-                      </li>
-                      {cinema.phone && (
-                        <li className="flex items-center gap-2">
-                          <Phone
-                            className="h-4 w-4 shrink-0 text-app-muted"
-                            strokeWidth={1.75}
-                            aria-hidden="true"
-                          />
-                          <span className="font-mono text-xs font-tabular">{cinema.phone}</span>
-                        </li>
-                      )}
-                      {cinema.email && (
-                        <li className="flex items-center gap-2">
-                          <Mail
-                            className="h-4 w-4 shrink-0 text-app-muted"
-                            strokeWidth={1.75}
-                            aria-hidden="true"
-                          />
-                          <span className="break-all text-xs">{cinema.email}</span>
-                        </li>
-                      )}
-                    </ul>
-                  </div>
-
-                  {/* Hành động chuyển nhanh sang lịch chiếu của đúng rạp đang xem */}
-                  <div className="border-t border-app-border pt-4">
-                    {isOpenForShowtimes ? (
-                      <Link
-                        to={`/showtimes?cinemaId=${cinema.id}`}
-                        className="inline-flex min-h-10 w-full items-center justify-center gap-2 rounded-lg bg-brand px-4 text-sm font-semibold text-white transition-colors duration-150 hover:bg-brand-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
-                      >
-                        <Calendar className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
-                        <span>Xem lịch chiếu</span>
-                      </Link>
-                    ) : (
-                      <p className="text-center text-xs font-medium text-app-muted">
-                        Cụm rạp tạm thời chưa mở bán vé trực tuyến
-                      </p>
-                    )}
-                  </div>
-                </article>
-              );
-            })}
+            {cinemas.map((cinema) => <CinemaCard key={cinema.id} cinema={cinema} onOpenMap={setMapCinema} />)}
           </div>
 
           {/* Thanh phân trang server khi có từ 2 trang trở lên */}
@@ -274,6 +212,7 @@ export default function CinemasPage() {
           )}
         </>
       )}
+      <CinemaMapModal cinema={mapCinema} onClose={() => setMapCinema(null)} />
     </div>
   );
 }

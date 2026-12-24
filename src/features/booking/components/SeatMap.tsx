@@ -2,6 +2,7 @@ import { Clock, X } from 'lucide-react';
 import { memo, useMemo } from 'react';
 import { ESeatDisplayState } from '../../../core/types/seat.types';
 import { cn } from '../../../core/utils/formatters';
+import { buildSeatGrid, seatGridColumn } from '../../../shared/utils/seatGrid';
 import { SeatLegend } from '../../../shared/components/SeatLegend';
 import type { BookingSeat, BookingShowtime, SeatAvailability } from '../types/booking.types';
 
@@ -23,12 +24,11 @@ const labels = {
 interface SeatTileProps {
   seat: BookingSeat;
   state: ESeatDisplayState;
-  span: number;
   isLocked: boolean;
   onToggle: (id: number) => void;
 }
 
-const SeatTile = memo(function SeatTile({ seat, state, span, isLocked, onToggle }: SeatTileProps) {
+const SeatTile = memo(function SeatTile({ seat, state, isLocked, onToggle }: SeatTileProps) {
   // Ngăn ghế đã đặt, đang bị giữ và sơ đồ đã xác nhận trở thành nút hoạt động.
   const isUnavailable = state === ESeatDisplayState.HELD || state === ESeatDisplayState.SOLD;
   const label = seat.row + seat.column;
@@ -39,7 +39,7 @@ const SeatTile = memo(function SeatTile({ seat, state, span, isLocked, onToggle 
       aria-pressed={state === ESeatDisplayState.SELECTED}
       disabled={isLocked || isUnavailable}
       onClick={() => onToggle(seat.seatId)}
-      style={{ gridColumn: String((seat.column - 1) * span + 1) + ' / span ' + span }}
+      style={{ gridColumn: seatGridColumn(seat) }}
       className={cn('relative flex min-h-11 items-center justify-center gap-1 rounded-t-lg rounded-b-[4px] border px-1 text-xs font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white disabled:cursor-not-allowed', styles[state])}
     >
       {state === ESeatDisplayState.HELD && <Clock aria-hidden="true" className="h-3 w-3" strokeWidth={1.75} />}
@@ -58,22 +58,13 @@ interface SeatMapProps {
   onToggle: (id: number) => void;
 }
 
-/** Sơ đồ gốc của phòng, giữ khoảng trống trong hàng và mở rộng ghế đôi. */
+/** Sơ đồ gốc của phòng, chừa trống lối đi và mở rộng ghế đôi. */
 export function SeatMap({ showtime, availability, ownSeats, selected, isLocked, onToggle }: SeatMapProps) {
-  // Gom hàng và giữ đúng cột kể cả khi một số vị trí không có ghế.
-  const { rows, maxColumn } = useMemo(() => {
-    const rows = new Map<string, BookingSeat[]>();
-    let maxColumn = 1;
-    for (const seat of showtime.seats) {
-      const row = rows.get(seat.row) ?? [];
-      row.push(seat);
-      rows.set(seat.row, row);
-      maxColumn = Math.max(maxColumn, seat.column);
-    }
-    return { rows, maxColumn };
-  }, [showtime.seats]);
-  // Ghế đôi trong dữ liệu hiện hành là loại ghế của toàn bộ phòng.
-  const span = showtime.roomType === 'couple' ? 2 : 1;
+  // Chỉ xếp lại khi danh sách ghế đổi, không xếp theo từng lần chọn.
+  const { rows, template } = useMemo(
+    () => buildSeatGrid(showtime.seats, { seat: 'minmax(44px, 1fr)', aisle: 'minmax(20px, 0.5fr)' }),
+    [showtime.seats],
+  );
   // Tra cứu tập ID O(1) khi render cả sơ đồ.
   const held = new Set(availability.heldSeatIds);
   const sold = new Set(availability.bookedSeatIds);
@@ -86,8 +77,8 @@ export function SeatMap({ showtime, availability, ownSeats, selected, isLocked, 
     if (mine.has(seat.seatId)) return ESeatDisplayState.SELECTED;
     if (held.has(seat.seatId)) return ESeatDisplayState.HELD;
     if (chosen.has(seat.seatId)) return ESeatDisplayState.SELECTED;
-    if (seat.isCouple) return ESeatDisplayState.COUPLE;
-    return showtime.roomType === 'vip' ? ESeatDisplayState.VIP : ESeatDisplayState.STANDARD;
+    // Mỗi ghế có loại riêng, một phòng có thể có cả ba loại.
+    return ESeatDisplayState[seat.seatType];
   }
 
   return (
@@ -96,9 +87,10 @@ export function SeatMap({ showtime, availability, ownSeats, selected, isLocked, 
         <div className="mx-auto w-max min-w-full space-y-2 px-2">
           {/* Dùng hình học đơn giản để người xem định hướng về phía màn hình. */}
           <div className="mx-auto mb-6 max-w-lg border-t-2 border-theater-muted pt-2 text-center text-xs font-medium uppercase tracking-widest text-theater-secondary">Màn hình</div>
-          {[...rows].map(([row, seats]) => (
-            <div key={row} className="grid gap-1.5" style={{ gridTemplateColumns: 'repeat(' + maxColumn * span + ', minmax(44px, 1fr))' }}>
-              {seats.map((seat) => <SeatTile key={seat.seatId} seat={seat} state={getState(seat)} span={span} isLocked={isLocked} onToggle={onToggle} />)}
+          {rows.map((row) => (
+            // Hàng không có ghế là lối đi ngang nên vẫn chừa chiều cao.
+            <div key={row.gridRow} className="grid min-h-6 gap-1.5" style={{ gridTemplateColumns: template }}>
+              {row.seats.map((seat) => <SeatTile key={seat.seatId} seat={seat} state={getState(seat)} isLocked={isLocked} onToggle={onToggle} />)}
             </div>
           ))}
         </div>

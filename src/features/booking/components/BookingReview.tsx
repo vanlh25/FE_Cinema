@@ -12,6 +12,7 @@ import { checkBookingPromotion, createBooking, getConcessions, getLoyalty, recov
 import { areConcessionsAvailable, readCart, readPendingSeats, writeCart, writePendingSeats } from '../services/bookingDraft';
 import { bookingHref, bookingReceiptHref } from '../services/bookingRoutes';
 import { MAX_BOOKING_SEATS, type BookingShowtime, type CreatedBooking, type SeatReservation } from '../types/booking.types';
+import { TicketPolicyNote } from './TicketPolicyNote';
 
 // DTO chỉ nhận voucher tối đa 50 ký tự và số điểm nguyên không âm.
 const discountSchema = z.object({
@@ -231,6 +232,7 @@ export function BookingReview({ showtime, hold, holdKey, scope, onRefreshHold }:
         {!isCartReady && <p role="alert" className="text-sm text-surface-danger-text">Chưa xác minh được số lượng bắp nước. Hãy kiểm tra lại giỏ.</p>}
         {feedback && <p role="alert" className="text-sm text-surface-danger-text">{feedback}</p>}
         <Button type="submit" isFullWidth isLoading={isWorking} disabled={!isHoldValid || !isCartReady || checkVoucher.isPending}>Tạo đơn đặt vé</Button>
+        <TicketPolicyNote />
         <Link className="inline-block rounded-sm py-2 text-sm font-semibold text-brand focus-visible:outline-brand" to={bookingHref('concessions', showtime.id)}>Chỉnh bắp nước</Link>
       </section>
     </form>

@@ -12,6 +12,7 @@ import { ErrorState } from '../../../shared/components/ErrorState';
 import { PageLoader } from '../../../shared/components/PageLoader';
 import { parsePublicId } from '../../../shared/utils/publicSchedule';
 import { checkoutHref, paymentResultHref } from '../../payment/services/paymentRoutes';
+import { TicketPolicyNote } from '../components/TicketPolicyNote';
 import { CancelPendingBookingModal } from '../components/CancelPendingBookingModal';
 import { cancelCustomerBooking, getBookingData, getBookingReceipt } from '../services/bookingApi';
 import type { CreatedBooking } from '../types/booking.types';
@@ -97,6 +98,8 @@ function ReceiptContent({ bookingId, userId }: { bookingId: number; userId: numb
         </div>
       )}
       {receipt && <p className="text-sm text-app-secondary">Đơn chưa được thanh toán. Bạn có thể lưu lại mã đơn.</p>}
+      {/* Nhắc quy định trước khi khách trả tiền. */}
+      {receipt && <TicketPolicyNote />}
       {/* Đơn đang chờ mở màn chọn cổng; đơn đã kết thúc chỉ đọc kết quả. */}
       <div className="flex flex-wrap items-center gap-3">
         {receipt ? (

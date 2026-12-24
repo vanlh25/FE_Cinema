@@ -65,10 +65,26 @@ export async function cancelCustomerBooking(bookingId: number): Promise<void> {
   await httpClient.post<IApiResponse<null>>(`/bookings/${bookingId}/cancel`);
 }
 
+/** Đọc các đơn mới nhất của tài khoản đang đăng nhập. */
+function readRecentOrders(signal?: AbortSignal) {
+  // Đơn chờ chỉ sống vài phút nên luôn nằm ở trang đầu.
+  return getBookingData<CreatedBooking[]>('/bookings/my-bookings?page=1&pageSize=20', signal);
+}
+
+/** Đơn khách tự đặt còn hạn mà chưa trả tiền; mỗi khách chỉ được có một đơn như vậy. */
+export async function findPendingOrder(signal: AbortSignal) {
+  // Lấy lịch sử gần nhất rồi lọc, không cần API riêng.
+  const orders = await readRecentOrders(signal);
+  // Trả null thay vì undefined vì TanStack Query không nhận undefined.
+  return orders.find((order) => order.status === 'PENDING'
+    && order.source !== 'OFFLINE'
+    && Date.parse(order.expiredAt) > Date.now()) ?? null;
+}
+
 /** Tìm đơn đang chờ có đúng suất và nhóm ghế, dùng khi phản hồi tạo đơn bị gián đoạn. */
 export async function recoverPendingBooking(showtimeId: number, seatIds: number[]) {
   // Chỉ đọc lịch sử của tài khoản hiện tại, các đơn mới nhất ở trang đầu.
-  const orders = await getBookingData<CreatedBooking[]>('/bookings/my-bookings?page=1&pageSize=20');
+  const orders = await readRecentOrders();
   // Dùng cùng tập ghế, không so sánh thứ tự từ server.
   const expected = new Set(seatIds);
   return orders.find((order) => order.showtimeId === showtimeId

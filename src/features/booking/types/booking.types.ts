@@ -75,6 +75,8 @@ export interface CreatedBooking {
   bookingCode: string;
   showtimeId: number;
   status: 'PENDING' | 'PAID' | 'CANCELLED' | 'EXPIRED';
+  // Đơn bán tại quầy không tính vào giới hạn đơn chờ của khách.
+  source?: 'ONLINE' | 'OFFLINE';
   totalAmount: number | string;
   discountAmount: number | string;
   expiredAt: string;

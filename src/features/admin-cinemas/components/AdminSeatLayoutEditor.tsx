@@ -62,7 +62,7 @@ export function AdminSeatLayoutEditor({ room, onSaved, onClose }: AdminSeatLayou
 
   const isTooLarge = used.rows > MAX_LAYOUT_ROWS || used.columns > MAX_LAYOUT_COLUMNS;
   const lockedCount = seats.filter((seat) => seat.isLocked).length;
-  const counts = allowed.map((seatType) => `${seats.filter((seat) => seat.seatType === seatType).length} ${SEAT_TYPE_LABELS[seatType].toLowerCase()}`);
+  const counts = allowed.map((seatType) => `${seats.filter((seat) => seat.seatType === seatType).length} ${SEAT_TYPE_LABELS[seatType].replace('Ghế', 'ghế')}`);
 
   return (
     <section aria-labelledby="layout-editor-heading" className="min-w-0 space-y-4 rounded-xl border border-app-border bg-app-surface p-5 shadow-app-card">

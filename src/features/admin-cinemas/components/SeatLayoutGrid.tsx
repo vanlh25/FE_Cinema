@@ -27,7 +27,7 @@ const LayoutCell = memo(function LayoutCell({ seat, gridRow, gridColumn, onPaint
 }) {
   const name = seat ? seat.row + seat.number : '';
   const description = seat
-    ? `Ghế ${name}, ${SEAT_TYPE_LABELS[seat.seatType].toLowerCase()}${seat.isLocked ? ', đang có khách' : ''}`
+    ? `Ghế ${name}, ${SEAT_TYPE_LABELS[seat.seatType].replace('Ghế', 'ghế')}${seat.isLocked ? ', đang có khách' : ''}`
     : `Ô trống hàng ${gridRow} cột ${gridColumn}`;
   return (
     <button

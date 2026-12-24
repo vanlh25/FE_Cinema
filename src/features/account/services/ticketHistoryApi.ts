@@ -36,6 +36,8 @@ export interface AccountBooking {
   totalAmount: number | string;
   discountAmount: number | string;
   showtime?: TicketShowtime;
+  // Tên ghế lưu lúc đặt, vẫn còn khi đơn đã hủy.
+  seatLabels?: string | null;
   seatHolds?: { seatId: number; seat?: TicketSeat }[];
   tickets?: AccountTicket[];
   // Chỉ có ở chi tiết đơn, danh sách không kèm hai phần này.

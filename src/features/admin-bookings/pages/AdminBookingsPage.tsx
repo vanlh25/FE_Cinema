@@ -1,17 +1,19 @@
-import { CheckCircle2, Search, X } from 'lucide-react';
-import { useState, type FormEvent } from 'react';
-import { Button } from '../../../shared/components/Button';
-import { Input } from '../../../shared/components/Input';
+import { CheckCircle2, X } from 'lucide-react';
 import { AdminBookingDetailModal } from '../components/AdminBookingDetailModal';
+import { AdminBookingFilters } from '../components/AdminBookingFilters';
 import { AdminBookingTable } from '../components/AdminBookingTable';
 import { useAdminBookings } from '../hooks/useAdminBookings';
 
 /**
  * Trang Tra cứu & quản lý đơn đặt vé (/admin/bookings — P6.10).
- * Hỗ trợ duyệt danh sách phân trang, tra cứu nhanh theo ID đơn và hủy đơn PENDING theo quyền BE.
+ * Hỗ trợ duyệt danh sách phân trang, tìm và lọc đơn và hủy đơn PENDING theo quyền BE.
  */
 export default function AdminBookingsPage() {
   const {
+    query,
+    cinemas,
+    setFilters,
+    clearFilters,
     listQuery,
     detailQuery,
     selectedBookingId,
@@ -23,21 +25,6 @@ export default function AdminBookingsPage() {
     openDetail,
     closeDetail,
   } = useAdminBookings();
-
-  // Ô tra cứu nhanh đơn theo ID số nguyên dương (gọi trực tiếp GET /bookings/:id).
-  const [lookupIdText, setLookupIdText] = useState('');
-  const [lookupError, setLookupError] = useState<string | null>(null);
-
-  const handleLookupSubmit = (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-    const trimmed = lookupIdText.trim();
-    if (!/^\d+$/.test(trimmed) || Number(trimmed) < 1) {
-      setLookupError('Vui lòng nhập ID đơn đặt vé hợp lệ (số nguyên dương).');
-      return;
-    }
-    setLookupError(null);
-    openDetail(Number(trimmed));
-  };
 
   const cancelErrorMessage =
     cancelMutation.error instanceof Error ? cancelMutation.error.message : null;
@@ -75,33 +62,8 @@ export default function AdminBookingsPage() {
         </div>
       )}
 
-      {/* Thanh tra cứu nhanh chi tiết đơn theo ID */}
-      <section
-        aria-label="Tra cứu nhanh đơn đặt vé theo ID"
-        className="rounded-xl border border-app-border bg-app-surface p-4"
-      >
-        <form onSubmit={handleLookupSubmit} className="flex flex-wrap items-end gap-3">
-          <div className="min-w-[220px] flex-1">
-            <Input
-              label="Tra cứu nhanh theo ID đơn"
-              placeholder="Nhập ID đơn (ví dụ: 1024)…"
-              value={lookupIdText}
-              error={lookupError ?? undefined}
-              onChange={(event) => {
-                setLookupIdText(event.currentTarget.value);
-                setLookupError(null);
-              }}
-            />
-          </div>
-          <Button
-            type="submit"
-            variant="secondary"
-            leftIcon={<Search className="h-4 w-4" strokeWidth={1.75} />}
-          >
-            Mở chi tiết đơn
-          </Button>
-        </form>
-      </section>
+      {/* Đổi key để ô tìm kiếm khớp với địa chỉ trang khi bấm Back */}
+      <AdminBookingFilters key={query.search} query={query} cinemas={cinemas} onChange={setFilters} onReset={clearFilters} />
 
       <AdminBookingTable
         bookings={listQuery.data?.bookings ?? []}

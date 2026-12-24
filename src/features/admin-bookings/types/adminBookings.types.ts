@@ -56,6 +56,8 @@ export interface AdminBookingRecord {
   userId: number | null;
   staffId: number | null;
   showtimeId: number;
+  // Tên ghế lưu lúc đặt, vẫn còn khi đơn đã hủy.
+  seatLabels?: string | null;
   totalAmount: number;
   discountAmount: number;
   pointsUsed: number;
@@ -113,8 +115,14 @@ export interface AdminBookingRecord {
   } | null;
 }
 
-// Tham số phân trang đồng bộ URL cho GET /bookings.
+// Bộ lọc và phân trang đồng bộ URL cho GET /bookings.
 export interface BookingListQuery {
+  // Mã đơn, email hoặc số điện thoại.
+  search: string;
+  status: AdminBookingStatus | '';
+  // Ngày đặt YYYY-MM-DD theo giờ Việt Nam.
+  date: string;
+  cinemaId: number | null;
   page: number;
   pageSize: number;
 }

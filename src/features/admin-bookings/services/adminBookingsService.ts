@@ -1,9 +1,12 @@
 import { httpClient, unwrapApiData } from '../../../core/api/httpClient';
 import { AppApiError, type IApiResponse } from '../../../core/types/api.types';
-import type {
-  AdminBookingRecord,
-  BookingListQuery,
-  BookingListResult,
+import { isScheduleDate, parsePublicId } from '../../../shared/utils/publicSchedule';
+import {
+  BOOKING_STATUS_META,
+  type AdminBookingRecord,
+  type AdminBookingStatus,
+  type BookingListQuery,
+  type BookingListResult,
 } from '../types/adminBookings.types';
 
 const FIRST_PAGE = 1;
@@ -16,14 +19,29 @@ function parsePositiveInt(value: string | null, fallback: number): number {
   return Number.isSafeInteger(parsed) && parsed >= FIRST_PAGE ? parsed : fallback;
 }
 
-/** Đọc tham số phân trang danh sách đơn đặt vé từ URL. */
+/** Nhận biết trạng thái đơn hợp lệ. */
+function isBookingStatus(value: string): value is AdminBookingStatus {
+  return value in BOOKING_STATUS_META;
+}
+
+/** Đọc bộ lọc và tham số phân trang danh sách đơn đặt vé từ URL. */
 export function parseBookingQuery(params: URLSearchParams): BookingListQuery {
   const pageSize = Math.min(
     parsePositiveInt(params.get('pageSize'), DEFAULT_PAGE_SIZE),
     MAX_PAGE_SIZE,
   );
   const page = parsePositiveInt(params.get('page'), FIRST_PAGE);
-  return { page, pageSize };
+  // Giá trị sửa tay sai thì bỏ qua thay vì gửi lên máy chủ.
+  const status = params.get('status') ?? '';
+  const date = params.get('date') ?? '';
+  return {
+    search: (params.get('search') ?? '').trim().slice(0, 100),
+    status: isBookingStatus(status) ? status : '',
+    date: isScheduleDate(date) ? date : '',
+    cinemaId: parsePublicId(params.get('cinemaId')),
+    page,
+    pageSize,
+  };
 }
 
 /** Đồng bộ số trang danh sách đơn đặt vé lên URLSearchParams. */
@@ -32,8 +50,11 @@ export function serializeBookingQuery(
   params = new URLSearchParams(),
 ): URLSearchParams {
   const next = new URLSearchParams(params);
-  next.delete('page');
-  next.delete('pageSize');
+  for (const key of ['search', 'status', 'date', 'cinemaId', 'page', 'pageSize']) next.delete(key);
+  if (query.search) next.set('search', query.search);
+  if (query.status) next.set('status', query.status);
+  if (query.date) next.set('date', query.date);
+  if (query.cinemaId) next.set('cinemaId', String(query.cinemaId));
   if (query.page !== FIRST_PAGE) next.set('page', String(query.page));
   if (query.pageSize !== DEFAULT_PAGE_SIZE) next.set('pageSize', String(query.pageSize));
   return next;
@@ -45,7 +66,15 @@ export async function fetchAdminBookings(
   signal: AbortSignal,
 ): Promise<BookingListResult> {
   const response = await httpClient.get<IApiResponse<AdminBookingRecord[]>>('/bookings', {
-    params: { page: query.page, pageSize: query.pageSize },
+    // Điều kiện trống để undefined thì không được gửi lên.
+    params: {
+      page: query.page,
+      pageSize: query.pageSize,
+      search: query.search || undefined,
+      status: query.status || undefined,
+      date: query.date || undefined,
+      cinemaId: query.cinemaId ?? undefined,
+    },
     signal,
   });
   const bookings = unwrapApiData(response.data);

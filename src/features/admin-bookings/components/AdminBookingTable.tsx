@@ -59,8 +59,8 @@ export function AdminBookingTable({
     return (
       <EmptyState
         icon={<ReceiptText className="h-7 w-7" strokeWidth={1.75} />}
-        title="Chưa có đơn đặt vé nào"
-        description="Các đơn đặt vé trực tuyến và bán tại quầy sẽ hiển thị tại đây ngay khi phát sinh."
+        title="Không có đơn đặt vé phù hợp"
+        description="Thử đổi từ khóa hoặc bỏ bớt điều kiện lọc."
       />
     );
   }

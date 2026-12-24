@@ -23,7 +23,14 @@ export function MovieCard({ movie, detailHref, children }: MovieCardProps) {
   // Giữ nguyên tỷ lệ 2:3 ở cả Trang chủ và Danh sách phim.
   return (
     <article className="min-w-0">
-      <MoviePoster title={movie.title} posterUrl={movie.posterUrl} ageLimit={movie.ageLimit} />
+      {/* Poster cũng bấm được để vào trang chi tiết; tên phim bên dưới đã có link nên ẩn khỏi bàn phím để không bị đọc trùng. */}
+      {detailHref ? (
+        <Link to={detailHref} tabIndex={-1} aria-hidden="true" className="block rounded-lg">
+          <MoviePoster title={movie.title} posterUrl={movie.posterUrl} ageLimit={movie.ageLimit} />
+        </Link>
+      ) : (
+        <MoviePoster title={movie.title} posterUrl={movie.posterUrl} ageLimit={movie.ageLimit} />
+      )}
       {/* Tên phim dài vẫn nằm trong khung lưới trên màn hình hẹp. */}
       <h3 className="mt-3 line-clamp-2 break-words text-sm font-semibold leading-snug text-app-text">
         {detailHref ? <Link to={detailHref} className="rounded-sm hover:underline focus-visible:outline-brand">{movie.title}</Link> : movie.title}

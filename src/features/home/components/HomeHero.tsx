@@ -1,5 +1,6 @@
 import { ArrowDown, ImageOff } from 'lucide-react';
 import { useState } from 'react';
+import { Link } from 'react-router-dom';
 import { Badge } from '../../../shared/components/Badge';
 import type { IHomeMovie } from '../types/home.types';
 
@@ -37,7 +38,10 @@ export function HomeHero({ movie }: IHomeHeroProps) {
           {movie && (
             <div className="mt-6">
               <p className="text-xs font-semibold uppercase tracking-[0.12em] text-theater-text-muted">Gợi ý hôm nay</p>
-              <h2 className="mt-1 text-xl font-bold sm:text-2xl">{movie.title}</h2>
+              <h2 className="mt-1 text-xl font-bold sm:text-2xl">
+                {/* Tên phim gợi ý dẫn thẳng tới trang chi tiết phim. */}
+                <Link to={`/movies/${movie.id}`} className="rounded-sm hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand">{movie.title}</Link>
+              </h2>
               <p className="mt-2 line-clamp-2 text-sm text-theater-text-secondary">{movie.description || 'Thông tin phim đang được cập nhật.'}</p>
             </div>
           )}

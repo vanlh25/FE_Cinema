@@ -6,6 +6,7 @@ import { Button } from '../../../shared/components/Button';
 import { ErrorState } from '../../../shared/components/ErrorState';
 import { Modal } from '../../../shared/components/Modal';
 import { SkeletonBlock } from '../../../shared/components/Skeleton';
+import { PendingRefundList } from '../../booking/components/PendingRefundList';
 import {
   BOOKING_SOURCE_LABELS,
   BOOKING_STATUS_META,
@@ -158,7 +159,7 @@ export function AdminBookingDetailModal({
                   </p>
                 )}
                 {/* Đơn đã thu tiền nhưng bị hủy: nhắc quản lý hoàn lại cho khách */}
-                {booking.payment?.status === 'REFUND_PENDING' && (
+                {booking.payment?.status === 'REFUND_PENDING' && !booking.pendingRefunds?.length && (
                   <p className="mt-1 text-xs font-semibold text-brand">Chờ hoàn tiền cho khách</p>
                 )}
                 {booking.discountAmount > 0 && (
@@ -172,6 +173,9 @@ export function AdminBookingDetailModal({
                 )}
               </div>
             </div>
+
+            {/* Khoản trả thừa, trả muộn hoặc lệch tiền kèm lý do để quản lý xử lý */}
+            <PendingRefundList refunds={booking.pendingRefunds} />
 
             {/* Danh sách bắp nước đi kèm (nếu có) */}
             {booking.bookingConcessions && booking.bookingConcessions.length > 0 && (

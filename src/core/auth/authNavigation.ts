@@ -28,7 +28,9 @@ export function getPostAuthRoute(state: unknown, role: EUserRole): string {
   if (
     GUEST_PATHS.has(path) ||
     ((path === '/admin' || path.startsWith('/admin/')) && role !== EUserRole.ADMIN) ||
-    ((path === '/staff' || path.startsWith('/staff/')) && role === EUserRole.CUSTOMER)
+    ((path === '/staff' || path.startsWith('/staff/')) && role === EUserRole.CUSTOMER) ||
+    // Luồng đặt vé chỉ dành cho khách; admin/nhân viên quay lại đó sẽ gặp trang 403.
+    (/^\/(booking|account)(\/|$)/.test(path) && role !== EUserRole.CUSTOMER)
   ) {
     return fallback;
   }

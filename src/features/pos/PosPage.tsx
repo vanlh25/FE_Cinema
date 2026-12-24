@@ -109,10 +109,20 @@ function PosSession({
         </button>
       </section>
     );
-  if (isReview && reviewHold)
+  // Cần sơ đồ và bảng giá của suất để chọn loại vé.
+  if (isReview && !state.showtime.data)
+    return state.showtime.isError ? (
+      <p role="alert">
+        Không tải được suất chiếu.{' '}
+        <button onClick={() => void state.showtime.refetch()}>Thử lại</button>
+      </p>
+    ) : (
+      <p role="status">Đang tải suất chiếu…</p>
+    );
+  if (isReview && reviewHold && state.showtime.data)
     return (
       <PosOrderForm
-        showtimeId={showtimeId}
+        showtime={state.showtime.data}
         hold={reviewHold}
         pendingKey={pendingKey}
         onBack={() => {

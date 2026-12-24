@@ -20,7 +20,7 @@ export async function markNotificationsRead(id: number | null) {
 export function notificationDestination(link: string | null | undefined) {
   if (link === '/profile') return '/account/profile';
   if (link === '/booking-history') return '/account/bookings';
-  if (link === '/' || ['/account/profile', '/account/tickets', '/account/bookings', '/movies', '/showtimes'].includes(link ?? '')) return link ?? null;
+  if (link === '/' || ['/account/profile', '/account/tickets', '/account/bookings', '/movies', '/showtimes', '/promotions'].includes(link ?? '')) return link ?? null;
   if (link && /^\/account\/(?:tickets|bookings)\/[1-9]\d*$/.test(link)) return link;
   return null;
 }

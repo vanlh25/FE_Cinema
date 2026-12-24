@@ -64,7 +64,7 @@ function NotificationList({ userId }: { userId: number }) {
                     <div className="flex flex-wrap items-center gap-3">
                       <time dateTime={item.createdAt} className="mr-auto text-xs text-app-muted">{formatVietnamDateTime(item.createdAt)}</time>
                       {!item.isRead && <Button variant="ghost" size="sm" disabled={mark.isPending} aria-label={'Đánh dấu đã đọc: ' + item.subject} onClick={() => mark.mutate(item.id)}>Đánh dấu đã đọc</Button>}
-                      {destination && <Link to={destination} className="inline-flex min-h-9 items-center rounded-sm text-sm font-semibold text-brand-text-light focus-visible:outline-brand">Mở liên kết</Link>}
+                      {destination && <Link to={destination} className="inline-flex min-h-9 items-center rounded-sm text-sm font-semibold text-brand-text-light focus-visible:outline-brand">{destination === '/promotions' ? 'Xem ưu đãi' : 'Xem chi tiết'}</Link>}
                     </div>
                   </li>
                 );

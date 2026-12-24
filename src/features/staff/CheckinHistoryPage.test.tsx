@@ -36,7 +36,7 @@ beforeEach(() => {
     pagination: { page: 1, pageSize: 10, totalItems: 0, totalPages: 0 },
   });
   vi.mocked(loadStaffShowtimes).mockReset().mockResolvedValue([
-    { id: 42, publicStartTime: '2026-12-24T12:30:00Z', format: 'FORMAT_2D', movie: { id: 1, title: 'Phim thử' }, room: { id: 5, name: 'Phòng 1' } },
+    { id: 42, publicStartTime: '2026-12-24T12:30:00Z', movieEndTime: '2026-12-24T14:30:00Z', price: 90_000, seatsLeft: 10, languageVersion: 'SUBTITLED', format: 'FORMAT_2D', movie: { id: 1, title: 'Phim thử' }, room: { id: 5, name: 'Phòng 1' } },
   ]);
 });
 

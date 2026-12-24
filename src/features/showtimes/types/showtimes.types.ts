@@ -1,6 +1,10 @@
 // Mã định dạng thực tế của backend, đổi thành nhãn ngắn khi hiển thị.
 export const FORMAT_LABELS = { FORMAT_2D: '2D', FORMAT_3D: '3D', IMAX: 'IMAX' };
 
+// Cách khách nghe hiểu phim ở từng suất.
+export const LANGUAGE_LABELS = { SUBTITLED: 'Phụ đề Việt', DUBBED: 'Lồng tiếng Việt', ORIGINAL: 'Tiếng Việt' };
+export type LanguageVersion = keyof typeof LANGUAGE_LABELS;
+
 // Hợp đồng rạp dùng chung cho lịch theo phim và danh mục rạp.
 export interface PublicCinema {
   // ID từ bảng cinemas, không dùng tên rạp làm khóa.
@@ -9,6 +13,11 @@ export interface PublicCinema {
   name: string;
   // Địa chỉ hiển thị để phân biệt chi nhánh.
   address: string;
+  // Tỉnh thành để gom nhóm, trống khi quản lý chưa nhập.
+  city?: string | null;
+  // Liên hệ của từng rạp.
+  phone?: string | null;
+  email?: string | null;
   // Chỉ rạp đang hoạt động được chọn ở màn tra lịch.
   status: 'ACTIVE' | 'MAINTENANCE' | 'INACTIVE';
 }
@@ -19,6 +28,14 @@ export interface PublicShowtime {
   id: number;
   // Giờ công khai cho khách, không dùng giờ bắt đầu nội dung sau quảng cáo.
   publicStartTime: string;
+  // Giờ phim kết thúc, không tính thời gian dọn phòng.
+  movieEndTime: string;
+  // Giá một ghế, trống khi rạp chưa công bố.
+  price: number | null;
+  // Số ghế còn mua được lúc tải lịch.
+  seatsLeft: number;
+  // Phụ đề, lồng tiếng hoặc nguyên bản.
+  languageVersion: LanguageVersion;
   // Một suất có đúng một định dạng do server quản lý.
   format: keyof typeof FORMAT_LABELS;
   // Suất bán trước ngày khởi chiếu của phim.

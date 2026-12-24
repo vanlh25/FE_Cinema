@@ -1,16 +1,22 @@
 import { MapPin } from 'lucide-react';
 import { EmptyState } from '../../../shared/components/EmptyState';
 import { ErrorState } from '../../../shared/components/ErrorState';
-import { Input } from '../../../shared/components/Input';
 import { PageLoader } from '../../../shared/components/PageLoader';
-import { isScheduleDate, parsePublicId, todayInVietnam } from '../../../shared/utils/publicSchedule';
+import { parsePublicId, upcomingDates } from '../../../shared/utils/publicSchedule';
+import { CinemaOptions } from '../components/CinemaOptions';
+import { DateStrip } from '../components/DateStrip';
 import { ShowtimeList } from '../components/ShowtimeList';
 import { useCinemaSchedule } from '../hooks/useCinemaSchedule';
+
+// Lịch bán vé thường mở trước tối đa hai tuần.
+const VISIBLE_DAYS = 14;
 
 /** Trang lịch theo rạp; chỉ hiển thị, không đặt vé hay giữ ghế. */
 export default function CinemaShowtimesPage() {
   // Hook trả cả danh mục rạp và lịch của bộ lọc hiện hành.
   const { cinema, cinemas, date, schedule, selectSchedule } = useCinemaSchedule();
+  // Ngày từ đường dẫn chia sẻ nằm ngoài hai tuần vẫn có ô riêng để biết đang xem ngày nào.
+  const dates = [...new Set([...upcomingDates(VISIBLE_DAYS), date])].sort();
   // Giữ tiêu đề khi danh mục đang tải, lỗi hoặc chưa có dữ liệu.
   return (
     <div className="mx-auto max-w-7xl px-4 pb-14 pt-8 sm:px-6 sm:pt-12 lg:px-8">
@@ -23,8 +29,8 @@ export default function CinemaShowtimesPage() {
         <EmptyState title="Chưa có rạp đang hoạt động" description="Hãy quay lại sau để tra lịch chiếu." />
       ) : (
         <>
-          {/* Hai trường có nhãn rõ ràng và tự xuống hàng trên điện thoại. */}
-          <div className="grid gap-4 rounded-xl border border-app-border bg-app-surface p-4 sm:grid-cols-[minmax(0,2fr)_minmax(0,1fr)] sm:p-5">
+          {/* Rạp gom theo tỉnh thành, ngày nằm ở thanh bên dưới. */}
+          <div className="rounded-xl border border-app-border bg-app-surface p-4 sm:p-5">
             <label className="flex min-w-0 flex-col gap-1.5 text-sm font-medium">
               Rạp chiếu
               <select
@@ -36,21 +42,12 @@ export default function CinemaShowtimesPage() {
                 }}
                 className="h-11 w-full min-w-0 rounded-lg border border-app-border-strong bg-app-surface px-3 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
               >
-                {cinemas.data?.map((option) => <option key={option.id} value={option.id}>{option.name}</option>)}
+                <CinemaOptions cinemas={cinemas.data ?? []} />
               </select>
             </label>
-            <Input
-              type="date"
-              label="Ngày chiếu"
-              value={date}
-              max="9999-12-31"
-              className="h-11 min-w-0"
-              onChange={({ currentTarget }) => {
-                // Cùng một ngày được gửi làm hai đầu mút, không gửi khoảng ngày tự do.
-                const value = currentTarget.value;
-                selectSchedule(cinema.id, isScheduleDate(value) ? value : todayInVietnam());
-              }}
-            />
+          </div>
+          <div className="mt-4">
+            <DateStrip dates={dates} selected={date} onSelect={(value) => selectSchedule(cinema.id, value)} />
           </div>
           {/* Giữ bộ lọc sử dụng được trong khi tải hoặc khi lịch gặp lỗi. */}
           <section aria-labelledby="cinema-schedule" className="mt-7 space-y-4">

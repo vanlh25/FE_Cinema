@@ -9,6 +9,8 @@ export interface IAuthContextValue {
   isAuthenticated: boolean;
   // Cờ báo ứng dụng đang khôi phục phiên đăng nhập lúc vừa tải trang
   isInitializing: boolean;
+  // Đang thử kết nối lại máy chủ để khôi phục phiên
+  isReconnecting?: boolean;
   // Cập nhật phiên mới sau khi đăng nhập hoặc đăng ký thành công
   setSession: (payload: IAuthSessionPayload) => void;
   // Đồng bộ tên và điện thoại đã được server lưu mà không xoay refresh token.

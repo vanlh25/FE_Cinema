@@ -2,6 +2,7 @@ import { render, screen, waitFor } from '@testing-library/react';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import * as httpClientModule from '../api/httpClient';
+import { AppApiError } from '../types/api.types';
 import { EUserRole, EUserStatus, type IAuthUser } from '../types/auth.types';
 import { AuthProvider } from './AuthContext';
 import { AuthContext, type IAuthContextValue } from './authContextInstance';
@@ -112,4 +113,27 @@ describe('RouteGuards & AuthProvider', () => {
     expect(screen.getByText('Nội dung khách vãng lai')).toBeInTheDocument();
     expect(screen.queryByRole('alert')).not.toBeInTheDocument();
   });
+
+  // Máy chủ khởi động lại không được làm người dùng bị đăng xuất
+  it('giữ phiên và tự thử lại khi máy chủ chưa phản hồi', async () => {
+    setSessionHint(true);
+    const refreshSpy = vi
+      .spyOn(httpClientModule, 'requestRefreshSession')
+      .mockRejectedValueOnce(new AppApiError('Mất kết nối', 0, 'NETWORK_ERROR'))
+      .mockResolvedValueOnce({ accessToken: 'token-moi', user: createMockUser(EUserRole.CUSTOMER) });
+    render(
+      <AuthProvider>
+        <MemoryRouter initialEntries={['/']}>
+          <Routes>
+            <Route element={<ProtectedRoute />}><Route path="/" element={<p>Trang của tôi</p>} /></Route>
+            <Route path="/login" element={<p>Trang đăng nhập</p>} />
+          </Routes>
+        </MemoryRouter>
+      </AuthProvider>,
+    );
+    expect(await screen.findByText(/đang thử lại/)).toBeInTheDocument();
+    expect(hasSessionHint()).toBe(true);
+    expect(await screen.findByText('Trang của tôi', {}, { timeout: 5_000 })).toBeInTheDocument();
+    expect(refreshSpy).toHaveBeenCalledTimes(2);
+  }, 8_000);
 });

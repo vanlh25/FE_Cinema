@@ -16,6 +16,7 @@ import { EUserRole } from '../../core/types/auth.types';
 import { cn } from '../../core/utils/formatters';
 import { NotificationBell } from '../../features/notifications/components/NotificationBell';
 import { useNotificationRealtime } from '../../features/notifications/hooks/useUnreadNotifications';
+import { PublicFooter } from './PublicFooter';
 import {
   PublicMobileDrawer,
   type IPublicNavItem,
@@ -241,26 +242,7 @@ export function PublicLayout() {
         <AdvisorWidget />
       </AdvisorChatProvider>
 
-      {/* Chân trang nền trắng sáng gọn gàng */}
-      <footer className="border-t border-app-border bg-app-surface">
-        <div className="mx-auto flex max-w-7xl flex-col gap-4 px-4 py-8 text-sm text-app-muted sm:flex-row sm:items-center sm:justify-between sm:px-6 lg:px-8">
-          <div className="flex items-center gap-2.5">
-            <span className="flex h-7 w-7 items-center justify-center rounded-md bg-brand text-white">
-              <Clapperboard
-                className="h-4 w-4"
-                strokeWidth={1.75}
-                aria-hidden="true"
-              />
-            </span>
-            <span className="font-medium text-app-secondary">
-              CinePulse — Hệ thống đặt vé xem phim và soát vé trực tuyến
-            </span>
-          </div>
-          <p className="text-xs text-app-muted">
-            Giờ chiếu hiển thị theo múi giờ Việt Nam (GMT+7)
-          </p>
-        </div>
-      </footer>
+      <PublicFooter />
     </div>
   );
 }

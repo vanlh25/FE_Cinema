@@ -1,5 +1,6 @@
 import { httpClient, unwrapApiData } from "../../core/api/httpClient";
 import type { IApiResponse } from "../../core/types/api.types";
+import type { PublicShowtime, ShowtimeDays } from "../showtimes/types/showtimes.types";
 import type { AccountTicket } from "../account/services/ticketHistoryApi";
 
 // Dữ liệu tra cứu có thể chứa một vé hoặc tất cả vé trong một đơn.
@@ -31,6 +32,16 @@ export async function checkInTicket({
     { cinemaId },
   );
   return unwrapApiData(response.data);
+}
+
+// Mọi suất trong ngày của rạp, kể cả suất đã chiếu, để tra lại lịch sử.
+export async function loadStaffShowtimes(cinemaId: number, date: string, signal: AbortSignal): Promise<PublicShowtime[]> {
+  const response = await httpClient.get<IApiResponse<ShowtimeDays>>(`/showtimes/by-cinema/${cinemaId}`, {
+    params: { fromDate: date, toDate: date, includePast: true },
+    signal,
+  });
+  // Máy chủ nhóm theo ngày, ở đây chỉ có một ngày nên gộp thành danh sách.
+  return Object.values(unwrapApiData(response.data)).flat();
 }
 
 // Các tham số được gửi nguyên tới backend để lọc trước phân trang.

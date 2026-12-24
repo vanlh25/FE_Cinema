@@ -109,7 +109,9 @@ export function PosSeats({
         </button>
       </div>
     );
+  // Chưa cài giá thì không bán được, báo trước khi nhân viên giữ ghế.
   const isOpen =
+    showtime.pricePerSeat !== null &&
     (showtime.status === 'ACTIVE' || showtime.status === 'SCHEDULED') &&
     Date.parse(showtime.publicStartTime) > Date.now();
   return (
@@ -127,7 +129,7 @@ export function PosSeats({
         )}
       </div>
       {!isOpen ? (
-        <p>Suất chiếu không còn mở bán.</p>
+        <p>{showtime.pricePerSeat === null ? 'Chưa cài giá vé cho loại phòng và ngày này. Hãy báo quản lý.' : 'Suất chiếu không còn mở bán.'}</p>
       ) : showtime.seats.length === 0 ? (
         <p>Chưa có sơ đồ ghế cho suất chiếu này.</p>
       ) : (

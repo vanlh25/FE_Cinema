@@ -2,21 +2,27 @@ import { useQuery } from "@tanstack/react-query";
 import { useSearchParams } from "react-router-dom";
 import { formatVietnamDateTime } from "../../core/utils/formatters";
 import { seatLabel } from "../account/services/ticketHistoryApi";
+import { CheckinFilters } from "./CheckinFilters";
 import { loadCheckins } from "./staffApi";
 
 export default function CheckinHistoryPage() {
   // URL là nguồn bộ lọc để có thể quay lại hoặc tải lại trang.
   const [params, setParams] = useSearchParams();
+  // Ngày chỉ dùng để chọn suất trong bộ lọc, máy chủ không nhận tham số này.
+  const requestParams = new URLSearchParams(params);
+  requestParams.delete("date");
   const query = useQuery({
-    queryKey: ["staff-checkins", params.toString()],
-    queryFn: ({ signal }) => loadCheckins(params, signal),
+    queryKey: ["staff-checkins", requestParams.toString()],
+    queryFn: ({ signal }) => loadCheckins(requestParams, signal),
   });
-  const update = (name: string, value: string) => {
-    // Đổi điều kiện lọc luôn bắt đầu lại từ trang đầu tiên.
+  const update = (patch: Record<string, string>) => {
     const next = new URLSearchParams(params);
-    if (value) next.set(name, value);
-    else next.delete(name);
-    if (name !== "page") next.delete("page");
+    // Đổi điều kiện lọc luôn bắt đầu lại từ trang đầu tiên.
+    next.delete("page");
+    for (const [name, value] of Object.entries(patch)) {
+      if (value) next.set(name, value);
+      else next.delete(name);
+    }
     setParams(next);
   };
   const page = query.data?.pagination?.page ?? 1;
@@ -24,49 +30,7 @@ export default function CheckinHistoryPage() {
   return (
     <div className="space-y-6">
       <h1 className="text-2xl font-bold">Lịch sử soát vé</h1>
-      <div className="grid gap-3 rounded-xl border border-app-border bg-app-surface p-5 sm:grid-cols-2 lg:grid-cols-4">
-        <label>
-          Mã đơn
-          <input
-            value={params.get("bookingCode") ?? ""}
-            onChange={(event) => update("bookingCode", event.target.value)}
-            maxLength={50}
-            className="mt-1 w-full rounded-lg border border-app-border-strong px-3 py-2"
-          />
-        </label>
-        <label>
-          Mã suất chiếu
-          <input
-            type="number"
-            min="1"
-            value={params.get("showtimeId") ?? ""}
-            onChange={(event) => update("showtimeId", event.target.value)}
-            className="mt-1 w-full rounded-lg border border-app-border-strong px-3 py-2"
-          />
-        </label>
-        <label>
-          Mã rạp
-          <input
-            type="number"
-            min="1"
-            value={params.get("cinemaId") ?? ""}
-            onChange={(event) => update("cinemaId", event.target.value)}
-            className="mt-1 w-full rounded-lg border border-app-border-strong px-3 py-2"
-          />
-        </label>
-        <label>
-          Trạng thái
-          <select
-            value={params.get("isCheckedIn") ?? ""}
-            onChange={(event) => update("isCheckedIn", event.target.value)}
-            className="mt-1 w-full rounded-lg border border-app-border-strong px-3 py-2"
-          >
-            <option value="">Tất cả</option>
-            <option value="true">Đã soát</option>
-            <option value="false">Chưa soát</option>
-          </select>
-        </label>
-      </div>
+      <CheckinFilters params={params} onChange={update} />
       {query.isLoading && <p>Đang tải lịch sử…</p>}
       {query.isError && (
         <div role="alert">
@@ -124,7 +88,7 @@ export default function CheckinHistoryPage() {
           <div className="flex gap-4">
             <button
               disabled={page <= 1}
-              onClick={() => update("page", String(page - 1))}
+              onClick={() => update({ page: String(page - 1) })}
               className="underline disabled:opacity-50"
             >
               Trang trước
@@ -134,7 +98,7 @@ export default function CheckinHistoryPage() {
             </span>
             <button
               disabled={page >= totalPages}
-              onClick={() => update("page", String(page + 1))}
+              onClick={() => update({ page: String(page + 1) })}
               className="underline disabled:opacity-50"
             >
               Trang sau

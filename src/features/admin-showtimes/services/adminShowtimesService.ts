@@ -1,7 +1,7 @@
 import { httpClient, unwrapApiData } from '../../../core/api/httpClient';
 import { AppApiError, type IApiResponse } from '../../../core/types/api.types';
 import type { AdminCinema, AdminRoom } from '../../admin-cinemas/types/adminCinemas.types';
-import type { AdminMovieRecord } from '../../admin-movies/types/adminMovies.types';
+import type { MovieListItem } from '../../movies/types/movies.types';
 import {
   DEFAULT_POST_BUFFER_MINUTES,
   DEFAULT_PRE_SHOW_MINUTES,
@@ -24,6 +24,8 @@ import { DATE_INPUT_REGEX, TIME_SLOT_REGEX } from '../types/showtimeSchemas';
 const FIRST_PAGE = 1;
 const DEFAULT_PAGE_SIZE = 10;
 const MAX_PAGE_SIZE = 100;
+// Một dòng phim từ API danh sách, kèm ngày ngừng chiếu dùng để giới hạn lịch.
+type ShowtimeMovieRecord = MovieListItem & { screeningEndDate: string | null };
 const VIETNAM_TIMEZONE = 'Asia/Ho_Chi_Minh';
 const VIETNAM_OFFSET = '+07:00';
 
@@ -236,25 +238,51 @@ export async function fetchAdminShowtimes(
   return { showtimes, pagination: response.data.pagination };
 }
 
-/** Tải danh mục phim (tối đa 100 phim gần nhất) để chọn trong bộ lọc và biểu mẫu suất chiếu. */
+/**
+ * Tải toàn bộ danh mục phim để chọn trong bộ lọc và biểu mẫu suất chiếu.
+ * Đọc lần lượt từng trang vì phim đang chiếu có thể được tạo trước hơn 100 phim cũ khác.
+ *
+ * @param signal Tín hiệu hủy request khi người dùng rời trang
+ * @returns Danh sách phim rút gọn có đủ tên phim
+ */
 export async function fetchShowtimeMovieOptions(
   signal: AbortSignal,
 ): Promise<ShowtimeMovieOption[]> {
-  const response = await httpClient.get<IApiResponse<AdminMovieRecord[]>>(
-    '/movies/get-all-movies',
-    {
-      params: { page: 1, pageSize: MAX_PAGE_SIZE, sortBy: 'createdAt', sortOrder: 'DESC' },
-      signal,
-    },
-  );
-  const movies = unwrapApiData(response.data);
-  return movies.map((movie) => ({
-    id: movie.id,
-    title: movie.title,
-    durationMinutes: movie.durationMinutes,
-    status: movie.status,
-    screeningEndDate: movie.screeningEndDate,
-  }));
+  // Mảng gom phim của tất cả các trang.
+  const options: ShowtimeMovieOption[] = [];
+  // Bắt đầu từ trang đầu tiên.
+  let page = 1;
+  // Tổng số trang, được cập nhật sau lần gọi đầu.
+  let totalPages = 1;
+
+  // Lặp cho tới khi đã đọc hết các trang.
+  while (page <= totalPages) {
+    // Gọi API danh sách phim cho trang hiện tại.
+    const response = await httpClient.get<IApiResponse<ShowtimeMovieRecord[]>>(
+      '/movies/get-all-movies',
+      {
+        params: { page, pageSize: MAX_PAGE_SIZE, sortBy: 'createdAt', sortOrder: 'DESC' },
+        signal,
+      },
+    );
+    // Lấy dữ liệu và chuyển về dạng lựa chọn (API trả tên phim ở trường name).
+    for (const movie of unwrapApiData(response.data)) {
+      options.push({
+        id: movie.id,
+        title: movie.name,
+        durationMinutes: movie.durationMinutes,
+        status: movie.status,
+        screeningEndDate: movie.screeningEndDate,
+      });
+    }
+    // Cập nhật tổng số trang theo thông tin phân trang của server.
+    totalPages = response.data.pagination?.totalPages ?? page;
+    // Chuyển sang trang kế tiếp.
+    page += 1;
+  }
+
+  // Trả về danh sách đầy đủ.
+  return options;
 }
 
 /** Tải danh mục rạp chiếu (tối đa 100 rạp) để chọn trong bộ lọc và biểu mẫu suất chiếu. */

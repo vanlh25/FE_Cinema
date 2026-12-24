@@ -8,7 +8,9 @@ import {
   serializeUserQuery,
   updateAdminUserRole,
   updateAdminUserStatus,
+  updateStaffCinema,
 } from '../services/adminUsersService';
+import { fetchShowtimeCinemaOptions } from '../../admin-showtimes/services/adminShowtimesService';
 import type { AdminUserRecord, UserFilterPatch } from '../types/adminUsers.types';
 
 // Tiền tố cache cho danh sách người dùng Admin.
@@ -80,6 +82,24 @@ export function useAdminUsers() {
     },
   });
 
+  // Danh sách rạp chỉ cần tải khi trang đang hiển thị ít nhất một nhân viên.
+  const cinemasQuery = useQuery({
+    queryKey: ['admin-users-cinemas'],
+    queryFn: ({ signal }) => fetchShowtimeCinemaOptions(signal),
+    enabled: Boolean(listQuery.data?.users.some((item) => item.role === EUserRole.STAFF)),
+  });
+
+  // Mutation phân công rạp soát vé cho nhân viên.
+  const cinemaMutation = useMutation({
+    mutationFn: (input: { userId: number; cinemaId: number | null }) =>
+      updateStaffCinema(input.userId, input.cinemaId),
+    onSuccess: async (updated) => {
+      // Tải lại danh sách để bảng hiển thị rạp mới.
+      await queryClient.invalidateQueries({ queryKey: ADMIN_USERS_QUERY_KEY });
+      setFeedbackMessage(`Đã cập nhật rạp phụ trách cho "${updated.fullName}".`);
+    },
+  });
+
   const setFilters = (patch: UserFilterPatch) => {
     setSearchParams(serializeUserQuery({ ...query, ...patch, page: 1 }, searchParams));
   };
@@ -131,6 +151,8 @@ export function useAdminUsers() {
     setFeedbackMessage,
     statusMutation,
     roleMutation,
+    cinemaMutation,
+    cinemas: cinemasQuery.data ?? [],
     setFilters,
     clearFilters,
     setPage,

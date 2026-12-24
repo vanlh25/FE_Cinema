@@ -104,7 +104,8 @@ export function BookingReview({ showtime, hold, holdKey, scope, onRefreshHold }:
     }
     if (values.redeem) {
       const product = products.find((item) => item.id === redeemId);
-      if (!product || product.stockQuantity < 1 || product.price > pointBalance) {
+      // Số điểm thực trừ bị giới hạn theo tỉ lệ đơn nên máy chủ mới là nơi xác định đủ điểm.
+      if (!product || product.stockQuantity < 1 || pointBalance <= 0) {
         setError('redeem', { message: 'Không đủ điểm hoặc sản phẩm không còn hàng.' });
         return;
       }
@@ -206,12 +207,12 @@ export function BookingReview({ showtime, hold, holdKey, scope, onRefreshHold }:
           <p className="text-sm text-app-secondary">{loyalty.isSuccess ? 'Điểm hiện có: ' + pointBalance.toLocaleString('vi-VN') : 'Chưa xác minh được số dư điểm.'}</p>
           {loyalty.isError && <Button variant="outline" size="sm" onClick={() => void loyalty.refetch()}>Tải lại số điểm</Button>}
           <Input label="Điểm trừ vào đơn" inputMode="numeric" maxLength={10} disabled={isWorking || !loyalty.isSuccess || !!redeem} error={errors.points?.message} {...register('points')} />
-          {loyalty.data && <p className="text-xs text-app-secondary">Mỗi điểm tương đương {formatCurrencyVnd(loyalty.data.pointValue)}. Không dùng đồng thời với đổi bắp nước.</p>}
+          {loyalty.data && <p className="text-xs text-app-secondary">Mỗi điểm tương đương {formatCurrencyVnd(loyalty.data.pointValue)}. Không dùng đồng thời với đổi bắp nước. Điểm chỉ trả tối đa {loyalty.data.maxDiscountRate * 100}% giá trị đơn, kể cả khi đổi bắp nước.</p>}
           <label className="flex flex-col gap-1.5 text-sm font-medium">
             Đổi bắp nước bằng điểm
             <select className="min-h-11 w-full rounded-lg border border-app-border-strong bg-app-surface px-3 focus-visible:outline-brand" disabled={isWorking || !catalog.isSuccess || !loyalty.isSuccess} {...register('redeem')}>
               <option value="">Không đổi</option>
-              {products.filter((product) => product.stockQuantity > 0).map((product) => <option key={product.id} value={product.id} disabled={product.price > pointBalance}>{product.name} · {product.price.toLocaleString('vi-VN')} điểm</option>)}
+              {products.filter((product) => product.stockQuantity > 0).map((product) => <option key={product.id} value={product.id} disabled={pointBalance <= 0}>{product.name} · {product.price.toLocaleString('vi-VN')} điểm</option>)}
             </select>
           </label>
           {errors.redeem?.message && <p role="alert" className="text-sm text-surface-danger-text">{errors.redeem.message}</p>}

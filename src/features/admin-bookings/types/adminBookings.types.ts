@@ -42,10 +42,10 @@ export interface AdminBookingConcession {
 // Giao dịch thanh toán gắn với đơn đặt vé.
 export interface AdminBookingPayment {
   id: number;
-  paymentMethod?: string | null;
+  method?: string | null;
   status?: string | null;
   amount?: number | null;
-  paidAt?: string | null;
+  paymentDate?: string | null;
 }
 
 // Bản ghi đơn đặt vé trả về từ GET /bookings và GET /bookings/:id.

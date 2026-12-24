@@ -13,6 +13,8 @@ export interface AdminUserRecord {
   role: EUserRole;
   status: EUserStatus;
   loyaltyPoints: number;
+  // Rạp nhân viên được phân công soát vé.
+  cinemaId?: number | null;
   createdAt: string;
 }
 

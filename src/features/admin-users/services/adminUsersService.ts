@@ -112,3 +112,17 @@ export async function updateAdminUserRole(
   // Trả về bản ghi tài khoản mới nhất sau khi đổi vai trò.
   return unwrapApiData(response.data);
 }
+
+/** Phân công rạp soát vé cho nhân viên qua PUT /users/:id/cinema (chỉ ADMIN). */
+export async function updateStaffCinema(
+  userId: number,
+  cinemaId: number | null,
+): Promise<AdminUserRecord> {
+  // Gửi rạp mới (null là bỏ phân công) lên máy chủ.
+  const response = await httpClient.put<IApiResponse<AdminUserRecord>>(
+    `/users/${userId}/cinema`,
+    { cinemaId },
+  );
+  // Trả về bản ghi tài khoản sau khi cập nhật.
+  return unwrapApiData(response.data);
+}

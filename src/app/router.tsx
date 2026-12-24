@@ -37,6 +37,7 @@ const TicketHistoryPage = lazy(() => import('../features/account/pages/TicketHis
 const TicketDetailPage = lazy(() => import('../features/account/pages/TicketDetailPage'));
 const BookingHistoryDetailPage = lazy(() => import('../features/account/pages/BookingHistoryDetailPage'));
 const NotificationsPage = lazy(() => import('../features/notifications/pages/NotificationsPage'));
+const AssistantPage = lazy(() => import('../features/ai-advisor/pages/AssistantPage'));
 const CUSTOMER_ROLES = [EUserRole.CUSTOMER] as const;
 const StaffCheckinPage = lazy(() => import('../features/staff/CheckinPage'));
 const StaffCheckinHistoryPage = lazy(() => import('../features/staff/CheckinHistoryPage'));
@@ -123,6 +124,15 @@ export function AppRouter() {
           element={
             <Suspense fallback={<PageLoader label="Đang tải chương trình ưu đãi…" />}>
               <PromotionsPage />
+            </Suspense>
+          }
+        />
+
+        <Route
+          path="/assistant"
+          element={
+            <Suspense fallback={<PageLoader label="Đang mở trợ lý phim…" />}>
+              <AssistantPage />
             </Suspense>
           }
         />

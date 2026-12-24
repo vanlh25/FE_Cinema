@@ -105,7 +105,7 @@ export function AdminBookingDetailModal({
                 <p className="text-xs text-app-muted">Kênh &amp; Thanh toán</p>
                 <p className="mt-1 font-medium text-app-text">
                   {BOOKING_SOURCE_LABELS[booking.source]}
-                  {booking.payment?.paymentMethod ? ` · ${booking.payment.paymentMethod}` : ''}
+                  {booking.payment?.method ? ` · ${booking.payment.method}` : ''}
                 </p>
               </div>
               <div>
@@ -152,10 +152,14 @@ export function AdminBookingDetailModal({
                 <p className="mt-1 font-mono text-xs text-app-muted font-tabular">
                   Tạo đơn: {formatVietnamDateTime(booking.createdAt)}
                 </p>
-                {booking.payment?.paidAt && (
+                {booking.payment?.paymentDate && (
                   <p className="font-mono text-xs text-app-muted font-tabular">
-                    Thanh toán: {formatVietnamDateTime(booking.payment.paidAt)}
+                    Thanh toán: {formatVietnamDateTime(booking.payment.paymentDate)}
                   </p>
+                )}
+                {/* Đơn đã thu tiền nhưng bị hủy: nhắc quản lý hoàn lại cho khách */}
+                {booking.payment?.status === 'REFUND_PENDING' && (
+                  <p className="mt-1 text-xs font-semibold text-brand">Chờ hoàn tiền cho khách</p>
                 )}
                 {booking.discountAmount > 0 && (
                   <p className="mt-1 text-xs text-app-secondary">

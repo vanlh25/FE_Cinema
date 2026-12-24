@@ -1,6 +1,6 @@
 import { useCallback, useRef, useState, type FormEvent } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { seatLabel } from "../account/services/ticketHistoryApi";
+import { discountedAudience, seatLabel } from "../account/services/ticketHistoryApi";
 import { formatVietnamDateTime } from "../../core/utils/formatters";
 import { AppApiError } from "../../core/types/api.types";
 import { CameraScanner } from "./CameraScanner";
@@ -157,6 +157,16 @@ export default function CheckinPage() {
                   ? formatVietnamDateTime(ticket.showtime.publicStartTime)
                   : "Chưa rõ giờ chiếu"}
               </p>
+              {/* Vé giảm giá chưa soát: phải xem giấy tờ trước khi bấm. */}
+              {discountedAudience(ticket) && (
+                <p className="rounded-lg bg-surface-warning-bg px-3 py-2 text-surface-warning-text">
+                  <strong>Vé {discountedAudience(ticket)?.toLowerCase()}.</strong>{" "}
+                  {ticket.audienceType === "CHILD"
+                    ? "Kiểm tra giấy tờ cho thấy khách dưới 13 tuổi."
+                    : "Kiểm tra thẻ học sinh, sinh viên của khách."}{" "}
+                  Không đúng thì không cho vào bằng vé này.
+                </p>
+              )}
               <p>
                 {ticket.isCheckedIn
                   ? "Đã soát"
@@ -176,12 +186,17 @@ export default function CheckinPage() {
                 onClick={() => {
                   if (ticket.qrCode && !isSubmitting.current) {
                     isSubmitting.current = true;
-                    checkin.mutate({ code: ticket.qrCode });
+                    checkin.mutate({
+                      code: ticket.qrCode,
+                      ...(discountedAudience(ticket) && { isIdChecked: true }),
+                    });
                   }
                 }}
                 className="rounded-lg bg-brand px-4 py-2 text-white disabled:opacity-50"
               >
-                Xác nhận soát vé
+                {discountedAudience(ticket)
+                  ? "Đã xem giấy tờ, cho vào"
+                  : "Xác nhận soát vé"}
               </button>
             </article>
           ))}

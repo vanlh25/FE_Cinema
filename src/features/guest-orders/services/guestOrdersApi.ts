@@ -1,5 +1,6 @@
 import { httpClient, unwrapApiData } from '../../../core/api/httpClient';
 import type { IApiResponse } from '../../../core/types/api.types';
+import type { AudienceType } from '../../../core/types/seat.types';
 import type { BookingRefund, ScheduleChange } from '../../booking/services/refund';
 
 // Hai thông tin khách nhập để mở vé, không bao giờ đưa lên địa chỉ trang.
@@ -12,6 +13,7 @@ export interface GuestOrderCredentials {
 export interface GuestTicket {
   id: number;
   seatLabel: string;
+  audienceType?: AudienceType;
   status: 'ACTIVE' | 'USED' | 'CANCELLED';
   isCheckedIn: boolean;
   qrCode: string | null;

@@ -34,13 +34,16 @@ export async function lookupTicket(code: string): Promise<TicketLookup> {
 export async function checkInTicket({
   code,
   cinemaId,
+  isIdChecked,
 }: {
   code: string;
   cinemaId?: number;
+  // Nhân viên đã xem thẻ của khách dùng vé học sinh, trẻ em.
+  isIdChecked?: boolean;
 }): Promise<AccountTicket> {
   const response = await httpClient.post<IApiResponse<AccountTicket>>(
     `/tickets/${encodeURIComponent(code)}/checkin`,
-    { cinemaId },
+    { cinemaId, isIdChecked },
   );
   return unwrapApiData(response.data);
 }

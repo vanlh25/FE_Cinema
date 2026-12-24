@@ -16,7 +16,7 @@ import { cancelCustomerBooking } from '../../booking/services/bookingApi';
 import { checkoutHref, paymentResultHref } from '../../payment/services/paymentRoutes';
 import { AccountBookingBadge, ShowtimeCaption, TicketBadge } from '../components/TicketHistoryCards';
 import { isAccountResourceMissing } from '../services/accountApi';
-import { loadBookingDetail, seatLabel } from '../services/ticketHistoryApi';
+import { discountedAudience, loadBookingDetail, seatLabel } from '../services/ticketHistoryApi';
 
 const backToBookings = <Link to="/account/bookings" className="font-semibold text-brand-text-light">Về lịch sử đặt vé</Link>;
 
@@ -126,7 +126,7 @@ function BookingDetail({ bookingId, userId }: { bookingId: number; userId: numbe
           <ul className="divide-y divide-app-border">
             {tickets.map((ticket) => (
               <li key={ticket.id} className="flex flex-wrap items-center justify-between gap-2 py-2.5">
-                <span className="text-sm font-semibold">Ghế {seatLabel(ticket.seat)}</span>
+                <span className="text-sm font-semibold">Ghế {seatLabel(ticket.seat)}{discountedAudience(ticket) && <span className="font-normal text-app-secondary"> · {discountedAudience(ticket)}</span>}</span>
                 <div className="flex flex-wrap items-center gap-3">
                   <TicketBadge ticket={ticket} />
                   <Link to={'/account/tickets/' + ticket.id} aria-label={'Xem vé ghế ' + seatLabel(ticket.seat)} className="inline-flex min-h-10 items-center rounded-sm text-sm font-semibold text-brand-text-light focus-visible:outline-brand">Xem vé</Link>

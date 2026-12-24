@@ -9,7 +9,7 @@ import { parsePublicId } from '../../../shared/utils/publicSchedule';
 import { ShowtimeCaption, TicketBadge } from '../components/TicketHistoryCards';
 import { TicketQr } from '../components/TicketQr';
 import { isAccountResourceMissing } from '../services/accountApi';
-import { loadTicket, seatLabel } from '../services/ticketHistoryApi';
+import { discountedAudience, loadTicket, seatLabel } from '../services/ticketHistoryApi';
 
 const backToTickets = <Link to="/account/tickets" className="font-semibold text-brand-text-light">Về vé điện tử</Link>;
 
@@ -27,6 +27,8 @@ function TicketDetail({ ticketId, userId }: { ticketId: number; userId: number }
   if (result.isError) return <ErrorState title="Không thể tải thông tin vé" message="Vui lòng kiểm tra kết nối và thử lại." onRetry={() => void result.refetch()} />;
   const ticket = result.data;
   const seat = seatLabel(ticket.seat);
+  // Vé giảm giá phải kèm giấy tờ khi vào phòng chiếu.
+  const audience = discountedAudience(ticket);
   // Không hiển thị lại mã của vé đã dùng, đã hủy hoặc chưa được thanh toán.
   const code = ticket.status === 'ACTIVE' && !ticket.isCheckedIn && ticket.booking?.status === 'PAID' ? ticket.qrCode : null;
   return (
@@ -40,9 +42,11 @@ function TicketDetail({ ticketId, userId }: { ticketId: number; userId: number }
         <ShowtimeCaption showtime={ticket.showtime} />
         <dl className="grid gap-3 border-t border-app-border pt-4 text-sm sm:grid-cols-3">
           <div><dt className="text-app-secondary">Ghế</dt><dd className="font-semibold">{seat}</dd></div>
+          <div><dt className="text-app-secondary">Loại vé</dt><dd>{audience ?? 'Người lớn'}</dd></div>
           <div><dt className="text-app-secondary">Giá vé</dt><dd>{formatCurrencyVnd(Number(ticket.price))}</dd></div>
           {ticket.checkedInAt && <div><dt className="text-app-secondary">Đã soát lúc</dt><dd>{formatVietnamDateTime(ticket.checkedInAt)}</dd></div>}
         </dl>
+        {audience && code && <p className="rounded-lg bg-surface-warning-bg px-3 py-2 text-sm text-surface-warning-text">Hãy mang theo thẻ hoặc giấy tờ có ngày sinh, nhân viên sẽ kiểm tra khi soát vé.</p>}
         <Link to={'/account/bookings/' + ticket.bookingId} className="inline-flex min-h-10 items-center rounded-sm text-sm font-semibold text-brand-text-light focus-visible:outline-brand">
           Xem đơn {ticket.booking?.bookingCode ?? 'đặt vé'}
         </Link>

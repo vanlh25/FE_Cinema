@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import { formatCurrencyVnd, formatVietnamDateTime } from '../../../core/utils/formatters';
 import { Badge, type BadgeVariant } from '../../../shared/components/Badge';
 import { TicketQr } from '../../account/components/TicketQr';
+import { discountedAudience } from '../../account/services/ticketHistoryApi';
 import { RefundList } from '../../booking/components/RefundList';
 import type { GuestOrder, GuestTicket } from '../services/guestOrdersApi';
 
@@ -29,13 +30,17 @@ export function GuestOrderView({ order, children }: { order: GuestOrder; childre
         <ul aria-label="Vé trong đơn" className="grid gap-4 sm:grid-cols-2">
           {order.tickets.map((ticket) => (
             <li key={ticket.id} className="min-w-0 space-y-2">
-              <p className="text-sm font-semibold">Ghế {ticket.seatLabel}</p>
+              <p className="text-sm font-semibold">Ghế {ticket.seatLabel}{discountedAudience(ticket) && ' · ' + discountedAudience(ticket)}</p>
               {ticket.qrCode
                 ? <TicketQr key={ticket.qrCode} code={ticket.qrCode} seat={ticket.seatLabel} />
                 : <p className="rounded-xl border border-app-border bg-app-subtle p-4 text-sm text-app-secondary">{closedTicketText(ticket)}</p>}
             </li>
           ))}
         </ul>
+      )}
+      {/* Chỉ nhắc khi còn vé giảm giá chưa dùng. */}
+      {order.tickets.some((ticket) => ticket.qrCode && discountedAudience(ticket)) && (
+        <p className="rounded-lg bg-surface-warning-bg px-3 py-2 text-sm text-surface-warning-text">Vé học sinh, sinh viên và trẻ em cần thẻ hoặc giấy tờ có ngày sinh khi soát vé.</p>
       )}
       <section className="space-y-4 rounded-xl border border-app-border bg-app-surface p-5 sm:p-6">
         <div className="flex flex-wrap items-start justify-between gap-3">

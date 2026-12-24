@@ -1,6 +1,7 @@
 import { AlertCircle, Ban } from 'lucide-react';
 import { useState } from 'react';
 import { formatCurrencyVnd, formatVietnamDateTime } from '../../../core/utils/formatters';
+import { discountedAudience } from '../../account/services/ticketHistoryApi';
 import { Badge } from '../../../shared/components/Badge';
 import { Button } from '../../../shared/components/Button';
 import { ErrorState } from '../../../shared/components/ErrorState';
@@ -212,6 +213,7 @@ export function AdminBookingDetailModal({
                       <span className="font-mono font-semibold text-app-text">
                         {ticket.qrCode}
                         {ticket.seat ? ` · Ghế ${ticket.seat.row}${ticket.seat.number}` : ''}
+                        {discountedAudience(ticket) && ` · ${discountedAudience(ticket)}`}
                       </span>
                       <div className="flex items-center gap-2">
                         <span className="font-mono text-app-secondary font-tabular">

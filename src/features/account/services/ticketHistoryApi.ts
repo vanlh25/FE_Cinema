@@ -1,3 +1,4 @@
+import { AUDIENCE_LABELS, type AudienceType } from '../../../core/types/seat.types';
 import type { BookingRefund, ScheduleChange } from '../../booking/services/refund';
 import { readAccountData, readAccountPage } from './accountApi';
 
@@ -22,6 +23,8 @@ export interface AccountTicket {
   checkedInAt?: string | null;
   qrCode?: string | null;
   price: number | string;
+  // Vé cũ và vé người lớn đều là ADULT.
+  audienceType?: AudienceType;
   seat?: TicketSeat;
   showtime?: TicketShowtime;
   booking?: { bookingCode: string; status: AccountBooking['status'] };
@@ -55,4 +58,9 @@ export const loadBookingDetail = (bookingId: number, signal: AbortSignal) => rea
 /** Ưu tiên nhãn sơ đồ thật, không dùng ID ghế làm nhãn chỗ ngồi. */
 export function seatLabel(seat?: TicketSeat) {
   return seat ? seat.label || seat.row + seat.number : 'Chưa rõ';
+}
+
+/** Tên loại vé cần mang giấy tờ, null với vé người lớn. */
+export function discountedAudience(ticket: { audienceType?: AudienceType }) {
+  return ticket.audienceType && ticket.audienceType !== 'ADULT' ? AUDIENCE_LABELS[ticket.audienceType] : null;
 }

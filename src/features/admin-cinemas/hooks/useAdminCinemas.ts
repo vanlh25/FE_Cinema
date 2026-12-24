@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { ADMIN_STATISTICS_QUERY_KEY } from '../../admin-dashboard/hooks/useAdminDashboard';
+import { useImpactConfirm } from '../../../shared/hooks/useImpactConfirm';
 import {
   createAdminCinema,
   deleteAdminCinema,
@@ -69,11 +70,15 @@ export function useAdminCinemas() {
     ]);
   };
 
+  // Hỏi lại quản lý khi thao tác ảnh hưởng tới vé đã bán.
+  const { question: impactQuestion, withConfirm } = useImpactConfirm();
+
   // Mutation thêm hoặc cập nhật rạp chiếu.
   const upsertMutation = useMutation({
     mutationFn: async (input: { cinemaId: number | null; values: CinemaFormValues }) => {
-      if (input.cinemaId !== null) {
-        return updateAdminCinema(input.cinemaId, input.values);
+      const { cinemaId } = input;
+      if (cinemaId !== null) {
+        return withConfirm((isConfirmed) => updateAdminCinema(cinemaId, input.values, isConfirmed));
       }
       return createAdminCinema(input.values);
     },
@@ -153,6 +158,7 @@ export function useAdminCinemas() {
   };
 
   return {
+    impactQuestion,
     query,
     listQuery,
     isCorrectingPage,

@@ -1,6 +1,7 @@
 import { skipToken, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
+import { useImpactConfirm } from '../../../shared/hooks/useImpactConfirm';
 import { parsePublicId } from '../../../shared/utils/publicSchedule';
 import {
   createAdminRoom,
@@ -80,11 +81,15 @@ export function useAdminRooms(cinemaId: number) {
     setSearchParams(next);
   };
 
+  // Hỏi lại quản lý khi thao tác ảnh hưởng tới vé đã bán.
+  const { question: impactQuestion, withConfirm } = useImpactConfirm();
+
   // Mutation thêm mới hoặc cập nhật phòng chiếu.
   const upsertRoomMutation = useMutation({
     mutationFn: async (input: { roomId: number | null; values: RoomFormValues }) => {
-      if (input.roomId !== null) {
-        return updateAdminRoom(input.roomId, input.values);
+      const { roomId } = input;
+      if (roomId !== null) {
+        return withConfirm((isConfirmed) => updateAdminRoom(roomId, input.values, isConfirmed));
       }
       return createAdminRoom(cinemaId, input.values);
     },
@@ -198,6 +203,7 @@ export function useAdminRooms(cinemaId: number) {
   };
 
   return {
+    impactQuestion,
     cinemaQuery,
     roomsQuery,
     seatsQuery,

@@ -1,4 +1,5 @@
 import { CheckCircle2, Plus, X } from 'lucide-react';
+import { ImpactConfirmModal } from '../../../shared/components/ImpactConfirmModal';
 import { Button } from '../../../shared/components/Button';
 import { AdminMovieDeleteModal } from '../components/AdminMovieDeleteModal';
 import { AdminMovieFilters } from '../components/AdminMovieFilters';
@@ -33,6 +34,7 @@ export default function AdminMoviesPage() {
     closeFormModal,
     openDeleteModal,
     closeDeleteModal,
+    impactQuestion,
   } = useAdminMovies();
 
   const hasFilters = Boolean(
@@ -129,6 +131,9 @@ export default function AdminMoviesPage() {
         onConfirmDelete={(movieId) => deleteMutation.mutate(movieId)}
         onConfirmHide={(movieId) => hideMutation.mutate(movieId)}
       />
+
+      {/* Hỏi lại khi thao tác ảnh hưởng tới vé đã bán */}
+      <ImpactConfirmModal question={impactQuestion} />
     </div>
   );
 }

@@ -1,6 +1,7 @@
 import { ArrowLeft, CheckCircle2, Plus, X } from 'lucide-react';
 import { Link, useParams } from 'react-router-dom';
 import { AppApiError } from '../../../core/types/api.types';
+import { ImpactConfirmModal } from '../../../shared/components/ImpactConfirmModal';
 import { Badge } from '../../../shared/components/Badge';
 import { Button } from '../../../shared/components/Button';
 import { EmptyState } from '../../../shared/components/EmptyState';
@@ -57,6 +58,7 @@ function AdminCinemaRoomsContent({ cinemaId }: { cinemaId: number }) {
     closeActionModal,
     openSeatModal,
     closeSeatModal,
+    impactQuestion,
   } = useAdminRooms(cinemaId);
 
   if (cinemaQuery.isPending) {
@@ -214,6 +216,9 @@ function AdminCinemaRoomsContent({ cinemaId }: { cinemaId: number }) {
           seatStatusMutation.mutate({ roomId, seatId, status })
         }
       />
+
+      {/* Hỏi lại khi thao tác ảnh hưởng tới vé đã bán */}
+      <ImpactConfirmModal question={impactQuestion} />
     </div>
   );
 }

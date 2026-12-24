@@ -132,6 +132,13 @@ export function AdminShowtimeFormModal({
     });
   }, [selectedMovie, watchedShowDate, watchedShowTime, watchedPreShow, watchedPostBuffer]);
 
+  // Trạng thái tự chuyển theo giờ chiếu, quản lý chỉ có thể giữ nguyên hoặc hủy suất.
+  const statusOptions = SHOWTIME_STATUS_OPTIONS.filter((option) =>
+    isEditMode
+      ? option.value === editingShowtime.status || option.value === 'CANCELLED'
+      : option.value === 'SCHEDULED',
+  );
+
   // Class dùng chung cho thẻ select.
   const selectClassName =
     'h-10 w-full rounded-lg border border-app-border-strong bg-app-surface px-3 text-sm text-app-text transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand disabled:cursor-not-allowed disabled:bg-app-subtle';
@@ -226,7 +233,7 @@ export function AdminShowtimeFormModal({
                 {...register('status')}
                 className={selectClassName}
               >
-                {SHOWTIME_STATUS_OPTIONS.map((option) => (
+                {statusOptions.map((option) => (
                   <option key={option.value} value={option.value}>
                     {option.label}
                   </option>

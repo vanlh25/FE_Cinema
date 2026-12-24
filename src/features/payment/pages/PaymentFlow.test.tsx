@@ -91,6 +91,41 @@ describe('Thanh toán khách hàng', () => {
     expect(screen.queryByRole('link', { name: 'Về bước thanh toán' })).not.toBeInTheDocument();
   });
 
+  it('trả hỏng nhưng đơn còn hạn thì mời chọn cách thanh toán khác', async () => {
+    serverStatus = { ...status, isLastAttemptFailed: true, expiredAt: '2099-01-01T00:00:00Z' };
+    const { user } = openPayment(resultPath);
+    expect(await screen.findByRole('heading', { name: 'Thanh toán chưa thành công' })).toBeInTheDocument();
+    await user.click(screen.getByRole('link', { name: 'Chọn cách thanh toán khác' }));
+    expect(await screen.findByRole('radio', { name: /^VNPay/ })).toBeEnabled();
+    expect(screen.getByText(/Ghế vẫn được giữ/)).toBeInTheDocument();
+  });
+
+  it('báo khoản tiền sẽ được hoàn khi tiền về sau lúc đơn hết hạn', async () => {
+    serverStatus = { ...status, status: 'EXPIRED', hasPendingRefund: true };
+    openPayment(resultPath);
+    expect(await screen.findByText(/sẽ hoàn lại cho bạn/)).toBeInTheDocument();
+  });
+
+  it('không mở cổng mới khi máy chủ phát hiện lần trước đã trả tiền', async () => {
+    post.mockImplementationOnce(async () => {
+      serverStatus = { ...status, status: 'PAID' };
+      return ok({ bookingId: 42, payUrl: '', paymentRequired: false });
+    });
+    const { user } = openPayment(checkoutPath);
+    await user.click(await screen.findByRole('radio', { name: /^VNPay/ }));
+    await user.click(screen.getByRole('button', { name: 'Tiếp tục thanh toán' }));
+    expect(await screen.findByText('Thanh toán thành công')).toBeInTheDocument();
+    expect(gateway).not.toHaveBeenCalled();
+  });
+
+  it('hiện lý do khi yêu cầu trước còn đang xử lý', async () => {
+    post.mockRejectedValueOnce(new AppApiError('Yêu cầu thanh toán trước đang được xử lý', 409, 'PAYMENT_IN_PROGRESS'));
+    const { user } = openPayment(checkoutPath);
+    await user.click(await screen.findByRole('radio', { name: /^MoMo/ }));
+    await user.click(screen.getByRole('button', { name: 'Tiếp tục thanh toán' }));
+    expect(await screen.findByRole('alert')).toHaveTextContent('đang được xử lý');
+  });
+
   it('không lộ trạng thái hay mã giao dịch khi mã không thuộc tài khoản', async () => {
     get.mockRejectedValue(new AppApiError('Dữ liệu chỉ của tài khoản khác', 403, 'FORBIDDEN'));
     openPayment('/booking/payment-result?bookingCode=BK-OTHER-99');

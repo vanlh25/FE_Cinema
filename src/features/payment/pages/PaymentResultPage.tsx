@@ -8,6 +8,8 @@ import { Button } from '../../../shared/components/Button';
 import { EmptyState } from '../../../shared/components/EmptyState';
 import { ErrorState } from '../../../shared/components/ErrorState';
 import { PageLoader } from '../../../shared/components/PageLoader';
+import { GUEST_BUYER, toBuyerId, type BuyerId } from '../../booking/services/buyer';
+import { GuestPaidTickets } from '../../guest-orders/components/GuestPaidTickets';
 import { usePaymentResult } from '../hooks/usePaymentResult';
 import { checkoutHref, parsePaymentBookingCode } from '../services/paymentRoutes';
 import { readCustomerPaymentMethod, type PaymentState } from '../types/payment.types';
@@ -24,13 +26,29 @@ const displays = {
 const retryDisplay = { label: 'Chưa thanh toán', title: 'Thanh toán chưa thành công', detail: 'Ghế của bạn vẫn được giữ. Hãy thử lại hoặc chọn cách thanh toán khác trước khi hết hạn.', icon: CircleAlert, variant: 'warning' } satisfies { label: string; title: string; detail: string; icon: typeof Clock3; variant: BadgeVariant };
 
 /** Trang đọc riêng, không bao giờ phát lệnh tạo hoặc xác nhận thanh toán. */
-function PaymentResult({ bookingCode, userId }: { bookingCode: string; userId: number }) {
+function PaymentResult({ bookingCode, userId }: { bookingCode: string; userId: BuyerId }) {
   const result = usePaymentResult(userId, bookingCode);
   // Các nền tảng có thể trả về trước khi callback cập nhật DB.
   if (result.isPending) return <PageLoader label="Đang kiểm tra trạng thái thanh toán…" />;
-  // Cùng nội dung cho đơn không tồn tại và đơn không thuộc tài khoản hiện tại.
-  if (result.error instanceof AppApiError && [403, 404].includes(result.error.status)) {
-    return <EmptyState title="Không tìm thấy đơn trong tài khoản này" description="Kiểm tra lại liên kết hoặc đăng nhập bằng tài khoản đã đặt vé." />;
+  // Cùng nội dung cho đơn không tồn tại và đơn của người khác.
+  if (result.error instanceof AppApiError && [401, 403, 404].includes(result.error.status)) {
+    if (userId !== GUEST_BUYER) {
+      return <EmptyState title="Không tìm thấy đơn trong tài khoản này" description="Kiểm tra lại liên kết hoặc đăng nhập bằng tài khoản đã đặt vé." />;
+    }
+    // Khách có thể quay về từ cổng thanh toán bằng trình duyệt khác, hoặc phiên đăng nhập vừa hết
+    const linkClass = 'font-semibold text-brand-text-light hover:underline focus-visible:outline-brand';
+    return (
+      <EmptyState
+        title="Không mở được đơn trên trình duyệt này"
+        description="Nếu bạn mua bằng tài khoản, hãy đăng nhập lại. Nếu không, hãy tra cứu bằng mã đơn và email."
+        action={(
+          <div className="flex flex-wrap justify-center gap-5">
+            <Link to="/login" state={{ from: '/booking/payment-result?bookingCode=' + encodeURIComponent(bookingCode) }} className={linkClass}>Đăng nhập</Link>
+            <Link to={'/ticket-lookup?code=' + encodeURIComponent(bookingCode)} className={linkClass}>Tra cứu vé</Link>
+          </div>
+        )}
+      />
+    );
   }
   if (result.isError) {
     return <ErrorState title="Chưa thể xác minh thanh toán" message="Vui lòng kiểm tra kết nối và kiểm tra lại. Không thanh toán lại nếu bạn đã bị trừ tiền." onRetry={() => void result.refetch()} />;
@@ -43,7 +61,8 @@ function PaymentResult({ bookingCode, userId }: { bookingCode: string; userId: n
   const StatusIcon = display.icon;
   const method = readCustomerPaymentMethod(payment.paymentMethod);
   return (
-    <section className="mx-auto max-w-xl space-y-5 rounded-xl border border-app-border bg-app-surface p-5 sm:p-8">
+    <div className="mx-auto max-w-xl space-y-5">
+    <section className="space-y-5 rounded-xl border border-app-border bg-app-surface p-5 sm:p-8">
       <div role="status" className="space-y-3">
         <Badge variant={display.variant} size="md" leadingIcon={<StatusIcon className="h-4 w-4" strokeWidth={1.75} />}>{display.label}</Badge>
         <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">{display.title}</h1>
@@ -52,7 +71,7 @@ function PaymentResult({ bookingCode, userId }: { bookingCode: string; userId: n
       {/* Tiền đã nhận nhưng không dùng cho đơn: báo ngay để khách không trả thêm lần nữa. */}
       {payment.hasPendingRefund && (
         <p role="status" className="rounded-lg bg-surface-warning-bg p-3 text-sm text-surface-warning-text">
-          Có một khoản tiền của đơn này đang chờ hoàn lại cho bạn. Xem chi tiết trong lịch sử đặt vé.
+          Có một khoản tiền của đơn này đang chờ hoàn lại cho bạn. {userId === GUEST_BUYER ? 'Xem tình trạng ở trang Tra cứu vé.' : 'Xem chi tiết trong lịch sử đặt vé.'}
         </p>
       )}
       {/* Chỉ hiển thị mã và dữ liệu giao dịch sau khi backend đã xác minh quyền. */}
@@ -64,7 +83,7 @@ function PaymentResult({ bookingCode, userId }: { bookingCode: string; userId: n
         {payment.status === 'PAID' && payment.paymentDate && <div className="flex flex-wrap justify-between gap-2 py-3"><dt>Thời điểm</dt><dd>{formatVietnamDateTime(payment.paymentDate)}</dd></div>}
       </dl>
       <div className="flex flex-wrap items-center gap-3">
-        {payment.status === 'PAID' && (
+        {payment.status === 'PAID' && userId !== GUEST_BUYER && (
           <Link to={'/account/bookings/' + payment.bookingId} className="rounded-sm py-2 text-sm font-semibold text-brand-text-light hover:underline focus-visible:outline-brand">Xem vé của đơn</Link>
         )}
         {/* Trả hỏng thì đường chính là chọn lại cách thanh toán. */}
@@ -82,17 +101,21 @@ function PaymentResult({ bookingCode, userId }: { bookingCode: string; userId: n
         <Link to="/showtimes" className="rounded-sm py-2 text-sm font-semibold text-app-secondary hover:underline focus-visible:outline-brand">Về lịch chiếu</Link>
       </div>
     </section>
+    {/* Khách không tài khoản thấy mã QR ngay tại đây. */}
+    {payment.status === 'PAID' && userId === GUEST_BUYER && <GuestPaidTickets bookingCode={bookingCode} />}
+    </div>
   );
 }
 
-/** Đọc mã trong URL trả về; ProtectedRoute giữ đích qua đăng nhập lại. */
+/** Đọc mã trong URL trả về, dùng cho cả khách và tài khoản. */
 export default function PaymentResultPage() {
   const { user } = useAuth();
   const [params] = useSearchParams();
   const code = parsePaymentBookingCode(params.get('bookingCode'));
+  const buyerId = toBuyerId(user);
   return (
     <div className="px-4 py-8 sm:py-12">
-      {user && code ? <PaymentResult key={user.id + ':' + code} userId={user.id} bookingCode={code} /> : (
+      {code ? <PaymentResult key={buyerId + ':' + code} userId={buyerId} bookingCode={code} /> : (
         <EmptyState title="Thiếu mã đơn thanh toán" description="Hãy mở lại liên kết kết quả của đơn vừa đặt." action={<Link to="/showtimes" className="font-semibold text-brand-text-light">Xem lịch chiếu</Link>} />
       )}
     </div>

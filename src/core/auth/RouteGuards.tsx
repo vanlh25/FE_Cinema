@@ -82,3 +82,19 @@ export function GuestOnlyRoute() {
   // Cho phép khách vãng lai xem trang đăng nhập / đăng ký
   return <Outlet />;
 }
+
+/**
+ * Cổng cho luồng đặt vé: khách chưa đăng nhập và khách hàng đều vào được,
+ * nhân viên và quản lý thì không vì họ bán vé ở quầy.
+ */
+export function BuyerRoute() {
+  // Đợi khôi phục phiên xong để không coi nhầm người có tài khoản là khách
+  const { user, isInitializing, isReconnecting } = useAuth();
+  if (isInitializing) {
+    return <PageLoader surface="light" label={isReconnecting ? RECONNECTING_LABEL : 'Đang tải dữ liệu phiên…'} />;
+  }
+  if (user && user.role !== EUserRole.CUSTOMER) {
+    return <Navigate to="/403" replace />;
+  }
+  return <Outlet />;
+}

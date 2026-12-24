@@ -134,13 +134,14 @@ describe('Thanh toán khách hàng', () => {
     expect(get).toHaveBeenCalledWith('/payments/status-by-code/BK-OTHER-99', expect.anything());
   });
 
-  it('không tải API nếu thiếu mã và dùng cổng bảo vệ khi chưa đăng nhập', async () => {
+  it('không tải API nếu thiếu mã và báo cách mở lại đơn khi hết phiên đăng nhập', async () => {
     const view = openPayment('/booking/payment-result?success=true');
     expect(await screen.findByText('Thiếu mã đơn thanh toán')).toBeInTheDocument();
-    view.unmount();
-    openPayment(resultPath, false);
-    expect(await screen.findByRole('heading', { name: 'Đăng nhập' })).toBeInTheDocument();
     expect(get.mock.calls.some(([path]) => path.startsWith('/payments/'))).toBe(false);
+    view.unmount();
+    get.mockRejectedValue(new AppApiError('Vui lòng đăng nhập', 401, 'UNAUTHORIZED'));
+    openPayment(resultPath, false);
+    expect(await screen.findByText('Không mở được đơn trên trình duyệt này')).toBeInTheDocument();
   });
 
   it.each([

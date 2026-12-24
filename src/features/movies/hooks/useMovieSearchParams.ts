@@ -9,7 +9,9 @@ export function useMovieSearchParams() {
   // URL là trạng thái đã áp dụng, không có bản sao trong useState.
   const [params, setParams] = useSearchParams();
   // Chuẩn hóa trước khi gọi API để URL sai không làm trang báo lỗi.
-  const query = parseMovieQuery(params);
+  const parsed = parseMovieQuery(params);
+  // Khách không xem phim đã ngừng, đường dẫn cũ có trạng thái này thì bỏ qua.
+  const query = parsed.status === 'STOPPED' ? { ...parsed, status: '' as const } : parsed;
   // Query key bao gồm cả trang và toàn bộ bộ lọc.
   const result = useMovies(query);
   // Nếu tập kết quả đã giảm, quay về trang cuối; tập rỗng chỉ có trang 1 trên URL.

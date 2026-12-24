@@ -1,4 +1,5 @@
 import type { IPaginationMeta } from '../../../core/types/api.types';
+import type { AgeRating } from '../../../shared/utils/ageRating';
 
 // Khớp enum Movie của server; nhãn hiển thị dùng tiếng Việt.
 export const MOVIE_STATUS_LABELS = {
@@ -10,13 +11,13 @@ export const MOVIE_STATUS_LABELS = {
 // Kiểu trạng thái suy ra từ danh sách giá trị hợp lệ.
 export type MovieStatus = keyof typeof MOVIE_STATUS_LABELS;
 
-// Chỉ liệt kê các cột server hỗ trợ; tất cả đều sắp xếp giảm dần.
+// Các cột server hỗ trợ; tên phim xếp A–Z, các cột khác xếp giảm dần.
 export const MOVIE_SORT_LABELS = {
   id: 'Mặc định',
   createdAt: 'Mới thêm',
-  releaseDate: 'Khởi chiếu (giảm)',
-  title: 'Tên phim (Z–A)',
-  durationMinutes: 'Thời lượng (giảm)',
+  releaseDate: 'Khởi chiếu mới nhất',
+  title: 'Tên phim (A–Z)',
+  durationMinutes: 'Thời lượng dài nhất',
 };
 
 // Kiểu cột sắp xếp sau khi chuẩn hóa tên thay thế của API.
@@ -55,8 +56,8 @@ export interface MovieListItem {
   genre: string;
   // Thời lượng theo phút.
   durationMinutes: number;
-  // Mức giới hạn độ tuổi có thể chưa được nhập.
-  ageLimit: number | null;
+  // Nhãn phân loại độ tuổi.
+  ageRating: AgeRating;
   // Trạng thái phim do server quản lý.
   status: MovieStatus;
 }
@@ -75,8 +76,9 @@ export interface MovieDetail {
   id: number;
   // Tựa phim chính thức.
   title: string;
-  // Thể loại theo dữ liệu catalog.
+  // Chuỗi thể loại để hiển thị và danh sách để sửa.
   genre: string;
+  genres: string[];
   // Thời lượng theo phút.
   durationMinutes: number;
   // Trạng thái thực tế do server quản lý.
@@ -92,5 +94,15 @@ export interface MovieDetail {
   // Ngày lịch và các thuộc tính trình chiếu.
   releaseDate: string | null;
   language: string | null;
-  ageLimit: number | null;
+  ageRating: AgeRating;
 }
+
+// Danh mục thể loại máy chủ chấp nhận khi quản lý nhập phim.
+export const MOVIE_GENRES = [
+  'Hành động', 'Phiêu lưu', 'Hoạt hình', 'Hài', 'Tội phạm', 'Tài liệu', 'Chính kịch',
+  'Gia đình', 'Giả tưởng', 'Lịch sử', 'Kinh dị', 'Âm nhạc', 'Bí ẩn', 'Tình cảm',
+  'Khoa học viễn tưởng', 'Giật gân', 'Chiến tranh', 'Thể thao', 'Tiểu sử',
+] as const;
+
+// Một phim gắn tối đa số thể loại này.
+export const MAX_GENRES_PER_MOVIE = 5;

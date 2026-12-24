@@ -162,8 +162,11 @@ describe('Luồng đặt vé trước thanh toán', () => {
 
   it('mất phản hồi POST thì tìm đơn theo suất và ghế thay vì gửi lại', async () => {
     hold = ownHold;
-    latestBooking = [{ id: 95, bookingCode: 'CP95', showtimeId, status: 'PENDING', expiredAt: expires, seatHolds: [{ seatId: 1 }] }];
-    post.mockRejectedValueOnce(new AppApiError('Mất kết nối', 0, 'NETWORK_ERROR'));
+    // Máy chủ đã tạo đơn nhưng phản hồi bị mất, nên đơn chỉ xuất hiện sau khi gửi POST.
+    post.mockImplementationOnce(async () => {
+      latestBooking = [{ id: 95, bookingCode: 'CP95', showtimeId, status: 'PENDING', expiredAt: expires, seatHolds: [{ seatId: 1 }] }];
+      throw new AppApiError('Mất kết nối', 0, 'NETWORK_ERROR');
+    });
     const { user } = openBooking(path('review'));
     await user.click(await screen.findByRole('button', { name: 'Tạo đơn đặt vé' }));
     expect(await screen.findByText('CP95')).toBeInTheDocument();

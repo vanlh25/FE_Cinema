@@ -21,10 +21,11 @@ const products = [{ id: 12, name: 'Bắp caramel', description: null, imageUrl: 
 const seatMap = {
   id: showtimeId, movieId: 6, movie, publicStartTime: '2099-01-02T13:30:00.000Z',
   status: 'SCHEDULED', room: { name: 'Phòng 2', cinemaId: 5 }, roomType: 'standard', pricePerSeat: 90_000,
+  seatPrices: [{ seatType: 'STANDARD', adult: 90_000, student: 70_000, child: 60_000 }],
   seats: [
-    { seatId: 1, row: 'A', column: 1, status: 'available', isCouple: false, isMaintenance: false },
-    { seatId: 2, row: 'A', column: 2, status: 'available', isCouple: false, isMaintenance: false },
-    { seatId: 3, row: 'A', column: 3, status: 'booked', isCouple: false, isMaintenance: true },
+    { seatId: 1, row: 'A', column: 1, status: 'available', isCouple: false, isMaintenance: false, seatType: 'STANDARD', gridRow: 1, gridColumn: 1 },
+    { seatId: 2, row: 'A', column: 2, status: 'available', isCouple: false, isMaintenance: false, seatType: 'STANDARD', gridRow: 1, gridColumn: 2 },
+    { seatId: 3, row: 'A', column: 3, status: 'booked', isCouple: false, isMaintenance: true, seatType: 'STANDARD', gridRow: 1, gridColumn: 3 },
   ],
 };
 const expires = new Date(Date.now() + 300_000).toISOString();
@@ -132,6 +133,37 @@ describe('Luồng đặt vé trước thanh toán', () => {
       promotionCode: 'CINE', pointsToUse: 1000,
     });
     expect(post.mock.calls.every(([url]) => !url.startsWith('/payments'))).toBe(true);
+  });
+
+  it('chặn chừa một ghế lẻ và cho giữ khi chọn sát vào', async () => {
+    // Dãy năm ghế trống: chọn A2 sẽ bỏ lại A1.
+    const seats = [1, 2, 3, 4, 5].map((column) => ({
+      seatId: column, row: 'A', column, status: 'available', isCouple: false, isMaintenance: false, seatType: 'STANDARD', gridRow: 1, gridColumn: column,
+    }));
+    const readBase = get.getMockImplementation();
+    get.mockImplementation(async (url, config) => (url === '/showtimes/17' ? ok({ ...seatMap, seats }) : readBase?.(url, config)));
+    const { user } = openBooking(path('seats'));
+    await user.click(await screen.findByRole('button', { name: 'A2 — Ghế thường' }));
+    expect(screen.getByText(/Ghế A1 đang bị để trống một mình/)).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Giữ ghế và tiếp tục' })).toBeDisabled();
+    await user.click(screen.getByRole('button', { name: 'A1 — Ghế thường' }));
+    expect(screen.queryByText(/để trống một mình/)).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Giữ ghế và tiếp tục' })).toBeEnabled();
+    // Hai ghế người lớn.
+    expect(screen.getByText(/180\.000/)).toBeInTheDocument();
+  });
+
+  it('gửi loại vé học sinh của từng ghế và nhắc mang thẻ', async () => {
+    hold = ownHold;
+    const { user } = openBooking(path('review'));
+    await user.selectOptions(await screen.findByLabelText('Loại vé ghế A1'), 'STUDENT');
+    expect(screen.getByText(/Nhớ mang thẻ học sinh/)).toBeInTheDocument();
+    const audiences = [{ seatId: 1, audienceType: 'STUDENT' }];
+    // Tổng tiền phải được hỏi lại máy chủ với loại vé mới trước khi cho tạo đơn.
+    await waitFor(() => expect(post).toHaveBeenCalledWith('/bookings/quote', expect.objectContaining({ audiences }), expect.anything()));
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Tạo đơn đặt vé' })).toBeEnabled());
+    await user.click(screen.getByRole('button', { name: 'Tạo đơn đặt vé' }));
+    await waitFor(() => expect(post).toHaveBeenCalledWith('/bookings', expect.objectContaining({ audiences })));
   });
 
   it('nhận ghế người khác qua socket và tải lại quyền giữ sau khi join lại', async () => {

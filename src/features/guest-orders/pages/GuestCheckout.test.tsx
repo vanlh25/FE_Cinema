@@ -16,8 +16,8 @@ vi.mock('qrcode', () => ({ toDataURL: vi.fn(async () => 'data:image/png;base64,Q
 const expires = new Date(Date.now() + 300_000).toISOString();
 const seatMap = {
   id: 17, movieId: 6, movie: { title: 'Đêm ở rạp', ageRating: 'T16' }, publicStartTime: '2099-01-02T13:30:00.000Z',
-  status: 'SCHEDULED', room: { name: 'Phòng 2', cinemaId: 5 }, roomType: 'standard', pricePerSeat: 90_000,
-  seats: [{ seatId: 1, row: 'A', column: 1, status: 'available', isCouple: false, isMaintenance: false }],
+  status: 'SCHEDULED', room: { name: 'Phòng 2', cinemaId: 5 }, roomType: 'standard', pricePerSeat: 90_000, seatPrices: [{ seatType: 'STANDARD', adult: 90_000, student: 70_000, child: null }],
+  seats: [{ seatId: 1, row: 'A', column: 1, status: 'available', isCouple: false, isMaintenance: false, seatType: 'STANDARD', gridRow: 1, gridColumn: 1 }],
 };
 const quote = { ticketTotal: 90_000, concessionTotal: 0, promotionDiscount: 0, pointsUsed: 0, pointsDiscount: 0, totalAmount: 90_000 };
 const paidOrder = {

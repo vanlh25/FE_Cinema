@@ -9,14 +9,17 @@ import { AGE_RATINGS } from '../../../shared/utils/ageRating';
 import { checkBookingPromotion, createBooking, getConcessions, getLoyalty, recoverPendingBooking } from '../services/bookingApi';
 import { areConcessionsAvailable, readCart, readPendingSeats, writeCart, writePendingSeats } from '../services/bookingDraft';
 import { GUEST_BUYER, type BuyerId } from '../services/buyer';
+import { toSeatAudiences, type AudienceBySeat } from '../services/seatPricing';
 import { createReviewSchema, EMPTY_REVIEW, type ReviewValues } from '../services/reviewSchema';
 import { bookingHref, bookingReceiptHref } from '../services/bookingRoutes';
 import { MAX_BOOKING_SEATS, type BookingShowtime, type CreatedBooking, type SeatReservation } from '../types/booking.types';
 import { useBookingQuote } from '../hooks/useBookingQuote';
 import { DiscountSection } from './DiscountSection';
 import { GuestInfoSection } from './GuestInfoSection';
+import { OrderRecovery } from './OrderRecovery';
 import { OrderTotals } from './OrderTotals';
 import { TicketPolicyNote } from './TicketPolicyNote';
+import { TicketTypeSection } from './TicketTypeSection';
 
 interface BookingReviewProps {
   // Tài khoản hoặc khách chưa đăng nhập.
@@ -35,6 +38,8 @@ export function BookingReview({ buyerId, showtime, hold, holdKey, scope, onRefre
   const [pending, setPending] = useState(() => readPendingSeats(scope));
   const [hasCheckedPending, setHasCheckedPending] = useState(false);
   const cart = readCart(scope, holdKey);
+  // Loại vé theo ghế, mặc định mọi ghế là vé người lớn.
+  const [audiences, setAudiences] = useState<AudienceBySeat>({});
   const [feedback, setFeedback] = useState('');
   const [isWorking, setIsWorking] = useState(false);
   const inFlight = useRef(false);
@@ -52,7 +57,13 @@ export function BookingReview({ buyerId, showtime, hold, holdKey, scope, onRefre
   const typedPoints = watch('points').trim();
   const catalog = useQuery({ queryKey: ['booking-concessions'], queryFn: ({ signal }) => getConcessions(signal), staleTime: 0 });
   const loyalty = useQuery({ queryKey: ['booking-loyalty', scope], queryFn: ({ signal }) => getLoyalty(signal), staleTime: 0, enabled: !isGuest });
-  const checkVoucher = useMutation({ mutationFn: (code: string) => checkBookingPromotion(code, showtime.movieId) });
+  // Hàm chỉ chạy khi bấm nút, lúc đó quote bên dưới đã có giá trị.
+  const checkVoucher = useMutation({
+    mutationFn: (code: string) => checkBookingPromotion({
+      code, movieId: showtime.movieId, showtimeId: showtime.id,
+      orderAmount: quote.data ? quote.data.ticketTotal + quote.data.concessionTotal : undefined,
+    }),
+  });
   // Chỉ báo mã khớp với nội dung người dùng đang gõ là đã xác minh.
   const checked = checkVoucher.data?.code === voucher ? checkVoucher.data : undefined;
   const products = catalog.data ?? [];
@@ -66,7 +77,7 @@ export function BookingReview({ buyerId, showtime, hold, holdKey, scope, onRefre
 
   // Lựa chọn hiện tại, dùng y nguyên cho cả xem trước tiền và tạo đơn.
   const order = {
-    showtimeId: showtime.id, seatIds, concessions: cart, promotionCode: checked?.code,
+    showtimeId: showtime.id, seatIds, audiences: toSeatAudiences(seatIds, audiences), concessions: cart, promotionCode: checked?.code,
     pointsToUse: !redeem && /^\d+$/.test(typedPoints) && Number(typedPoints) <= pointBalance ? Number(typedPoints) || undefined : undefined,
     redeemConcessionId: Number(redeem) || undefined,
   };
@@ -174,43 +185,43 @@ export function BookingReview({ buyerId, showtime, hold, holdKey, scope, onRefre
   // UI phục hồi không bao giờ gọi lại POST; có thể kiểm lại ngay sau reload.
   if (pending) {
     return (
-      <section className="space-y-4 rounded-xl border border-app-border bg-app-surface p-5">
-        <h2 className="text-xl font-semibold">{isWorking ? 'Đang xác nhận đơn' : 'Kiểm tra đơn đặt vé'}</h2>
-        <p className="text-sm text-app-secondary">{feedback || (isWorking
-          ? 'Đang đối chiếu đơn với máy chủ.'
-          : 'Chưa nhận được kết quả tạo đơn. Hãy kiểm tra trạng thái trước khi thử lại.')}</p>
-        {!isWorking && (
-          <div className="flex flex-wrap gap-3">
-            <Button onClick={async () => {
-              if (inFlight.current) return;
-              inFlight.current = true;
-              setIsWorking(true);
-              try { await recover(pending); } catch { setFeedback('Không thể kiểm tra đơn. Vui lòng thử lại.'); }
-              finally { inFlight.current = false; setIsWorking(false); }
-            }}>Kiểm tra lại</Button>
-            {hasCheckedPending && isHoldValid && pending.every((id) => seatIds.includes(id)) && (
-              <Button variant="outline" onClick={() => {
-                // Backend vẫn xác nhận toàn bộ ghế đang ở trạng thái HOLDING của tài khoản.
-                setPending(null);
-                writePendingSeats(scope, null);
-              }}>Quay lại tóm tắt</Button>
-            )}
-            {hasCheckedPending && !isHoldValid && (
-              <Button variant="outline" onClick={() => {
-                // Đã kiểm tra lịch sử mà không thấy đơn; không giữ chặn một phiên đã hết hạn.
-                writePendingSeats(scope, null);
-                navigate(bookingHref('seats', showtime.id), { replace: true });
-              }}>Quay lại chọn ghế</Button>
-            )}
-          </div>
-        )}
-      </section>
+      <OrderRecovery
+        isWorking={isWorking}
+        feedback={feedback}
+        canResume={hasCheckedPending && isHoldValid && pending.every((id) => seatIds.includes(id))}
+        canChooseAgain={hasCheckedPending && !isHoldValid}
+        onCheck={async () => {
+          if (inFlight.current) return;
+          inFlight.current = true;
+          setIsWorking(true);
+          try { await recover(pending); } catch { setFeedback('Không thể kiểm tra đơn. Vui lòng thử lại.'); }
+          finally { inFlight.current = false; setIsWorking(false); }
+        }}
+        onResume={() => {
+          // Backend vẫn xác nhận toàn bộ ghế đang ở trạng thái HOLDING của tài khoản.
+          setPending(null);
+          writePendingSeats(scope, null);
+        }}
+        onChooseAgain={() => {
+          // Đã kiểm tra lịch sử mà không thấy đơn; không giữ chặn một phiên đã hết hạn.
+          writePendingSeats(scope, null);
+          navigate(bookingHref('seats', showtime.id), { replace: true });
+        }}
+      />
     );
   }
 
   const redeemProduct = products.find((product) => product.id === Number(redeem));
   return (
     <form noValidate onSubmit={submit} className="grid min-w-0 items-start gap-5 lg:grid-cols-[minmax(0,1fr)_22rem]">
+      <div className="min-w-0 space-y-5">
+      <TicketTypeSection
+        showtime={showtime}
+        seatIds={seatIds}
+        audiences={audiences}
+        isDisabled={isWorking}
+        onChange={(seatId, audience) => setAudiences((current) => ({ ...current, [seatId]: audience }))}
+      />
       {/* Khách nhập thông tin nhận vé; mã ưu đãi và điểm chỉ dành cho tài khoản. */}
       {isGuest ? (
         <GuestInfoSection form={form} ageRating={ageRating} isDisabled={isWorking} mustLogin={mustLogin} />
@@ -227,6 +238,7 @@ export function BookingReview({ buyerId, showtime, hold, holdKey, scope, onRefre
           onApplyVoucher={() => void checkEnteredVoucher()}
         />
       )}
+      </div>
       <section className="space-y-4 rounded-xl border border-app-border bg-app-surface p-5">
         <h2 className="text-xl font-semibold">Tóm tắt đơn</h2>
         <p className="break-words text-sm">Ghế: {seatNames.join(', ')}</p>
@@ -236,7 +248,7 @@ export function BookingReview({ buyerId, showtime, hold, holdKey, scope, onRefre
           </ul>
         )}
         {redeemProduct && <p className="text-sm text-app-secondary">Đổi điểm cho 1 × {redeemProduct.name}</p>}
-        <OrderTotals quote={quote.data} seatCount={seatIds.length} isCurrent={isCurrent} error={quote.error} onRetry={() => void quote.refetch()} />
+        <OrderTotals quote={quote.data} seatCount={seatIds.length} requestedPoints={order.pointsToUse ?? 0} isCurrent={isCurrent} error={quote.error} onRetry={() => void quote.refetch()} />
         {!isCartReady && <p role="alert" className="text-sm text-surface-danger-text">Chưa xác minh được số lượng bắp nước. Hãy kiểm tra lại giỏ.</p>}
         {feedback && <p role="alert" className="text-sm text-surface-danger-text">{feedback}</p>}
         <Button type="submit" isFullWidth isLoading={isWorking} disabled={!isHoldValid || !isCartReady || !isCurrent || checkVoucher.isPending}>Tạo đơn đặt vé</Button>

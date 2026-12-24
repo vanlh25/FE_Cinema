@@ -1,5 +1,5 @@
 import type { IPaginationMeta } from '../../../core/types/api.types';
-import type { BookingRefund, ScheduleChange } from '../../booking/services/refund';
+import type { BookingRefund, ScheduleChange, RefundMethod } from '../../booking/services/refund';
 import type { BadgeVariant } from '../../../shared/components/Badge';
 
 // Trạng thái đơn đặt vé khớp enum EBookingStatus của BE_Cinema.
@@ -43,7 +43,7 @@ export interface AdminBookingConcession {
 // Giao dịch thanh toán gắn với đơn đặt vé.
 export interface AdminBookingPayment {
   id: number;
-  method?: string | null;
+  method?: RefundMethod | null;
   status?: string | null;
   amount?: number | null;
   paymentDate?: string | null;

@@ -69,6 +69,9 @@ export interface AdminCinema {
   address: string;
   phone: string | null;
   email: string | null;
+  // Trống với rạp chưa được nhập.
+  city: string | null;
+  imageUrl: string | null;
   status: CinemaStatus;
   createdAt?: string;
   updatedAt?: string;
@@ -119,6 +122,8 @@ export interface CinemaListResult {
 export interface CinemaFormValues {
   name: string;
   address: string;
+  // Dùng để khách lọc rạp theo tỉnh thành.
+  city: string;
   phone: string;
   email: string;
   status: CinemaStatus;

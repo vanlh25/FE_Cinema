@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { isValidWebUrl, parseActorsText } from '../services/adminMoviesService';
+import { MAX_GENRES_PER_MOVIE } from '../../movies/types/movies.types';
 import { MAX_MOVIE_ACTORS } from './adminMovies.types';
 
 // Quy tắc kiểm tra hợp lệ biểu mẫu phim khớp chặt chẽ với CreateMovieRequestDto & UpdateMovieRequestDto.
@@ -10,11 +11,10 @@ export const movieFormSchema = z
       .trim()
       .min(1, 'Vui lòng nhập tên phim.')
       .max(200, 'Tên phim tối đa 200 ký tự.'),
-    genre: z
-      .string()
-      .trim()
-      .min(1, 'Vui lòng nhập thể loại phim.')
-      .max(150, 'Thể loại tối đa 150 ký tự.'),
+    genres: z
+      .array(z.string())
+      .min(1, 'Vui lòng chọn ít nhất 1 thể loại.')
+      .max(MAX_GENRES_PER_MOVIE, `Mỗi phim tối đa ${MAX_GENRES_PER_MOVIE} thể loại.`),
     duration: z
       .string()
       .trim()
@@ -25,13 +25,7 @@ export const movieFormSchema = z
     status: z.enum(['NOW_SHOWING', 'COMING_SOON', 'STOPPED']),
     releaseDate: z.string().trim(),
     screeningEndDate: z.string().trim(),
-    ageLimit: z
-      .string()
-      .trim()
-      .refine(
-        (val) => val === '' || (/^\d+$/.test(val) && Number(val) >= 0),
-        'Giới hạn độ tuổi phải là số nguyên không âm.',
-      ),
+    ageRating: z.enum(['P', 'K', 'T13', 'T16', 'T18']),
     language: z.string().trim().max(100, 'Ngôn ngữ tối đa 100 ký tự.'),
     director: z.string().trim().max(150, 'Tên đạo diễn tối đa 150 ký tự.'),
     actorsText: z

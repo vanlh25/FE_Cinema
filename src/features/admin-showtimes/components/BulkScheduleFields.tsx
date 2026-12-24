@@ -7,6 +7,7 @@ import {
   type ShowtimeMovieOption,
 } from '../types/adminShowtimes.types';
 import type { BulkShowtimeFormValues } from '../types/showtimeSchemas';
+import { LanguageVersionField } from './LanguageVersionField';
 
 // Props cho phần chọn Phim, Rạp, Định dạng, Phòng ưu tiên và Khoảng ngày của modal tạo hàng loạt.
 interface BulkScheduleFieldsProps {
@@ -120,6 +121,8 @@ export function BulkScheduleFields({
             ))}
           </select>
         </div>
+
+        <LanguageVersionField id="bulk-language-select" registration={register('languageVersion')} className={selectClassName} />
 
         <div>
           <label

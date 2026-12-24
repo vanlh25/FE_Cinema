@@ -15,6 +15,11 @@ export const cinemaFormSchema = z.object({
     .trim()
     .min(1, 'Vui lòng nhập địa chỉ rạp.')
     .max(255, 'Địa chỉ tối đa 255 ký tự.'),
+  city: z
+    .string()
+    .trim()
+    .min(1, 'Vui lòng nhập tỉnh hoặc thành phố.')
+    .max(60, 'Tỉnh thành tối đa 60 ký tự.'),
   phone: z
     .string()
     .trim()

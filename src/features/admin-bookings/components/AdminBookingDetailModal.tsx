@@ -7,6 +7,7 @@ import { ErrorState } from '../../../shared/components/ErrorState';
 import { Modal } from '../../../shared/components/Modal';
 import { SkeletonBlock } from '../../../shared/components/Skeleton';
 import { RefundList } from '../../booking/components/RefundList';
+import { REFUND_METHOD_LABELS } from '../../booking/services/refund';
 import { ScheduleChoicePanel } from '../../booking/components/ScheduleChoicePanel';
 import {
   BOOKING_SOURCE_LABELS,
@@ -107,7 +108,7 @@ export function AdminBookingDetailModal({
                 <p className="text-xs text-app-muted">Kênh &amp; Thanh toán</p>
                 <p className="mt-1 font-medium text-app-text">
                   {BOOKING_SOURCE_LABELS[booking.source]}
-                  {booking.payment?.method ? ` · ${booking.payment.method}` : ''}
+                  {booking.payment?.method ? ` · ${REFUND_METHOD_LABELS[booking.payment.method]}` : ''}
                 </p>
               </div>
               <div>

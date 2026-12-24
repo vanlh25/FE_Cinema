@@ -119,7 +119,8 @@ describe('AdminMoviesPage (P6.02)', () => {
       .mockResolvedValueOnce({
         id: 101,
         title: 'Phim Mới Thử Nghiệm',
-        genre: 'Hành động',
+        genre: 'Hành động, Phiêu lưu',
+        genres: ['Hành động', 'Phiêu lưu'],
         durationMinutes: 115,
         status: 'NOW_SHOWING',
         posterUrl: 'https://res.cloudinary.com/demo/image/upload/poster.png',
@@ -130,7 +131,7 @@ describe('AdminMoviesPage (P6.02)', () => {
         releaseDate: null,
         screeningEndDate: null,
         language: null,
-        ageLimit: 13,
+        ageRating: 'T13',
       });
 
     const { user, invalidateSpy } = renderAdminMovies();
@@ -141,12 +142,12 @@ describe('AdminMoviesPage (P6.02)', () => {
     const fileInput = screen.getByLabelText(/Chọn ảnh tải lên/i, { selector: 'input' });
     const badFile = new File(['bad'], 'notes.txt', { type: 'text/plain' });
     await user.upload(fileInput, badFile);
-    expect(await screen.findByText('Poster chỉ hỗ trợ định dạng JPEG, PNG, WEBP hoặc GIF.')).toBeInTheDocument();
+    expect(await screen.findByText('Ảnh chỉ hỗ trợ định dạng JPEG, PNG, WEBP hoặc GIF.')).toBeInTheDocument();
 
     const oversizedFile = new File(['big'], 'huge.png', { type: 'image/png' });
     Object.defineProperty(oversizedFile, 'size', { value: 6 * 1024 * 1024 });
     await user.upload(fileInput, oversizedFile);
-    expect(await screen.findByText('Dung lượng tệp poster không được vượt quá 5 MB.')).toBeInTheDocument();
+    expect(await screen.findByText('Ảnh không được vượt quá 5 MB.')).toBeInTheDocument();
 
     // Chọn tệp ảnh PNG hợp lệ -> hiển thị ảnh xem trước qua ObjectURL.
     const validPng = new File([new Uint8Array([137, 80, 78, 71])], 'poster.png', {
@@ -159,7 +160,9 @@ describe('AdminMoviesPage (P6.02)', () => {
     );
 
     await user.type(screen.getByLabelText(/Tên phim/), 'Phim Mới Thử Nghiệm');
-    await user.type(screen.getByLabelText(/Thể loại/), 'Hành động');
+    await user.click(screen.getByRole('checkbox', { name: 'Hành động' }));
+    await user.click(screen.getByRole('checkbox', { name: 'Phiêu lưu' }));
+    await user.selectOptions(screen.getByLabelText('Phân loại độ tuổi'), 'T13');
 
     // Lần 1: giả lập lỗi Cloudinary -> modal vẫn mở, giữ nguyên dữ liệu đã nhập.
     await user.click(screen.getByRole('button', { name: 'Tạo phim' }));
@@ -172,7 +175,7 @@ describe('AdminMoviesPage (P6.02)', () => {
     await user.click(screen.getByRole('button', { name: 'Tạo phim' }));
     await waitFor(() => {
       expect(createAdminMovieMock).toHaveBeenLastCalledWith(
-        expect.objectContaining({ name: 'Phim Mới Thử Nghiệm', genre: 'Hành động' }),
+        expect.objectContaining({ name: 'Phim Mới Thử Nghiệm', genres: ['Hành động', 'Phiêu lưu'], ageRating: 'T13' }),
         validPng,
       );
     });
@@ -190,9 +193,9 @@ describe('AdminMoviesPage (P6.02)', () => {
           name: 'Bầu Trời Đêm',
           posterUrl: 'https://cdn.example.com/old-poster.jpg',
           imageUrl: 'https://cdn.example.com/old-poster.jpg',
-          genre: 'Tâm lý',
+          genre: 'Tình cảm, Hài',
           durationMinutes: 108,
-          ageLimit: 16,
+          ageRating: 'T16',
           status: 'NOW_SHOWING',
         },
       ],
@@ -201,7 +204,8 @@ describe('AdminMoviesPage (P6.02)', () => {
     fetchAdminMovieDetailMock.mockResolvedValue({
       id: 55,
       title: 'Bầu Trời Đêm',
-      genre: 'Tâm lý',
+      genre: 'Tình cảm, Hài',
+      genres: ['Tình cảm', 'Hài'],
       durationMinutes: 108,
       status: 'NOW_SHOWING',
       posterUrl: 'https://cdn.example.com/old-poster.jpg',
@@ -212,12 +216,13 @@ describe('AdminMoviesPage (P6.02)', () => {
       releaseDate: '2026-12-01',
       screeningEndDate: '2026-12-30',
       language: 'Tiếng Việt',
-      ageLimit: 16,
+      ageRating: 'T16',
     });
     updateAdminMovieMock.mockResolvedValue({
       id: 55,
       title: 'Bầu Trời Đêm (Bản Mới)',
-      genre: 'Tâm lý',
+      genre: 'Tình cảm, Hài',
+      genres: ['Tình cảm', 'Hài'],
       durationMinutes: 108,
       status: 'NOW_SHOWING',
       posterUrl: 'https://cdn.example.com/old-poster.jpg',
@@ -228,7 +233,7 @@ describe('AdminMoviesPage (P6.02)', () => {
       releaseDate: '2026-12-01',
       screeningEndDate: '2026-12-30',
       language: 'Tiếng Việt',
-      ageLimit: 16,
+      ageRating: 'T16',
     });
     deleteAdminMovieMock.mockRejectedValueOnce(
       new AppApiError(
@@ -240,7 +245,8 @@ describe('AdminMoviesPage (P6.02)', () => {
     hideAdminMovieMock.mockResolvedValue({
       id: 55,
       title: 'Bầu Trời Đêm',
-      genre: 'Tâm lý',
+      genre: 'Tình cảm, Hài',
+      genres: ['Tình cảm', 'Hài'],
       durationMinutes: 108,
       status: 'STOPPED',
       posterUrl: 'https://cdn.example.com/old-poster.jpg',
@@ -251,7 +257,7 @@ describe('AdminMoviesPage (P6.02)', () => {
       releaseDate: null,
       screeningEndDate: null,
       language: null,
-      ageLimit: 16,
+      ageRating: 'T16',
     });
 
     const { user } = renderAdminMovies();
@@ -305,12 +311,12 @@ describe('AdminMoviesPage (P6.02)', () => {
     const formData = adminMoviesService.buildMovieFormData(
       {
         name: 'Phim Test',
-        genre: 'Hành động',
+        genres: ['Hành động'],
         duration: '95',
         status: 'COMING_SOON',
         releaseDate: '',
         screeningEndDate: '',
-        ageLimit: '',
+        ageRating: 'P',
         language: '',
         director: '',
         actorsText: 'Diễn viên Duy Nhất',
@@ -323,6 +329,8 @@ describe('AdminMoviesPage (P6.02)', () => {
     );
 
     expect(formData.get('poster')).toBe(file);
+    expect(formData.get('genres')).toBe('Hành động');
+    expect(formData.get('ageRating')).toBe('P');
     expect(formData.get('actors[0]')).toBe('Diễn viên Duy Nhất');
     expect(formData.has('releaseDate')).toBe(false);
     expect(formData.has('screeningEndDate')).toBe(false);

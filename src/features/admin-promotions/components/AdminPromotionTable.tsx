@@ -1,3 +1,4 @@
+import { formatDateOnly } from '../../../shared/utils/publicSchedule';
 import {
   ChevronLeft,
   ChevronRight,
@@ -30,13 +31,6 @@ interface AdminPromotionTableProps {
   onToggleActive: (promotion: AdminPromotionRecord) => void;
   onDelete: (promotion: AdminPromotionRecord) => void;
   onCreate: () => void;
-}
-
-/** Định dạng ngày YYYY-MM-DD sang dd/MM/yyyy cho dễ đọc. */
-function formatDateOnly(isoOrDate: string): string {
-  const [year, month, day] = isoOrDate.slice(0, 10).split('-');
-  if (!year || !month || !day) return '—';
-  return `${day}/${month}/${year}`;
 }
 
 /** Bảng danh sách mã khuyến mãi và voucher với mức giảm, điều kiện phim, hạn VN và lượt dùng. */

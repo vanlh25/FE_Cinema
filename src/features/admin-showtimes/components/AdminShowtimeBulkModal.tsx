@@ -68,6 +68,7 @@ function buildDefaultBulkValues(defaults: {
     endDate: startDate,
     timeSlots: ['19:30'],
     format: 'FORMAT_2D',
+    languageVersion: '',
     preShowMinutes: String(DEFAULT_PRE_SHOW_MINUTES),
     postMovieBufferMinutes: String(DEFAULT_POST_BUFFER_MINUTES),
     status: 'SCHEDULED',
@@ -158,6 +159,7 @@ export function AdminShowtimeBulkModal({
       preShowMinutes: Number(values.preShowMinutes),
       postMovieBufferMinutes: Number(values.postMovieBufferMinutes),
       format: values.format,
+      languageVersion: values.languageVersion || undefined,
       status: values.status,
       isEarlyScreening: values.isEarlyScreening,
     };

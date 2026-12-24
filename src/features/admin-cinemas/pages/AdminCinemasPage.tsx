@@ -20,6 +20,7 @@ export default function AdminCinemasPage() {
     editingCinema,
     deletingCinema,
     feedbackMessage,
+    imageError,
     dismissFeedback,
     upsertMutation,
     deleteMutation,
@@ -78,6 +79,11 @@ export default function AdminCinemasPage() {
         </div>
       )}
 
+      {/* Rạp đã lưu nhưng ảnh lỗi thì phải nói rõ để quản lý tải lại. */}
+      {imageError && (
+        <p role="alert" className="rounded-xl bg-surface-danger-bg px-4 py-3 text-sm font-medium text-surface-danger-text">{imageError}</p>
+      )}
+
       <AdminCinemaFilters query={query} onChange={setFilters} onClear={clearFilters} />
 
       <AdminCinemaTable
@@ -101,10 +107,11 @@ export default function AdminCinemasPage() {
         isSubmitting={upsertMutation.isPending}
         submitError={upsertMutation.error}
         onClose={closeFormModal}
-        onSubmit={(values) =>
+        onSubmit={(values, imageFile) =>
           upsertMutation.mutate({
             cinemaId: editingCinema ? editingCinema.id : null,
             values,
+            imageFile,
           })
         }
       />

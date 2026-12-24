@@ -4,6 +4,7 @@ import { seatLabel } from "../account/services/ticketHistoryApi";
 import { formatVietnamDateTime } from "../../core/utils/formatters";
 import { AppApiError } from "../../core/types/api.types";
 import { CameraScanner } from "./CameraScanner";
+import { PhoneOrderList } from "./PhoneOrderList";
 import { checkInTicket, lookupTicket, type TicketLookup } from "./staffApi";
 
 export default function CheckinPage() {
@@ -68,7 +69,7 @@ export default function CheckinPage() {
       <div>
         <h1 className="text-2xl font-bold">Soát vé</h1>
         <p className="mt-2 text-app-secondary">
-          Tra cứu mã vé hoặc mã đặt vé trước khi xác nhận.
+          Tra cứu bằng mã vé, mã đơn hoặc số điện thoại của khách trước khi xác nhận.
         </p>
       </div>
       <form
@@ -76,7 +77,7 @@ export default function CheckinPage() {
         className="space-y-3 rounded-xl border border-app-border bg-app-surface p-5"
       >
         <label htmlFor="ticket-code" className="block font-medium">
-          Mã vé hoặc mã đặt vé
+          Mã vé, mã đơn hoặc số điện thoại
         </label>
         <input
           id="ticket-code"
@@ -124,7 +125,18 @@ export default function CheckinPage() {
           {message}
         </p>
       )}
-      {result && (
+      {/* Một số điện thoại có thể có nhiều đơn, nhân viên chọn đúng đơn rồi mới soát. */}
+      {result?.orders && (
+        <PhoneOrderList
+          orders={result.orders}
+          isDisabled={lookup.isPending}
+          onSelect={(bookingCode) => {
+            setCode(bookingCode);
+            lookup.mutate(bookingCode);
+          }}
+        />
+      )}
+      {result && !result.orders && (
         <section className="space-y-3">
           <h2 className="text-lg font-semibold">Đơn {result.bookingCode}</h2>
           {result.tickets.length === 0 && <p>Đơn này chưa có vé.</p>}

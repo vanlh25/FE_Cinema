@@ -19,7 +19,7 @@ it('yêu cầu tra cứu lại khi không nhận được phản hồi soát vé
   vi.mocked(lookupTicket).mockResolvedValue({ lookupType: 'TICKET', bookingCode: 'BK-TEST', bookingStatus: 'PAID', tickets: [ticket] });
   vi.mocked(checkInTicket).mockRejectedValue(new AppApiError('Mất kết nối', 0, 'NETWORK_ERROR'));
   render(<QueryClientProvider client={new QueryClient()}><CheckinPage /></QueryClientProvider>);
-  fireEvent.change(screen.getByLabelText('Mã vé hoặc mã đặt vé'), { target: { value: 'TKT-TEST' } });
+  fireEvent.change(screen.getByLabelText('Mã vé, mã đơn hoặc số điện thoại'), { target: { value: 'TKT-TEST' } });
   fireEvent.click(screen.getByRole('button', { name: 'Tra cứu' }));
   fireEvent.click(await screen.findByRole('button', { name: 'Xác nhận soát vé' }));
   expect(await screen.findByText('Chưa nhận được kết quả. Hãy tra cứu lại vé trước khi thử tiếp.')).toBeInTheDocument();
@@ -51,7 +51,7 @@ it("chỉ ghi nhận sau khi xác nhận và không cho soát lại vé đã so�
       <CheckinPage />
     </QueryClientProvider>,
   );
-  fireEvent.change(screen.getByLabelText("Mã vé hoặc mã đặt vé"), {
+  fireEvent.change(screen.getByLabelText("Mã vé, mã đơn hoặc số điện thoại"), {
     target: { value: "TKT-TEST" },
   });
   fireEvent.click(screen.getByRole("button", { name: "Tra cứu" }));
@@ -63,4 +63,19 @@ it("chỉ ghi nhận sau khi xác nhận và không cho soát lại vé đã so�
   await waitFor(() => expect(checkInTicket).toHaveBeenCalledTimes(1));
   expect(await screen.findByText("Đã soát")).toBeInTheDocument();
   expect(button).toBeDisabled();
+});
+
+it('tìm theo số điện thoại thì chọn đơn rồi mới soát', async () => {
+  vi.mocked(lookupTicket)
+    .mockResolvedValueOnce({
+      lookupType: 'PHONE', bookingCode: '', bookingStatus: null, tickets: [],
+      orders: [{ bookingCode: 'BK-A', customerName: 'Khách Lẻ', movieTitle: 'Phim', publicStartTime: '2099-01-01T10:00:00Z', seatLabels: 'A1' }],
+    })
+    .mockResolvedValueOnce({ lookupType: 'BOOKING', bookingCode: 'BK-A', bookingStatus: 'PAID', tickets: [] });
+  render(<QueryClientProvider client={new QueryClient()}><CheckinPage /></QueryClientProvider>);
+  fireEvent.change(screen.getByLabelText('Mã vé, mã đơn hoặc số điện thoại'), { target: { value: '0901234567' } });
+  fireEvent.click(screen.getByRole('button', { name: 'Tra cứu' }));
+  fireEvent.click(await screen.findByRole('button', { name: 'Mở đơn BK-A' }));
+  expect(await screen.findByText('Đơn BK-A')).toBeInTheDocument();
+  expect(vi.mocked(lookupTicket).mock.calls.map(([code]) => code)).toEqual(['0901234567', 'BK-A']);
 });

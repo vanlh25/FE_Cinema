@@ -3,6 +3,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { EUserRole, EUserStatus } from '../../../core/types/auth.types';
 import {
+  createStaff,
   fetchAdminUsers,
   parseUserQuery,
   serializeUserQuery,
@@ -27,6 +28,8 @@ export function useAdminUsers() {
   // Tài khoản đang mở hộp thoại xác nhận khóa/mở khóa hoặc chuyển đổi vai trò.
   const [targetUser, setTargetUser] = useState<AdminUserRecord | null>(null);
   const [roleTargetUser, setRoleTargetUser] = useState<AdminUserRecord | null>(null);
+  // Hộp thoại thêm nhân viên.
+  const [isCreatingStaff, setIsCreatingStaff] = useState(false);
   const [feedbackMessage, setFeedbackMessage] = useState<string | null>(null);
 
   // Truy vấn danh sách người dùng theo bộ lọc URL.
@@ -82,11 +85,27 @@ export function useAdminUsers() {
     },
   });
 
-  // Danh sách rạp chỉ cần tải khi trang đang hiển thị ít nhất một nhân viên.
+  // Danh sách rạp chỉ cần tải khi có nhân viên trong bảng hoặc đang thêm nhân viên.
   const cinemasQuery = useQuery({
     queryKey: ['admin-users-cinemas'],
     queryFn: ({ signal }) => fetchShowtimeCinemaOptions(signal),
-    enabled: Boolean(listQuery.data?.users.some((item) => item.role === EUserRole.STAFF)),
+    enabled: isCreatingStaff || Boolean(listQuery.data?.users.some((item) => item.role === EUserRole.STAFF)),
+  });
+
+  // Mutation tạo tài khoản nhân viên mới.
+  const createStaffMutation = useMutation({
+    mutationFn: createStaff,
+    onSuccess: async ({ user, isInviteSent }) => {
+      // Tải lại danh sách để thấy nhân viên vừa thêm.
+      await queryClient.invalidateQueries({ queryKey: ADMIN_USERS_QUERY_KEY });
+      setIsCreatingStaff(false);
+      // Email hỏng thì chỉ cách khác, tài khoản vẫn dùng được.
+      setFeedbackMessage(
+        isInviteSent
+          ? `Đã tạo tài khoản cho "${user.fullName}" và gửi email mời.`
+          : `Đã tạo tài khoản cho "${user.fullName}" nhưng chưa gửi được email. Hãy nhắn nhân viên bấm "Quên mật khẩu" để tự đặt mật khẩu.`,
+      );
+    },
   });
 
   // Mutation phân công rạp soát vé cho nhân viên.
@@ -142,6 +161,16 @@ export function useAdminUsers() {
   };
 
   return {
+    isCreatingStaff,
+    createStaffMutation,
+    openCreateStaff: () => {
+      // Xóa lỗi của lần trước rồi mới mở.
+      createStaffMutation.reset();
+      setIsCreatingStaff(true);
+    },
+    closeCreateStaff: () => {
+      if (!createStaffMutation.isPending) setIsCreatingStaff(false);
+    },
     query,
     listQuery,
     isCorrectingPage,

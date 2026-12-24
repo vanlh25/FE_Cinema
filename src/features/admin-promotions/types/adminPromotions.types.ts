@@ -1,12 +1,13 @@
 import { z } from 'zod';
 import type { IPaginationMeta } from '../../../core/types/api.types';
+import type { PromotionConditions } from '../../../shared/utils/promotionConditions';
 import { DATE_INPUT_REGEX } from '../../admin-showtimes/types/showtimeSchemas';
 
 // Loại giảm giá khớp enum EDiscountType của BE_Cinema.
 export type PromotionDiscountType = 'PERCENTAGE' | 'FIXED_AMOUNT';
 
 // Bản ghi khuyến mãi / voucher trả về từ GET /promotions.
-export interface AdminPromotionRecord {
+export interface AdminPromotionRecord extends PromotionConditions {
   id: number;
   code: string;
   description: string | null;
@@ -45,6 +46,10 @@ export const DISCOUNT_TYPE_OPTIONS: ReadonlyArray<{
   { value: 'FIXED_AMOUNT', label: 'Giảm số tiền cố định (VND)' },
 ];
 
+// Ô số tiền được bỏ trống khi không đặt điều kiện.
+const optionalMoney = z.string().trim()
+  .refine((value) => value === '' || (/^\d+$/.test(value) && Number(value) >= 1 && Number(value) <= 100_000_000), 'Bỏ trống hoặc nhập số tiền từ 1 đến 100.000.000.');
+
 // Schema Zod kiểm tra biểu mẫu thêm/sửa khuyến mãi khớp PromotionService của BE_Cinema.
 export const promotionFormSchema = z
   .object({
@@ -75,6 +80,10 @@ export const promotionFormSchema = z
         'Giới hạn lượt dùng phải bỏ trống (không giới hạn) hoặc là số nguyên tối thiểu 1.',
       ),
     isActive: z.boolean(),
+    minOrderAmount: optionalMoney,
+    maxDiscountAmount: optionalMoney,
+    weekdays: z.array(z.number()),
+    cinemaIds: z.array(z.number()),
   })
   .superRefine((data, ctx) => {
     const numericValue = Number(data.discountValue);

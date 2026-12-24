@@ -60,6 +60,17 @@ export async function fetchAdminPromotions(
   return { promotions, pagination: response.data.pagination };
 }
 
+/** Điều kiện gửi lên máy chủ; bỏ trống thì gửi null để gỡ điều kiện cũ. */
+function toConditions(values: PromotionFormValues) {
+  return {
+    minOrderAmount: values.minOrderAmount ? Number(values.minOrderAmount) : null,
+    // Mã giảm tiền mặt không có mức tối đa, kể cả khi ô ẩn còn giá trị cũ.
+    maxDiscountAmount: values.discountType === 'PERCENTAGE' && values.maxDiscountAmount ? Number(values.maxDiscountAmount) : null,
+    weekdays: values.weekdays.length > 0 ? values.weekdays : null,
+    cinemaIds: values.cinemaIds.length > 0 ? values.cinemaIds : null,
+  };
+}
+
 /** Tạo khuyến mãi mới qua POST /promotions. */
 export async function createAdminPromotion(
   values: PromotionFormValues,
@@ -71,6 +82,7 @@ export async function createAdminPromotion(
     startDate: values.startDate,
     endDate: values.endDate,
     isActive: values.isActive,
+    ...toConditions(values),
   };
   const description = values.description.trim();
   if (description) payload.description = description;
@@ -111,6 +123,7 @@ export async function updateAdminPromotionFromForm(
     endDate: values.endDate,
     maxUsage: values.maxUsage.trim() ? Number(values.maxUsage.trim()) : null,
     isActive: values.isActive,
+    ...toConditions(values),
   });
 }
 

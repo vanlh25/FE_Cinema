@@ -9,6 +9,7 @@ import {
 } from 'lucide-react';
 import type { IPaginationMeta } from '../../../core/types/api.types';
 import { formatCurrencyVnd } from '../../../core/utils/formatters';
+import { describePromotionConditions } from '../../../shared/utils/promotionConditions';
 import { Badge } from '../../../shared/components/Badge';
 import { Button } from '../../../shared/components/Button';
 import { EmptyState } from '../../../shared/components/EmptyState';
@@ -96,7 +97,7 @@ export function AdminPromotionTable({
             <tr className="border-b border-app-border bg-app-subtle text-xs font-semibold text-app-secondary">
               <th className="px-4 py-3">Mã &amp; Mô tả</th>
               <th className="px-4 py-3">Mức giảm</th>
-              <th className="px-4 py-3">Điều kiện phim</th>
+              <th className="px-4 py-3">Điều kiện</th>
               <th className="px-4 py-3">Thời hạn (giờ VN)</th>
               <th className="px-4 py-3">Lượt dùng</th>
               <th className="px-4 py-3">Trạng thái</th>
@@ -145,6 +146,7 @@ export function AdminPromotionTable({
                     ) : (
                       <span>Tất cả phim</span>
                     )}
+                    {describePromotionConditions(promo).map((line) => <p key={line} className="mt-0.5">{line}</p>)}
                   </td>
 
                   <td className="px-4 py-3">

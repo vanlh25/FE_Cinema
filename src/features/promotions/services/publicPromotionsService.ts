@@ -1,4 +1,5 @@
 import { httpClient, unwrapApiData } from '../../../core/api/httpClient';
+import type { PromotionConditions } from '../../../shared/utils/promotionConditions';
 import {
   AppApiError,
   type IApiResponse,
@@ -16,7 +17,9 @@ export interface PublicPromotionMovie {
 }
 
 // Bản ghi ưu đãi công khai trả về từ GET /promotions/public.
-export interface PublicPromotionItem {
+export interface PublicPromotionItem extends PromotionConditions {
+  // Tên rạp áp dụng, rỗng khi dùng được ở mọi rạp.
+  cinemaNames?: string[];
   id: number;
   code: string;
   description: string | null;

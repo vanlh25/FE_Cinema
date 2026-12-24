@@ -12,6 +12,7 @@ export default function AdminPromotionsPage() {
   const {
     listQuery,
     movies,
+    cinemas,
     isCorrectingPage,
     isFormOpen,
     editingPromotion,
@@ -45,7 +46,7 @@ export default function AdminPromotionsPage() {
             Quản lý khuyến mãi &amp; voucher
           </h1>
           <p className="mt-1 text-sm text-app-secondary">
-            Tạo và kiểm soát mã giảm giá theo phần trăm hoặc tiền mặt, điều kiện phim và hạn sử dụng
+            Tạo và kiểm soát mã giảm giá theo phần trăm hoặc tiền mặt, điều kiện áp dụng và hạn sử dụng
             theo giờ Việt Nam.
           </p>
         </div>
@@ -98,6 +99,7 @@ export default function AdminPromotionsPage() {
         isOpen={isFormOpen}
         editingPromotion={editingPromotion}
         movies={movies}
+        cinemas={cinemas}
         isSubmitting={upsertMutation.isPending}
         submitErrorMessage={upsertErrorMessage}
         onClose={closeFormModal}

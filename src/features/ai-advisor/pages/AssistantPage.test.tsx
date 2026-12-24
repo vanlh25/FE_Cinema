@@ -35,10 +35,14 @@ function setup(isAuthenticated = true) {
 describe('AssistantPage', () => {
   beforeEach(() => askMock.mockReset());
 
-  it('asks guests to sign in', () => {
-    setup(false);
-    expect(screen.getByRole('link', { name: 'Đăng nhập' })).toBeInTheDocument();
-    expect(screen.queryByRole('textbox')).not.toBeInTheDocument();
+  it('lets guests chat without signing in', async () => {
+    askMock.mockResolvedValue({ reply: 'Chào bạn', suggestions: [] });
+    const user = setup(false);
+
+    await user.type(screen.getByRole('textbox'), 'Có phim gì?{Enter}');
+
+    expect(await screen.findByText('Chào bạn')).toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: 'Đăng nhập' })).not.toBeInTheDocument();
   });
 
   it('shows the answer with movie and seat links', async () => {

@@ -1,9 +1,7 @@
 import { useEffect, useRef } from 'react';
-import { Link, useLocation } from 'react-router-dom';
 import { useAuth } from '../../../core/auth/useAuth';
 import { EUserRole } from '../../../core/types/auth.types';
 import { cn } from '../../../core/utils/formatters';
-import { EmptyState } from '../../../shared/components/EmptyState';
 import { ErrorState } from '../../../shared/components/ErrorState';
 import { useAdvisorChat } from '../hooks/advisorChatContext';
 import { ChatComposer } from './ChatComposer';
@@ -18,12 +16,12 @@ const SAMPLE_QUESTIONS = [
 
 /** Nội dung chat dùng chung cho khung nổi và trang toàn màn hình. */
 export default function AdvisorChatView() {
-  const { user, isAuthenticated } = useAuth();
-  const { pathname, search } = useLocation();
+  const { user } = useAuth();
   const { messages, pendingQuestion, isSending, errorMessage, send, retry } = useAdvisorChat();
   // Khung tin nhắn để tự cuộn khi có nội dung mới
   const listRef = useRef<HTMLDivElement>(null);
-  const canBook = user?.role === EUserRole.CUSTOMER;
+  // Khách vãng lai vẫn thấy link chọn ghế, route đặt vé sẽ tự đưa sang đăng nhập
+  const canBook = !user || user.role === EUserRole.CUSTOMER;
 
   useEffect(() => {
     const list = listRef.current;
@@ -33,22 +31,6 @@ export default function AdvisorChatView() {
     const lastQuestion = questions[questions.length - 1];
     list.scrollTop = isSending || errorMessage || !lastQuestion ? list.scrollHeight : lastQuestion.offsetTop - 12;
   }, [messages.length, isSending, errorMessage]);
-
-  // Trợ lý chỉ phục vụ tài khoản đã đăng nhập
-  if (!isAuthenticated) {
-    return (
-      <EmptyState
-        className="m-3"
-        title="Đăng nhập để hỏi trợ lý phim"
-        description="Bạn sẽ quay lại đúng trang này sau khi đăng nhập."
-        action={
-          <Link to="/login" state={{ from: pathname + search }} className="inline-flex h-10 items-center rounded-lg bg-brand px-4 text-sm font-medium text-white hover:bg-brand-hover">
-            Đăng nhập
-          </Link>
-        }
-      />
-    );
-  }
 
   const isEmpty = messages.length === 0 && pendingQuestion === null;
 

@@ -16,10 +16,11 @@ import { BookingClock } from '../components/BookingClock';
 import { TicketPolicyNote } from '../components/TicketPolicyNote';
 import { CancelPendingBookingModal } from '../components/CancelPendingBookingModal';
 import { cancelCustomerBooking, getBookingData, getBookingReceipt } from '../services/bookingApi';
+import { toBuyerId, type BuyerId } from '../services/buyer';
 import type { CreatedBooking } from '../types/booking.types';
 
 /** Xác nhận đơn đã tạo, tổng tiền lấy từ backend ngay cả khi reload. */
-function ReceiptContent({ bookingId, userId }: { bookingId: number; userId: number }) {
+function ReceiptContent({ bookingId, userId }: { bookingId: number; userId: BuyerId }) {
   // Quản lý xác nhận hủy đơn PENDING và thông báo kết quả sau khi hủy.
   const queryClient = useQueryClient();
   const [isCancelModalOpen, setIsCancelModalOpen] = useState(false);
@@ -147,14 +148,14 @@ function ReceiptContent({ bookingId, userId }: { bookingId: number; userId: numb
   );
 }
 
-/** Đọc bookingId từ URL của trang xác nhận trong khu vực đã đăng nhập. */
+/** Đọc bookingId từ URL của trang xác nhận của tài khoản hoặc khách chưa đăng nhập. */
 export default function BookingConfirmationPage() {
   const [params] = useSearchParams();
   const { user } = useAuth();
   const bookingId = parsePublicId(params.get('bookingId'));
   return (
     <div className="px-4 sm:px-6">
-      {user && bookingId !== null ? <ReceiptContent bookingId={bookingId} userId={user.id} /> : <EmptyState title="Không tìm thấy mã đơn" />}
+      {bookingId !== null ? <ReceiptContent bookingId={bookingId} userId={toBuyerId(user)} /> : <EmptyState title="Không tìm thấy mã đơn" />}
     </div>
   );
 }

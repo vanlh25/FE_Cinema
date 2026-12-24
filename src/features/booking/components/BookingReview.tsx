@@ -3,27 +3,24 @@ import { useMutation, useQuery } from '@tanstack/react-query';
 import { useRef, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { Link, useNavigate } from 'react-router-dom';
-import { z } from 'zod';
 import { AppApiError } from '../../../core/types/api.types';
-import { formatCurrencyVnd } from '../../../core/utils/formatters';
 import { Button } from '../../../shared/components/Button';
-import { Input } from '../../../shared/components/Input';
+import { AGE_RATINGS } from '../../../shared/utils/ageRating';
 import { checkBookingPromotion, createBooking, getConcessions, getLoyalty, recoverPendingBooking } from '../services/bookingApi';
 import { areConcessionsAvailable, readCart, readPendingSeats, writeCart, writePendingSeats } from '../services/bookingDraft';
+import { GUEST_BUYER, type BuyerId } from '../services/buyer';
+import { createReviewSchema, EMPTY_REVIEW, type ReviewValues } from '../services/reviewSchema';
 import { bookingHref, bookingReceiptHref } from '../services/bookingRoutes';
 import { MAX_BOOKING_SEATS, type BookingShowtime, type CreatedBooking, type SeatReservation } from '../types/booking.types';
 import { useBookingQuote } from '../hooks/useBookingQuote';
+import { DiscountSection } from './DiscountSection';
+import { GuestInfoSection } from './GuestInfoSection';
 import { OrderTotals } from './OrderTotals';
 import { TicketPolicyNote } from './TicketPolicyNote';
 
-// DTO chỉ nhận voucher tối đa 50 ký tự và số điểm nguyên không âm.
-const discountSchema = z.object({
-  voucher: z.string().trim().max(50, 'Mã ưu đãi tối đa 50 ký tự.'),
-  points: z.string().trim().regex(/^\d{0,10}$/, 'Nhập số điểm nguyên không âm.'),
-  redeem: z.string(),
-});
-
 interface BookingReviewProps {
+  // Tài khoản hoặc khách chưa đăng nhập.
+  buyerId: BuyerId;
   showtime: BookingShowtime;
   hold: SeatReservation | undefined;
   holdKey: string;
@@ -32,7 +29,7 @@ interface BookingReviewProps {
 }
 
 /** Chốt các tùy chọn trước khi tạo đơn; backend là nguồn giá cuối cùng. */
-export function BookingReview({ showtime, hold, holdKey, scope, onRefreshHold }: BookingReviewProps) {
+export function BookingReview({ buyerId, showtime, hold, holdKey, scope, onRefreshHold }: BookingReviewProps) {
   const navigate = useNavigate();
   // Intent chỉ chứa ID ghế, giữ qua reload khi kết quả POST chưa biết.
   const [pending, setPending] = useState(() => readPendingSeats(scope));
@@ -41,15 +38,20 @@ export function BookingReview({ showtime, hold, holdKey, scope, onRefreshHold }:
   const [feedback, setFeedback] = useState('');
   const [isWorking, setIsWorking] = useState(false);
   const inFlight = useRef(false);
-  const { register, handleSubmit, getValues, setError, clearErrors, watch, formState: { errors } } = useForm({
-    resolver: zodResolver(discountSchema),
-    defaultValues: { voucher: '', points: '', redeem: '' },
+  const isGuest = buyerId === GUEST_BUYER;
+  const { ageRating } = showtime.movie;
+  const form = useForm<ReviewValues>({
+    resolver: zodResolver(createReviewSchema({ isGuest, needsAgeConfirm: AGE_RATINGS[ageRating].confirm !== null })),
+    defaultValues: EMPTY_REVIEW,
   });
+  const { handleSubmit, getValues, setError, clearErrors, watch } = form;
+  // Máy chủ báo email đã có tài khoản thì mời đăng nhập ngay trong form
+  const [mustLogin, setMustLogin] = useState(false);
   const voucher = watch('voucher').trim().toUpperCase();
   const redeem = watch('redeem');
   const typedPoints = watch('points').trim();
   const catalog = useQuery({ queryKey: ['booking-concessions'], queryFn: ({ signal }) => getConcessions(signal), staleTime: 0 });
-  const loyalty = useQuery({ queryKey: ['booking-loyalty', scope], queryFn: ({ signal }) => getLoyalty(signal), staleTime: 0 });
+  const loyalty = useQuery({ queryKey: ['booking-loyalty', scope], queryFn: ({ signal }) => getLoyalty(signal), staleTime: 0, enabled: !isGuest });
   const checkVoucher = useMutation({ mutationFn: (code: string) => checkBookingPromotion(code, showtime.movieId) });
   // Chỉ báo mã khớp với nội dung người dùng đang gõ là đã xác minh.
   const checked = checkVoucher.data?.code === voucher ? checkVoucher.data : undefined;
@@ -79,7 +81,7 @@ export function BookingReview({ showtime, hold, holdKey, scope, onRefreshHold }:
 
   async function recover(seats: number[]) {
     // Với mất kết nối không biết POST đã commit chưa, chỉ tra đơn trước.
-    const booking = await recoverPendingBooking(showtime.id, seats);
+    const booking = await recoverPendingBooking(buyerId, showtime.id, seats);
     if (booking) {
       showCreated(booking);
       return;
@@ -142,13 +144,17 @@ export function BookingReview({ showtime, hold, holdKey, scope, onRefreshHold }:
       setPending(seatIds);
       writePendingSeats(scope, seatIds);
       try {
-        showCreated(await createBooking(order));
+        const { fullName, phone, email, isAgeConfirmed, isTermsAccepted } = values;
+        showCreated(await createBooking(isGuest
+          ? { ...order, guest: { fullName, phone, email, isAgeConfirmed, isTermsAccepted } }
+          : order));
       } catch (error) {
         // Lỗi xác định (4xx) không commit; lỗi mạng/5xx có thể mất phản hồi sau commit.
         if (error instanceof AppApiError && error.status >= 400 && error.status < 500) {
           setPending(null);
           writePendingSeats(scope, null);
           setFeedback(error.message);
+          setMustLogin(error.code === 'ACCOUNT_EXISTS');
           onRefreshHold();
           void quote.refetch();
           if (error.code.includes('STOCK') || error.code.includes('CONCESSION')) void catalog.refetch();
@@ -204,29 +210,23 @@ export function BookingReview({ showtime, hold, holdKey, scope, onRefreshHold }:
 
   const redeemProduct = products.find((product) => product.id === Number(redeem));
   return (
-    <form onSubmit={submit} className="grid min-w-0 items-start gap-5 lg:grid-cols-[minmax(0,1fr)_22rem]">
-      <section className="space-y-4 rounded-xl border border-app-border bg-app-surface p-5">
-        <h2 className="text-xl font-semibold">Ưu đãi và điểm</h2>
-        <div className="flex flex-wrap items-end gap-2">
-          <Input label="Mã ưu đãi" maxLength={50} disabled={isWorking} error={errors.voucher?.message} {...register('voucher')} />
-          <Button variant="outline" disabled={isWorking} isLoading={checkVoucher.isPending} onClick={() => void checkEnteredVoucher()}>Áp dụng</Button>
-        </div>
-        {checked && <p role="status" className="text-sm text-surface-success-text">Đã áp dụng mã {checked.code}.</p>}
-        <div className="space-y-3 border-t border-app-border pt-4">
-          <p className="text-sm text-app-secondary">{loyalty.isSuccess ? 'Điểm hiện có: ' + pointBalance.toLocaleString('vi-VN') : 'Chưa xác minh được số dư điểm.'}</p>
-          {loyalty.isError && <Button variant="outline" size="sm" onClick={() => void loyalty.refetch()}>Tải lại số điểm</Button>}
-          <Input label="Điểm trừ vào đơn" inputMode="numeric" maxLength={10} disabled={isWorking || !loyalty.isSuccess || !!redeem} error={errors.points?.message} {...register('points')} />
-          {loyalty.data && <p className="text-xs text-app-secondary">Mỗi điểm tương đương {formatCurrencyVnd(loyalty.data.pointValue)}. Không dùng đồng thời với đổi bắp nước. Điểm chỉ trả tối đa {loyalty.data.maxDiscountRate * 100}% giá trị đơn, kể cả khi đổi bắp nước.</p>}
-          <label className="flex flex-col gap-1.5 text-sm font-medium">
-            Đổi bắp nước bằng điểm
-            <select className="min-h-11 w-full rounded-lg border border-app-border-strong bg-app-surface px-3 focus-visible:outline-brand" disabled={isWorking || !catalog.isSuccess || !loyalty.isSuccess} {...register('redeem')}>
-              <option value="">Không đổi</option>
-              {products.filter((product) => product.stockQuantity > 0).map((product) => <option key={product.id} value={product.id} disabled={pointBalance <= 0}>{product.name} · {product.price.toLocaleString('vi-VN')} điểm</option>)}
-            </select>
-          </label>
-          {errors.redeem?.message && <p role="alert" className="text-sm text-surface-danger-text">{errors.redeem.message}</p>}
-        </div>
-      </section>
+    <form noValidate onSubmit={submit} className="grid min-w-0 items-start gap-5 lg:grid-cols-[minmax(0,1fr)_22rem]">
+      {/* Khách nhập thông tin nhận vé; mã ưu đãi và điểm chỉ dành cho tài khoản. */}
+      {isGuest ? (
+        <GuestInfoSection form={form} ageRating={ageRating} isDisabled={isWorking} mustLogin={mustLogin} />
+      ) : (
+        <DiscountSection
+          form={form}
+          isDisabled={isWorking}
+          products={products}
+          loyalty={loyalty.data}
+          isLoyaltyError={loyalty.isError}
+          onReloadLoyalty={() => void loyalty.refetch()}
+          appliedCode={checked?.code}
+          isCheckingVoucher={checkVoucher.isPending}
+          onApplyVoucher={() => void checkEnteredVoucher()}
+        />
+      )}
       <section className="space-y-4 rounded-xl border border-app-border bg-app-surface p-5">
         <h2 className="text-xl font-semibold">Tóm tắt đơn</h2>
         <p className="break-words text-sm">Ghế: {seatNames.join(', ')}</p>

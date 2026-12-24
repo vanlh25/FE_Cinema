@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { GUEST_BUYER, type BuyerId } from './buyer';
 import { MAX_BOOKING_SEATS, MAX_CONCESSION_LINES, MAX_CONCESSION_QUANTITY, type ConcessionLine, type ConcessionProduct } from '../types/booking.types';
 
 // Chỉ lưu mã và số lượng theo người dùng/suất trong tab, không lưu token hay giá.
@@ -28,7 +29,7 @@ function writeSession(key: string, value: unknown) {
 }
 
 // Chỉ dùng trong các bước booking đã xác thực.
-export const bookingScope = (userId: number, showtimeId: number) => 'cinepulse:booking:' + userId + ':' + showtimeId;
+export const bookingScope = (userId: BuyerId, showtimeId: number) => 'cinepulse:booking:' + userId + ':' + showtimeId;
 
 /** Khôi phục giỏ thuộc đúng phiên giữ ghế, bỏ giỏ sau khi giữ nhóm ghế mới. */
 export function readCart(scope: string, holdKey: string): ConcessionLine[] {
@@ -47,6 +48,20 @@ export function readPendingSeats(scope: string) {
 
 export function writePendingSeats(scope: string, seatIds: number[] | null) {
   writeSession(scope + ':pending', seatIds);
+}
+
+// Đánh dấu trình duyệt đã giữ ghế khi chưa đăng nhập, để chuyển ghế sau khi đăng nhập.
+const guestHoldKey = (showtimeId: number) => 'cinepulse:guest-hold:' + showtimeId;
+
+export const markGuestHold = (showtimeId: number) => writeSession(guestHoldKey(showtimeId), true);
+export const clearGuestHold = (showtimeId: number) => writeSession(guestHoldKey(showtimeId), null);
+export const hasGuestHold = (showtimeId: number) => readSession(guestHoldKey(showtimeId)) === true;
+
+/** Đưa giỏ bắp nước đã chọn khi chưa đăng nhập sang tài khoản. */
+export function moveGuestCart(showtimeId: number, userScope: string) {
+  const guestKey = bookingScope(GUEST_BUYER, showtimeId) + ':cart';
+  writeSession(userScope + ':cart', readSession(guestKey));
+  writeSession(guestKey, null);
 }
 
 /** Kiểm tra giỏ khôi phục trước khi chuyển bước hoặc tạo đơn. */

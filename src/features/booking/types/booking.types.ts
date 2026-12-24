@@ -60,6 +60,15 @@ export interface ConcessionLine {
   quantity: number;
 }
 
+// Thông tin nhận vé của người mua không có tài khoản.
+export interface GuestInfo {
+  fullName: string;
+  phone: string;
+  email: string;
+  isAgeConfirmed: boolean;
+  isTermsAccepted: boolean;
+}
+
 // Tùy chọn giảm giá cho đơn chưa tạo.
 export interface BookingDiscounts {
   promotionCode?: string;
@@ -72,6 +81,8 @@ export interface CreateBookingRequest extends BookingDiscounts {
   showtimeId: number;
   seatIds: number[];
   concessions: ConcessionLine[];
+  // Chỉ gửi khi người mua không đăng nhập.
+  guest?: GuestInfo;
 }
 
 // Số tiền máy chủ tính trước cho lựa chọn hiện tại, chưa tạo đơn.

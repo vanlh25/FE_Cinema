@@ -11,8 +11,10 @@ import { ConcessionSelection } from '../components/ConcessionSelection';
 import { PendingOrderNotice } from '../components/PendingOrderNotice';
 import { SeatSelection } from '../components/SeatSelection';
 import { useBookingSeats } from '../hooks/useBookingSeats';
+import { useClaimGuestHold } from '../hooks/useClaimGuestHold';
 import { usePendingOrder } from '../hooks/usePendingOrder';
 import { bookingScope, readPendingSeats } from '../services/bookingDraft';
+import { GUEST_BUYER, toBuyerId, type BuyerId } from '../services/buyer';
 import { bookingHref, type BookingStep } from '../services/bookingRoutes';
 
 // Tên các bước dùng thống nhất ở tiêu đề và thanh tiến trình.
@@ -22,8 +24,8 @@ const steps: readonly { id: BookingStep; label: string }[] = [
   { id: 'review', label: 'Xác nhận đơn' },
 ];
 
-/** Phiên đặt thật chỉ bắt đầu khi ID đã hợp lệ và đã đăng nhập. */
-function BookingContent({ userId, showtimeId, step }: { userId: number; showtimeId: number; step: BookingStep }) {
+/** Phiên đặt của tài khoản hoặc của khách chưa đăng nhập. */
+function BookingContent({ userId, showtimeId, step }: { userId: BuyerId; showtimeId: number; step: BookingStep }) {
   const seatState = useBookingSeats(userId, showtimeId);
   // Hủy đơn cũ có thể trả lại ghế của chính suất này nên phải tải lại sơ đồ.
   const pendingOrder = usePendingOrder(userId, seatState.resync);
@@ -46,6 +48,7 @@ function BookingContent({ userId, showtimeId, step }: { userId: number; showtime
   if (pending && step !== 'review') {
     return <EmptyState title="Cần kiểm tra đơn đang gửi" description="Xác minh đơn trước khi thay đổi ghế hoặc bắp nước." action={<Link className="font-semibold text-brand" to={bookingHref('review', showtimeId)}>Kiểm tra đơn</Link>} />;
   }
+  const isGuest = userId === GUEST_BUYER;
   const title = steps.find((item) => item.id === step)?.label;
   return (
     <div className="mx-auto max-w-7xl space-y-6 px-4 pb-14 pt-7 sm:px-6 sm:pt-10 lg:px-8">
@@ -65,9 +68,9 @@ function BookingContent({ userId, showtimeId, step }: { userId: number; showtime
       </header>
       {/* Báo sớm từ lúc chọn ghế, không đợi tới khi tạo đơn mới bị từ chối. */}
       {step !== 'concessions' && !pending && <PendingOrderNotice state={pendingOrder} />}
-      {step === 'seats' && <SeatSelection showtime={showtime} seatState={seatState} />}
+      {step === 'seats' && <SeatSelection showtime={showtime} seatState={seatState} isGuest={isGuest} />}
       {step === 'concessions' && <ConcessionSelection key={holdKey} scope={scope} holdKey={holdKey} showtimeId={showtimeId} />}
-      {step === 'review' && <BookingReview showtime={showtime} hold={hold} scope={scope} holdKey={holdKey} onRefreshHold={() => {
+      {step === 'review' && <BookingReview buyerId={userId} showtime={showtime} hold={hold} scope={scope} holdKey={holdKey} onRefreshHold={() => {
         // Đơn bị từ chối có thể do ghế hết hạn hoặc do còn đơn chờ, nên kiểm tra cả hai.
         seatState.resync();
         pendingOrder.refresh();
@@ -76,14 +79,21 @@ function BookingContent({ userId, showtimeId, step }: { userId: number; showtime
   );
 }
 
-/** Route được bảo vệ bởi CUSTOMER guard ở router, validate ID trước mọi request. */
+/** Chuyển ghế của khách sang tài khoản vừa đăng nhập xong mới mở các bước đặt vé. */
+function BookingEntry(props: { userId: BuyerId; showtimeId: number; step: BookingStep }) {
+  const isClaiming = useClaimGuestHold(props.userId, props.showtimeId);
+  return isClaiming ? <PageLoader label="Đang chuyển ghế sang tài khoản…" /> : <BookingContent {...props} />;
+}
+
+/** Mở cho khách và tài khoản khách hàng, kiểm tra ID trước mọi yêu cầu. */
 export default function BookingPage({ step }: { step: BookingStep }) {
   const { user } = useAuth();
   const [params] = useSearchParams();
   const showtimeId = parsePublicId(params.get('showtimeId'));
-  if (!user || showtimeId === null) {
+  const buyerId = toBuyerId(user);
+  if (showtimeId === null) {
     return <EmptyState title="Chưa chọn suất chiếu" action={<Link className="font-semibold text-brand" to="/showtimes">Xem lịch chiếu</Link>} />;
   }
   // Đổi tài khoản hoặc suất sẽ không tái dùng state bản nháp của suất trước.
-  return <BookingContent key={user.id + ':' + showtimeId} userId={user.id} showtimeId={showtimeId} step={step} />;
+  return <BookingEntry key={buyerId + ':' + showtimeId} userId={buyerId} showtimeId={showtimeId} step={step} />;
 }

@@ -28,6 +28,9 @@ export const authService = {
   // Đăng nhập cấp phiên khách hàng hoặc phiên vận hành theo dữ liệu trả về.
   login: (payload: LoginRequest) =>
     postAuth<IAuthSessionPayload>('/auth/login', payload),
+  // Gửi mã do nút Google trả về, máy chủ tự kiểm chữ ký.
+  loginWithGoogle: (payload: { credential: string }) =>
+    postAuth<IAuthSessionPayload>('/auth/google', payload),
   // Gửi mã nhưng chưa tạo hoặc cập nhật tài khoản.
   sendOtp: (payload: SendOtpRequest) =>
     postAuth<null>('/auth/send-otp', payload),

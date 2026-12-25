@@ -5,11 +5,11 @@ import { MemoryRouter, useLocation, useNavigate } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { App } from '../../../app/App';
 import { AppApiError } from '../../../core/types/api.types';
-import { fetchMovies } from '../services/moviesService';
+import { fetchMovieGenres, fetchMovies } from '../services/moviesService';
 import type { MovieListItem, MovieListQuery, MovieListResult } from '../types/movies.types';
 
 // Mô phỏng phản hồi mạng, không thay route, cache hoặc logic đồng bộ URL.
-vi.mock('../services/moviesService', () => ({ fetchMovies: vi.fn() }));
+vi.mock('../services/moviesService', () => ({ fetchMovies: vi.fn(), fetchMovieGenres: vi.fn() }));
 
 // Dùng mock có kiểu như service thật để kiểm tra truy vấn và tín hiệu hủy.
 const fetchMoviesMock = vi.mocked(fetchMovies);
@@ -28,7 +28,7 @@ function response(query: MovieListQuery, movies: MovieListItem[], totalPages = 1
 /** Tạo phim không có ảnh để kiểm thử fallback bằng dữ liệu API. */
 function movie(name: string): MovieListItem {
   // Chỉ đưa những trường đang được sử dụng trong catalog.
-  return { id: 1, name, genre: 'Tâm lý', posterUrl: null, imageUrl: null, durationMinutes: 98, ageLimit: null, status: 'COMING_SOON' };
+  return { id: 1, name, genre: 'Tâm lý', posterUrl: null, imageUrl: null, durationMinutes: 98, ageRating: 'T13', status: 'COMING_SOON' };
 }
 
 /** Quan sát URL và điều khiển history trong MemoryRouter. */
@@ -76,6 +76,7 @@ describe('Danh sách phim', () => {
   beforeEach(() => {
     // Các ca kiểm thử không dùng chung lời gọi hoặc phản hồi.
     fetchMoviesMock.mockReset();
+    vi.mocked(fetchMovieGenres).mockResolvedValue(['Hành động', 'Hài']);
   });
 
   it('khôi phục deep link và về trang đầu khi đổi lọc; Back/Forward khôi phục cả URL và form', async () => {
@@ -89,11 +90,12 @@ describe('Danh sách phim', () => {
     expect(screen.getByText('Trang 2/3')).toBeInTheDocument();
     // Kiểm tra cả giá trị trên form lẫn truy vấn truyền cho API.
     expect(screen.getByRole('searchbox', { name: 'Tìm kiếm' })).toHaveValue('troi');
-    expect(screen.getByRole('textbox', { name: 'Thể loại' })).toHaveValue('Tâm lý');
+    // Thể loại trên đường dẫn vẫn bỏ chọn được dù không nằm trong danh sách hiện có.
+    expect(screen.getByRole('button', { name: 'Tâm lý' })).toHaveAttribute('aria-pressed', 'true');
     expect(screen.getByRole('combobox', { name: 'Sắp xếp' })).toHaveValue('durationMinutes');
     expect(fetchMoviesMock).toHaveBeenLastCalledWith({
       search: 'troi', genres: ['Tâm lý'], status: 'NOW_SHOWING', sortBy: 'durationMinutes', page: 2, pageSize: 12,
-    }, expect.any(AbortSignal));
+    }, expect.any(AbortSignal), true);
 
     // Chuyển trạng thái nhanh mà không làm mất các điều kiện đã áp dụng.
     await user.selectOptions(screen.getByRole('combobox', { name: 'Trạng thái' }), 'COMING_SOON');
@@ -189,5 +191,31 @@ describe('Danh sách phim', () => {
     await act(async () => finishOldRequest?.());
     expect(screen.queryByRole('heading', { name: 'Kết quả cũ' })).not.toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'Kết quả mới' })).toBeInTheDocument();
+  });
+
+  it('chọn nhiều thể loại, xếp A–Z và chỉ phim đang chiếu có nút đặt vé', async () => {
+    fetchMoviesMock.mockImplementation(async (query) => response(query, [
+      movie('Phim sắp ra'),
+      { ...movie('Phim đang chiếu'), id: 2, status: 'NOW_SHOWING' },
+    ]));
+    const user = openMovies();
+    await user.click(await screen.findByRole('button', { name: 'Hành động' }));
+    await user.click(screen.getByRole('button', { name: 'Hài' }));
+    expect(readParams().getAll('genres')).toEqual(['Hành động', 'Hài']);
+    await user.selectOptions(screen.getByRole('combobox', { name: 'Sắp xếp' }), 'Tên phim (A–Z)');
+    expect(readParams().get('sortOrder')).toBe('ASC');
+    // Bấm lần nữa để bỏ một thể loại, giữ thể loại còn lại.
+    await user.click(screen.getByRole('button', { name: 'Hành động' }));
+    expect(readParams().getAll('genres')).toEqual(['Hài']);
+    expect(await screen.findByRole('link', { name: 'Đặt vé phim Phim đang chiếu' })).toHaveAttribute('href', '/movies/2#lich-chieu');
+    expect(screen.queryByRole('link', { name: 'Đặt vé phim Phim sắp ra' })).not.toBeInTheDocument();
+  });
+
+  it('không cho khách lọc phim đã ngừng chiếu', async () => {
+    fetchMoviesMock.mockImplementation(async (query) => response(query, [movie('Phim sắp ra')]));
+    openMovies('/movies?status=STOPPED');
+    expect(await screen.findByRole('heading', { name: 'Phim sắp ra' })).toBeInTheDocument();
+    expect(fetchMoviesMock.mock.calls.every(([query]) => query.status === '')).toBe(true);
+    expect(screen.queryByRole('option', { name: 'Đã ngừng chiếu' })).not.toBeInTheDocument();
   });
 });

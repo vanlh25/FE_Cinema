@@ -40,3 +40,30 @@ export function labelScheduleDate(date: string) {
   // Chuỗi ngày dân sự được neo đầu ngày Việt Nam.
   return isScheduleDate(date) ? vietnamDayLabel.format(new Date(date + 'T00:00:00+07:00')) : date;
 }
+
+// Thứ viết tắt trên thanh chọn ngày.
+const vietnamWeekday = new Intl.DateTimeFormat('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh', weekday: 'short' });
+// Số mili-giây của một ngày; Việt Nam không đổi giờ mùa hè nên cộng thẳng được.
+const DAY_MS = 86_400_000;
+
+/** Nhãn ngắn cho một ô ngày, ví dụ "Hôm nay" và "24/12". */
+export function shortScheduleDate(date: string) {
+  const [, month, day] = date.split('-');
+  return {
+    weekday: date === todayInVietnam() ? 'Hôm nay' : vietnamWeekday.format(new Date(date + 'T00:00:00+07:00')),
+    day: day + '/' + month,
+  };
+}
+
+/** Các ngày liên tiếp kể từ hôm nay theo lịch Việt Nam. */
+export function upcomingDates(count: number) {
+  // Neo giữa trưa UTC để cộng ngày không bị lệch.
+  const today = Date.parse(todayInVietnam() + 'T12:00:00Z');
+  return Array.from({ length: count }, (_, index) => new Date(today + index * DAY_MS).toISOString().slice(0, 10));
+}
+
+/** Đổi ngày YYYY-MM-DD hoặc mốc ISO thành ngày/tháng/năm, không đổi múi giờ. */
+export function formatDateOnly(value: string | null | undefined) {
+  const [year, month, day] = (value ?? '').slice(0, 10).split('-');
+  return year && month && day ? day + '/' + month + '/' + year : '—';
+}

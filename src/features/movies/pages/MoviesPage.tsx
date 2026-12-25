@@ -69,21 +69,21 @@ export default function MoviesPage() {
               {data.movies.map((movie) => (
                 <MovieCard
                   key={movie.id}
-                  detailHref={'/movies/' + movie.id}
                   movie={{
+                    id: movie.id,
                     // Endpoint phim dùng name, còn thẻ dùng title.
                     title: movie.name,
                     // Ưu tiên posterUrl, hỗ trợ trường tên cũ khi dữ liệu thiếu.
                     posterUrl: movie.posterUrl?.trim() || movie.imageUrl,
-                    // Giữ thể loại, thời lượng và giới hạn độ tuổi từ server.
+                    // Giữ thể loại, thời lượng và nhãn độ tuổi từ server.
                     genre: movie.genre,
                     durationMinutes: movie.durationMinutes,
-                    ageLimit: movie.ageLimit,
+                    ageRating: movie.ageRating,
+                    status: movie.status,
                   }}
                 >
-                  <Badge variant={movie.status === 'COMING_SOON' ? 'info' : 'neutral'} size="sm" className="mt-2">
-                    {MOVIE_STATUS_LABELS[movie.status]}
-                  </Badge>
+                  {/* Phim đang chiếu đã có nút đặt vé, chỉ phim sắp chiếu cần nhãn. */}
+                  {movie.status === 'COMING_SOON' && <Badge variant="info" size="sm">{MOVIE_STATUS_LABELS.COMING_SOON}</Badge>}
                 </MovieCard>
               ))}
             </div>

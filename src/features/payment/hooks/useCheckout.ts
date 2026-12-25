@@ -131,5 +131,5 @@ export function useCheckout(userId: number, bookingId: number) {
     }
   }
 
-  return { receipt, status, amount, isAmountValid, isFree, isExpired, selected, setSelection, isSending, message, gatewayUrl, submitCheckout };
+  return { receipt, status, deadline, amount, isAmountValid, isFree, isExpired, selected, setSelection, isSending, message, gatewayUrl, submitCheckout };
 }

@@ -1,3 +1,4 @@
+import type { LanguageVersion } from '../../showtimes/types/showtimes.types';
 import type { IPaginationMeta } from '../../../core/types/api.types';
 import type { BadgeVariant } from '../../../shared/components/Badge';
 import type { CinemaStatus, RoomType } from '../../admin-cinemas/types/adminCinemas.types';
@@ -70,6 +71,8 @@ export interface AdminShowtimeRecord {
   postMovieBufferMinutes: number;
   // Định dạng chiếu (2D, 3D, IMAX).
   format: AdminMovieFormat;
+  // Phụ đề, lồng tiếng hoặc nguyên bản.
+  languageVersion: LanguageVersion;
   // Trạng thái vận hành của suất chiếu.
   status: AdminShowtimeStatus;
   // Thông tin phim đi kèm từ relation movie.
@@ -123,6 +126,8 @@ export interface ShowtimeFormValues {
   showTime: string;
   // Định dạng chiếu của suất.
   format: AdminMovieFormat;
+  // Rỗng là để hệ thống chọn theo ngôn ngữ của phim.
+  languageVersion: LanguageVersion | '';
   // Số phút quảng cáo trước khi chiếu.
   preShowMinutes: string;
   // Số phút dọn phòng sau khi phim hết.
@@ -147,6 +152,8 @@ export interface CreateShowtimePayload {
   postMovieBufferMinutes?: number;
   // Định dạng chiếu.
   format: AdminMovieFormat;
+  // Bỏ trống để hệ thống chọn theo ngôn ngữ của phim.
+  languageVersion?: LanguageVersion;
   // Trạng thái suất chiếu.
   status?: AdminShowtimeStatus;
   // Suất bán trước ngày khởi chiếu của phim.
@@ -165,6 +172,8 @@ export interface UpdateShowtimePayload {
   postMovieBufferMinutes?: number;
   // Định dạng chiếu mới.
   format?: AdminMovieFormat;
+  // Bỏ trống để hệ thống chọn theo ngôn ngữ của phim.
+  languageVersion?: LanguageVersion;
   // Trạng thái suất chiếu mới.
   status?: AdminShowtimeStatus;
   // Quản lý đã xem số vé bị ảnh hưởng và đồng ý.
@@ -193,6 +202,8 @@ export interface BulkCreateShowtimePayload {
   postMovieBufferMinutes?: number;
   // Định dạng chiếu áp dụng cho toàn bộ đợt tạo.
   format: AdminMovieFormat;
+  // Bỏ trống để hệ thống chọn theo ngôn ngữ của phim.
+  languageVersion?: LanguageVersion;
   // Trạng thái ban đầu của các suất chiếu.
   status?: AdminShowtimeStatus;
   // Suất bán trước ngày khởi chiếu của phim.

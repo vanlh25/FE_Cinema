@@ -1,5 +1,6 @@
 import { ArrowLeft } from 'lucide-react';
-import { Link, useParams } from 'react-router-dom';
+import { useEffect } from 'react';
+import { Link, useLocation, useParams } from 'react-router-dom';
 import { AppApiError } from '../../../core/types/api.types';
 import { Badge } from '../../../shared/components/Badge';
 import { EmptyState } from '../../../shared/components/EmptyState';
@@ -7,7 +8,8 @@ import { ErrorState } from '../../../shared/components/ErrorState';
 import { MoviePoster } from '../../../shared/components/MoviePoster';
 import { PageLoader } from '../../../shared/components/PageLoader';
 import { labelScheduleDate, parsePublicId } from '../../../shared/utils/publicSchedule';
-import { ShowtimeList } from '../../showtimes/components/ShowtimeList';
+import { AGE_RATINGS } from '../../../shared/utils/ageRating';
+import { MovieSchedule } from '../components/MovieSchedule';
 import { MovieTrailer } from '../components/MovieTrailer';
 import { useMovieDetail } from '../hooks/useMovieDetail';
 import { MOVIE_STATUS_LABELS } from '../types/movies.types';
@@ -32,6 +34,12 @@ function MovieNotFound() {
 function MovieDetailContent({ movieId }: { movieId: number }) {
   // Tải song song chi tiết và lịch chiếu, mỗi phần có retry riêng.
   const { movie, schedule } = useMovieDetail(movieId);
+  const { hash } = useLocation();
+  const isLoaded = movie.isSuccess && !schedule.isPending;
+  // Nút Đặt vé dẫn thẳng tới lịch, phải chờ cả lịch tải xong mới đủ chỗ để cuộn.
+  useEffect(() => {
+    if (isLoaded && hash === '#lich-chieu') document.getElementById('lich-chieu')?.scrollIntoView?.();
+  }, [isLoaded, hash]);
   // Giữ khung công khai trong lúc tải thông tin phim.
   if (movie.isPending) return <PageLoader label="Đang tải thông tin phim…" />;
   // Không biến lỗi mạng thành thông báo phim không tồn tại.
@@ -54,7 +62,7 @@ function MovieDetailContent({ movieId }: { movieId: number }) {
     <>
       <BackToMovies />
       <div className="mt-3 grid min-w-0 items-start gap-5 sm:grid-cols-[11rem_minmax(0,1fr)] lg:grid-cols-[15rem_minmax(0,1fr)] lg:gap-9">
-        <div className="w-36 sm:w-full"><MoviePoster title={film.title} posterUrl={film.posterUrl} ageLimit={film.ageLimit} /></div>
+        <div className="w-36 sm:w-full"><MoviePoster title={film.title} posterUrl={film.posterUrl} ageRating={film.ageRating} /></div>
         <div className="min-w-0">
           <h1 className="break-words text-3xl font-bold tracking-tight sm:text-4xl">{film.title}</h1>
           {/* Nhãn trạng thái và nội dung tóm tắt dùng dữ liệu thật. */}
@@ -62,6 +70,8 @@ function MovieDetailContent({ movieId }: { movieId: number }) {
             <Badge variant={film.status === 'COMING_SOON' ? 'info' : 'neutral'}>{MOVIE_STATUS_LABELS[film.status]}</Badge>
             {subtitle && <p className="text-sm text-app-secondary">{subtitle}</p>}
           </div>
+          {/* Giải thích nhãn tuổi bằng chữ, không bắt khách tự nhớ ký hiệu. */}
+          <p className="mt-3 text-sm text-app-secondary"><strong className="text-app-text">{film.ageRating}</strong>: {AGE_RATINGS[film.ageRating].description}</p>
           {film.description?.trim() && <p className="mt-4 max-w-3xl whitespace-pre-line break-words text-sm leading-relaxed text-app-secondary">{film.description}</p>}
           {metadata.length > 0 && (
             <dl className="mt-5 grid gap-3 text-sm sm:grid-cols-2">
@@ -77,10 +87,10 @@ function MovieDetailContent({ movieId }: { movieId: number }) {
           <MovieTrailer title={film.title} trailerUrl={film.trailerUrl} />
         </div>
       </div>
-      {/* Suất chiếu theo giờ Việt Nam, chưa cung cấp hành động đặt vé. */}
-      <section aria-labelledby="movie-showtimes" className="mt-9 space-y-4 border-t border-app-border pt-6">
-        <h2 id="movie-showtimes" className="text-xl font-semibold">Lịch chiếu theo phim</h2>
-        <ShowtimeList mode="movie" days={schedule.data} isPending={schedule.isPending} error={schedule.error} onRetry={() => void schedule.refetch()} />
+      {/* Suất chiếu theo giờ Việt Nam, chọn được ngày và rạp. */}
+      <section id="lich-chieu" aria-labelledby="movie-showtimes" className="mt-9 scroll-mt-20 space-y-4 border-t border-app-border pt-6">
+        <h2 id="movie-showtimes" className="text-xl font-semibold">Lịch chiếu</h2>
+        <MovieSchedule days={schedule.data} isPending={schedule.isPending} error={schedule.error} onRetry={() => void schedule.refetch()} />
       </section>
     </>
   );

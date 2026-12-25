@@ -116,6 +116,7 @@ export function useAdminShowtimes() {
           preShowMinutes: Number(input.values.preShowMinutes),
           postMovieBufferMinutes: Number(input.values.postMovieBufferMinutes),
           format: input.values.format,
+          languageVersion: input.values.languageVersion || undefined,
           status: input.values.status,
           isEarlyScreening: input.values.isEarlyScreening,
           isConfirmed,

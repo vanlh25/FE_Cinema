@@ -110,6 +110,7 @@ const SAMPLE_SHOWTIME: AdminShowtimeRecord = {
   preShowMinutes: 10,
   postMovieBufferMinutes: 15,
   format: 'FORMAT_2D',
+  languageVersion: 'SUBTITLED',
   status: 'SCHEDULED',
   movie: SAMPLE_MOVIES[0],
   room: {

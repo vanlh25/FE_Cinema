@@ -24,6 +24,8 @@ import {
   updateShowtimeFormSchema,
 } from '../types/showtimeSchemas';
 import { ShowtimeTargetFields } from './ShowtimeTargetFields';
+import { LanguageVersionField } from './LanguageVersionField';
+import { formatDateOnly } from '../../../shared/utils/publicSchedule';
 
 // Props cho modal tạo mới hoặc chỉnh sửa một suất chiếu đơn lẻ (P6.05).
 interface AdminShowtimeFormModalProps {
@@ -221,6 +223,8 @@ export function AdminShowtimeFormModal({
               </select>
             </div>
 
+            <LanguageVersionField id="showtime-language-select" registration={register('languageVersion')} className={selectClassName} />
+
             <div>
               <label
                 htmlFor="showtime-status-select"
@@ -280,7 +284,7 @@ export function AdminShowtimeFormModal({
               </p>
               {selectedMovie?.screeningEndDate && (
                 <p className="mt-1 text-app-muted">
-                  Hạn chiếu cuối của phim: {selectedMovie.screeningEndDate.slice(0, 10)}.
+                  Hạn chiếu cuối của phim: {formatDateOnly(selectedMovie.screeningEndDate)}.
                 </p>
               )}
             </div>

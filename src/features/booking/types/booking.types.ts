@@ -1,3 +1,5 @@
+import type { AgeRating } from '../../../shared/utils/ageRating';
+
 // Các giới hạn của HoldSeatsDto/CreateBookingDto.
 export const MAX_BOOKING_SEATS = 8;
 export const MAX_CONCESSION_LINES = 20;
@@ -19,7 +21,7 @@ export interface BookingShowtime {
   movieId: number;
   publicStartTime: string;
   status: 'SCHEDULED' | 'ACTIVE' | 'COMPLETED' | 'CANCELLED';
-  movie: { title: string };
+  movie: { title: string; ageRating: AgeRating };
   room: { name: string; cinemaId: number };
   roomType: 'standard' | 'vip' | 'imax' | 'couple';
   seats: BookingSeat[];
@@ -70,6 +72,16 @@ export interface CreateBookingRequest extends BookingDiscounts {
   showtimeId: number;
   seatIds: number[];
   concessions: ConcessionLine[];
+}
+
+// Số tiền máy chủ tính trước cho lựa chọn hiện tại, chưa tạo đơn.
+export interface BookingQuote {
+  ticketTotal: number;
+  concessionTotal: number;
+  promotionDiscount: number;
+  pointsUsed: number;
+  pointsDiscount: number;
+  totalAmount: number;
 }
 
 // Mã đơn trả về từ POST /bookings hoặc lịch sử của tài khoản.

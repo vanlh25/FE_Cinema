@@ -14,6 +14,8 @@ import type {
   AdminMovieRecord,
 } from '../types/adminMovies.types';
 import { movieFormSchema } from '../types/movieFormSchema';
+import { AGE_RATINGS } from '../../../shared/utils/ageRating';
+import { GenreCheckboxes } from './GenreCheckboxes';
 import { PosterUploadField } from './PosterUploadField';
 
 // Props điều khiển hộp thoại thêm hoặc sửa phim của Admin.
@@ -149,13 +151,6 @@ export function AdminMovieFormModal({
                 {...register('name')}
               />
               <Input
-                label="Thể loại"
-                required
-                placeholder="Ví dụ: Hành động, Tâm lý…"
-                error={errors.genre?.message}
-                {...register('genre')}
-              />
-              <Input
                 label="Thời lượng (phút)"
                 type="number"
                 inputMode="numeric"
@@ -186,15 +181,14 @@ export function AdminMovieFormModal({
                 error={errors.screeningEndDate?.message}
                 {...register('screeningEndDate')}
               />
-              <Input
-                label="Giới hạn độ tuổi"
-                type="number"
-                inputMode="numeric"
-                min={0}
-                placeholder="Ví dụ: 13, 16, 18…"
-                error={errors.ageLimit?.message}
-                {...register('ageLimit')}
-              />
+              <label className="flex flex-col gap-1.5 text-sm font-medium text-surface-text">
+                Phân loại độ tuổi
+                <select className={`${FIELD_CLASS} h-[42px]`} {...register('ageRating')}>
+                  {Object.entries(AGE_RATINGS).map(([rating, { description }]) => (
+                    <option key={rating} value={rating}>{rating}: {description}</option>
+                  ))}
+                </select>
+              </label>
               <Input
                 label="Ngôn ngữ"
                 placeholder="Ví dụ: Tiếng Việt - Phụ đề Tiếng Anh…"
@@ -216,6 +210,8 @@ export function AdminMovieFormModal({
                 {...register('trailerUrl')}
               />
             </div>
+
+            <GenreCheckboxes registration={register('genres')} error={errors.genres?.message} />
 
             <Input
               label="Diễn viên"

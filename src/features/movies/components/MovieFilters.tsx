@@ -4,38 +4,24 @@ import { useForm } from 'react-hook-form';
 import { z } from 'zod';
 import { Button } from '../../../shared/components/Button';
 import { Input } from '../../../shared/components/Input';
-import {
-  isMovieSort,
-  isMovieStatus,
-  MAX_MOVIE_GENRES,
-  MAX_MOVIE_SEARCH_LENGTH,
-  normalizeGenres,
-} from '../services/movieListParams';
+import { isMovieSort, isMovieStatus, MAX_MOVIE_SEARCH_LENGTH } from '../services/movieListParams';
 import {
   MOVIE_SORT_LABELS,
   MOVIE_STATUS_LABELS,
   type MovieFiltersUpdate,
   type MovieListQuery,
 } from '../types/movies.types';
+import { GenrePicker } from './GenrePicker';
 
-// Dấu chấm phẩy phân cách những tên thể loại cần khớp chính xác, còn dấu phẩy thuộc tên.
-const GENRE_SEPARATOR = ';';
-
-// Chỉ gửi từ khóa và danh sách thể loại trong giới hạn của DTO.
+// Kiểm tra từ khóa trước khi điều hướng và gửi request.
 const searchSchema = z.object({
-  // Kiểm tra từ khóa trước khi điều hướng và gửi request.
   search: z.string().trim().max(MAX_MOVIE_SEARCH_LENGTH, 'Từ khóa tối đa 120 ký tự.'),
-  // Kiểm tra số thể loại sau khi đã bỏ mục trống hoặc lặp.
-  genreText: z.string().refine(
-    (text) => normalizeGenres(text.split(GENRE_SEPARATOR)).length <= MAX_MOVIE_GENRES,
-    'Chọn tối đa 20 thể loại.',
-  ),
 });
 
 // Sử dụng cùng style token với Input cho hai select HTML gốc.
 const SELECT_CLASS = 'h-11 w-full min-w-0 rounded-lg border border-surface-border-strong bg-surface-card px-3 text-sm text-surface-text hover:border-surface-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand';
 
-// Form giữ bản nháp cho hai ô nhập; select áp dụng ngay lên URL.
+// Ô tìm kiếm có bản nháp; các lựa chọn khác áp dụng ngay lên URL.
 interface MovieFiltersProps {
   // Giá trị đang áp dụng từ URL.
   query: MovieListQuery;
@@ -47,30 +33,19 @@ interface MovieFiltersProps {
 
 /** Thanh tìm kiếm và lọc, có nhãn rõ ràng cho thao tác bàn phím. */
 export function MovieFilters({ query, onChange, onClear }: MovieFiltersProps) {
-  // Chuyển danh sách từ URL về cú pháp người dùng có thể chỉnh sửa.
-  const genreText = query.genres.join(GENRE_SEPARATOR + ' ');
-  // Đồng bộ lại hai ô nhập khi search hoặc genres trên URL thay đổi.
+  // Đồng bộ lại ô nhập khi từ khóa trên URL thay đổi.
   const { register, handleSubmit, reset, formState: { errors } } = useForm({
-    // Dùng Zod cùng React Hook Form để hiện lỗi sát ô nhập.
     resolver: zodResolver(searchSchema),
-    // Không reset bản nháp chỉ vì người dùng đổi sort hay trạng thái.
-    values: { search: query.search, genreText },
+    values: { search: query.search },
   });
+  // Cả Enter và nút Tìm phim đều áp dụng từ khóa.
+  const submitSearch = handleSubmit((values) => onChange({ search: values.search }));
 
-  // Cả Enter và nút Tìm phim đều áp dụng hai ô nhập trong một lần điều hướng.
-  const submitSearch = handleSubmit((values) => {
-    // Bỏ mục trống và mục trùng nhưng không thay đổi cách viết tên thể loại.
-    const genres = normalizeGenres(values.genreText.split(GENRE_SEPARATOR));
-    // Giữ các select đang áp dụng, chỉ thay hai trường vừa nhập.
-    onChange({ search: values.search, genres });
-  });
-
-  // Gom các bộ lọc có liên quan, vẫn xếp dọc gọn trên màn hình nhỏ.
   return (
     <form
       aria-label="Lọc phim"
       onSubmit={submitSearch}
-      className="grid items-start gap-4 rounded-xl border border-app-border bg-app-surface p-4 sm:p-5 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)_minmax(0,0.8fr)_minmax(0,1fr)]"
+      className="grid items-start gap-4 rounded-xl border border-app-border bg-app-surface p-4 sm:p-5 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)_minmax(0,1fr)]"
     >
       {/* Từ khóa khớp tên phim, đạo diễn hoặc diễn viên ở phía server. */}
       <Input
@@ -83,16 +58,8 @@ export function MovieFilters({ query, onChange, onClear }: MovieFiltersProps) {
         error={errors.search?.message}
         {...register('search')}
       />
-      {/* Không dùng danh sách đề xuất giả khi API chưa có danh mục thể loại. */}
-      <Input
-        label="Thể loại"
-        helperText="Nhập đúng tên thể loại; cách nhau bằng dấu chấm phẩy nếu nhập nhiều."
-        className="h-11"
-        error={errors.genreText?.message}
-        {...register('genreText')}
-      />
       {/* Dùng select hệ thống để thao tác tốt bằng bàn phím và trên mobile. */}
-      <div className="grid min-w-0 grid-cols-[minmax(0,4fr)_minmax(0,5fr)] gap-3 lg:contents">
+      <div className="grid min-w-0 grid-cols-2 gap-3 lg:contents">
         <label className="flex min-w-0 flex-col gap-1.5 text-sm font-medium">
           Trạng thái
           <select
@@ -101,12 +68,11 @@ export function MovieFilters({ query, onChange, onClear }: MovieFiltersProps) {
             onChange={({ currentTarget: { value } }) => onChange({ status: isMovieStatus(value) ? value : '' })}
           >
             <option value="">Tất cả</option>
-            {Object.entries(MOVIE_STATUS_LABELS).map(([value, label]) => (
-              <option key={value} value={value}>{label}</option>
-            ))}
+            {/* Phim đã ngừng chiếu không nằm trong danh sách của khách. */}
+            <option value="NOW_SHOWING">{MOVIE_STATUS_LABELS.NOW_SHOWING}</option>
+            <option value="COMING_SOON">{MOVIE_STATUS_LABELS.COMING_SOON}</option>
           </select>
         </label>
-        {/* Tên tùy chọn phản ánh chiều sắp xếp giảm dần của server. */}
         <label className="flex min-w-0 flex-col gap-1.5 text-sm font-medium">
           Sắp xếp
           <select
@@ -123,15 +89,16 @@ export function MovieFilters({ query, onChange, onClear }: MovieFiltersProps) {
           </select>
         </label>
       </div>
-      {/* Nút xóa cũng xóa các giá trị nháp chưa áp dụng. */}
-      <div className="flex flex-wrap items-center gap-2 border-t border-app-border pt-4 lg:col-span-4">
+      <GenrePicker selected={query.genres} onChange={(genres) => onChange({ genres })} />
+      {/* Nút xóa cũng xóa từ khóa đang gõ dở. */}
+      <div className="flex flex-wrap items-center gap-2 lg:col-span-3">
         <Button type="submit" className="min-h-11">Tìm phim</Button>
         <Button
           variant="ghost"
           className="min-h-11"
           onClick={() => {
             // Dọn ô nhập trước để xóa được cả khi URL đã ở mặc định.
-            reset({ search: '', genreText: '' });
+            reset({ search: '' });
             // Ghi bộ lọc mặc định vào URL bằng cùng luồng điều hướng.
             onClear();
           }}

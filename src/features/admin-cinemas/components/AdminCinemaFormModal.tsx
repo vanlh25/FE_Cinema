@@ -1,10 +1,12 @@
 import { zodResolver } from '@hookform/resolvers/zod';
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { AppApiError } from '../../../core/types/api.types';
 import { Button } from '../../../shared/components/Button';
+import { ImageFileField } from '../../../shared/components/ImageFileField';
 import { Input } from '../../../shared/components/Input';
 import { Modal } from '../../../shared/components/Modal';
+import { CinemaPhoto } from '../../cinemas/components/CinemaPhoto';
 import {
   CINEMA_STATUS_LABELS,
   type AdminCinema,
@@ -19,7 +21,7 @@ interface AdminCinemaFormModalProps {
   isSubmitting: boolean;
   submitError: unknown;
   onClose: () => void;
-  onSubmit: (values: CinemaFormValues) => void;
+  onSubmit: (values: CinemaFormValues, imageFile: File | null) => void;
 }
 
 const SELECT_CLASS =
@@ -28,11 +30,12 @@ const SELECT_CLASS =
 /** Chuyển đối tượng rạp sang giá trị mặc định của form. */
 function toCinemaFormValues(cinema: AdminCinema | null): CinemaFormValues {
   if (!cinema) {
-    return { name: '', address: '', phone: '', email: '', status: 'ACTIVE' };
+    return { name: '', address: '', city: '', phone: '', email: '', status: 'ACTIVE' };
   }
   return {
     name: cinema.name,
     address: cinema.address,
+    city: cinema.city ?? '',
     phone: cinema.phone ?? '',
     email: cinema.email ?? '',
     status: cinema.status,
@@ -51,6 +54,8 @@ export function AdminCinemaFormModal({
   onSubmit,
 }: AdminCinemaFormModalProps) {
   const isEditMode = editingCinema !== null;
+  // Ảnh mới chọn, chỉ tải lên khi bấm lưu.
+  const [imageFile, setImageFile] = useState<File | null>(null);
 
   const {
     register,
@@ -66,6 +71,8 @@ export function AdminCinemaFormModal({
   useEffect(() => {
     if (!isOpen) return;
     reset(toCinemaFormValues(editingCinema));
+    // Không mang ảnh của lần mở trước sang rạp khác.
+    setImageFile(null);
   }, [isOpen, editingCinema, reset]);
 
   const errorMessage =
@@ -86,7 +93,7 @@ export function AdminCinemaFormModal({
         <form
           id="admin-cinema-form"
           noValidate
-          onSubmit={handleSubmit(onSubmit)}
+          onSubmit={handleSubmit((values) => onSubmit(values, imageFile))}
           className="space-y-4"
         >
           {errorMessage && (
@@ -112,6 +119,22 @@ export function AdminCinemaFormModal({
             placeholder="Số nhà, đường, quận/huyện, thành phố…"
             error={errors.address?.message}
             {...register('address')}
+          />
+
+          <Input
+            label="Tỉnh, thành phố"
+            required
+            placeholder="Ví dụ: TP. Hồ Chí Minh…"
+            helperText="Khách lọc rạp theo tên này, hãy ghi giống các rạp cùng tỉnh thành."
+            error={errors.city?.message}
+            {...register('city')}
+          />
+
+          <ImageFileField
+            label="Ảnh rạp"
+            file={imageFile}
+            onChange={setImageFile}
+            renderPreview={(previewUrl) => <CinemaPhoto name={editingCinema?.name ?? ''} imageUrl={previewUrl ?? editingCinema?.imageUrl} />}
           />
 
           <div className="grid gap-4 sm:grid-cols-2">

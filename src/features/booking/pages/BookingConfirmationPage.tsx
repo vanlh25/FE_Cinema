@@ -12,6 +12,7 @@ import { ErrorState } from '../../../shared/components/ErrorState';
 import { PageLoader } from '../../../shared/components/PageLoader';
 import { parsePublicId } from '../../../shared/utils/publicSchedule';
 import { checkoutHref, paymentResultHref } from '../../payment/services/paymentRoutes';
+import { BookingClock } from '../components/BookingClock';
 import { TicketPolicyNote } from '../components/TicketPolicyNote';
 import { CancelPendingBookingModal } from '../components/CancelPendingBookingModal';
 import { cancelCustomerBooking, getBookingData, getBookingReceipt } from '../services/bookingApi';
@@ -63,7 +64,11 @@ function ReceiptContent({ bookingId, userId }: { bookingId: number; userId: numb
   return (
     <section className="mx-auto my-8 max-w-xl space-y-4 rounded-xl border border-app-border bg-app-surface p-5 sm:p-7">
       <h1 className="text-2xl font-bold tracking-tight">Đơn đặt vé đã được tạo</h1>
-      <Badge variant={receipt ? 'warning' : 'neutral'}>{status}</Badge>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <Badge variant={receipt ? 'warning' : 'neutral'}>{status}</Badge>
+        {/* Đếm ngược chỉ có ý nghĩa khi đơn còn chờ thanh toán. */}
+        {receipt && <BookingClock expiredAt={receipt.expiredAt} label="Thanh toán trong" />}
+      </div>
       {showtime?.movie && (
         <div className="space-y-1">
           <h2 className="break-words font-semibold">{showtime.movie}</h2>
@@ -97,7 +102,7 @@ function ReceiptContent({ bookingId, userId }: { bookingId: number; userId: numb
           <span>{cancelNotice}</span>
         </div>
       )}
-      {receipt && <p className="text-sm text-app-secondary">Đơn chưa được thanh toán. Bạn có thể lưu lại mã đơn.</p>}
+      {receipt && <p className="text-sm text-app-secondary">Đơn chưa được thanh toán. Ghế được giữ tới khi hết giờ.</p>}
       {/* Nhắc quy định trước khi khách trả tiền. */}
       {receipt && <TicketPolicyNote />}
       {/* Đơn đang chờ mở màn chọn cổng; đơn đã kết thúc chỉ đọc kết quả. */}

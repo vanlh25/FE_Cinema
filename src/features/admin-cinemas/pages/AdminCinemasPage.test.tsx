@@ -19,12 +19,14 @@ vi.mock('../services/adminCinemasService', async (importOriginal) => {
     fetchAdminCinemas: vi.fn(),
     createAdminCinema: vi.fn(),
     updateAdminCinema: vi.fn(),
+    uploadCinemaImage: vi.fn(),
     deleteAdminCinema: vi.fn(),
   };
 });
 
 const fetchCinemasMock = vi.mocked(adminCinemasService.fetchAdminCinemas);
 const createCinemaMock = vi.mocked(adminCinemasService.createAdminCinema);
+const uploadImageMock = vi.mocked(adminCinemasService.uploadCinemaImage);
 const updateCinemaMock = vi.mocked(adminCinemasService.updateAdminCinema);
 const deleteCinemaMock = vi.mocked(adminCinemasService.deleteAdminCinema);
 
@@ -85,6 +87,10 @@ describe('AdminCinemasPage (P6.03)', () => {
     fetchCinemasMock.mockReset();
     createCinemaMock.mockReset();
     updateCinemaMock.mockReset();
+    uploadImageMock.mockReset();
+    // jsdom không có địa chỉ tạm cho tệp.
+    URL.createObjectURL = vi.fn(() => 'blob:anh-rap');
+    URL.revokeObjectURL = vi.fn();
     deleteCinemaMock.mockReset();
   });
 
@@ -101,6 +107,8 @@ describe('AdminCinemasPage (P6.03)', () => {
           id: 7,
           name: 'CinePulse Quận 1',
           address: '123 Nguyễn Huệ, Quận 1',
+          city: 'TP. Hồ Chí Minh',
+          imageUrl: null,
           phone: '02838221234',
           email: 'q1@cinepulse.vn',
           status: 'ACTIVE',
@@ -112,6 +120,8 @@ describe('AdminCinemasPage (P6.03)', () => {
       id: 8,
       name: 'CinePulse Thủ Đức',
       address: '45 Võ Văn Ngân, Thủ Đức',
+      city: 'TP. Hồ Chí Minh',
+      imageUrl: null,
       phone: '02838990011',
       email: 'td@cinepulse.vn',
       status: 'ACTIVE',
@@ -144,7 +154,17 @@ describe('AdminCinemasPage (P6.03)', () => {
     const dialog = screen.getByRole('dialog');
     await user.type(within(dialog).getByLabelText(/Tên rạp chiếu/), 'CinePulse Thủ Đức');
     await user.type(within(dialog).getByLabelText(/Địa chỉ/), '45 Võ Văn Ngân, Thủ Đức');
+    await user.type(within(dialog).getByLabelText(/Tỉnh, thành phố/), 'TP. Hồ Chí Minh');
     await user.type(within(dialog).getByLabelText(/Số điện thoại/), '02838990011');
+    // Ảnh quá nặng bị chặn, ảnh đúng được tải lên sau khi rạp đã lưu.
+    const photoInput = within(dialog).getByLabelText('Ảnh rạp');
+    const heavy = new File(['x'], 'nang.png', { type: 'image/png' });
+    Object.defineProperty(heavy, 'size', { value: 6 * 1024 * 1024 });
+    await user.upload(photoInput, heavy);
+    expect(await within(dialog).findByText('Ảnh không được vượt quá 5 MB.')).toBeInTheDocument();
+    const photo = new File(['anh'], 'rap.png', { type: 'image/png' });
+    await user.upload(photoInput, photo);
+    uploadImageMock.mockRejectedValueOnce(new AppApiError('Kho ảnh đang bận', 502, 'UPLOAD_FAILED'));
     await user.click(within(dialog).getByRole('button', { name: 'Tạo rạp' }));
 
     await waitFor(() => {
@@ -152,10 +172,14 @@ describe('AdminCinemasPage (P6.03)', () => {
         expect.objectContaining({
           name: 'CinePulse Thủ Đức',
           address: '45 Võ Văn Ngân, Thủ Đức',
+          city: 'TP. Hồ Chí Minh',
           phone: '02838990011',
         }),
       );
     });
+    expect(uploadImageMock).toHaveBeenCalledWith(8, photo);
+    // Lỗi ảnh không làm mất rạp vừa lưu.
+    expect(await screen.findByText(/Đã lưu rạp nhưng chưa tải được ảnh: Kho ảnh đang bận/)).toBeInTheDocument();
     expect(await screen.findByText('Đã thêm rạp mới "CinePulse Thủ Đức".')).toBeInTheDocument();
     expect(invalidateSpy).toHaveBeenCalledWith({ queryKey: ['schedule-cinemas'] });
     expect(invalidateSpy).toHaveBeenCalledWith({ queryKey: ['home-page'] });

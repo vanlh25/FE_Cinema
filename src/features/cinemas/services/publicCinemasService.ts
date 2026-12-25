@@ -15,13 +15,16 @@ export interface PublicCinemaDirectoryItem {
   address: string;
   phone?: string | null;
   email?: string | null;
+  // Tỉnh thành và ảnh trống khi quản lý chưa nhập.
+  city?: string | null;
+  imageUrl?: string | null;
   status: PublicCinemaStatus;
 }
 
 // Tham số lọc và phân trang đồng bộ URL cho trang Hệ thống rạp.
 export interface PublicCinemaDirectoryQuery {
   name: string;
-  address: string;
+  city: string;
   page: number;
   pageSize: number;
 }
@@ -53,10 +56,10 @@ export function parsePublicCinemaQuery(params: URLSearchParams): PublicCinemaDir
     parsePositiveInt(params.get('pageSize'), DEFAULT_PAGE_SIZE),
     MAX_PAGE_SIZE,
   );
-  // Chuẩn hóa từ khóa tên rạp và địa chỉ.
+  // Chuẩn hóa tên rạp và tỉnh thành.
   return {
     name: (params.get('name') ?? '').trim().slice(0, 120),
-    address: (params.get('address') ?? '').trim().slice(0, 200),
+    city: (params.get('city') ?? '').trim().slice(0, 60),
     page,
     pageSize,
   };
@@ -69,12 +72,12 @@ export function serializePublicCinemaQuery(
 ): URLSearchParams {
   // Tạo bản sao để không thay đổi trực tiếp tham số hiện tại.
   const next = new URLSearchParams(params);
-  for (const key of ['name', 'address', 'page', 'pageSize']) {
+  for (const key of ['name', 'city', 'page', 'pageSize']) {
     next.delete(key);
   }
   // Chỉ ghi các tham số khác mặc định lên URL.
   if (query.name) next.set('name', query.name);
-  if (query.address) next.set('address', query.address);
+  if (query.city) next.set('city', query.city);
   if (query.page !== FIRST_PAGE) next.set('page', String(query.page));
   if (query.pageSize !== DEFAULT_PAGE_SIZE) next.set('pageSize', String(query.pageSize));
   return next;
@@ -89,7 +92,7 @@ export async function fetchPublicCinemasDirectory(
   const response = await httpClient.get<IApiResponse<PublicCinemaDirectoryItem[]>>('/cinemas', {
     params: {
       name: query.name || undefined,
-      address: query.address || undefined,
+      city: query.city || undefined,
       page: query.page,
       pageSize: query.pageSize,
     },
@@ -105,4 +108,20 @@ export async function fetchPublicCinemasDirectory(
     );
   }
   return { cinemas, pagination: response.data.pagination };
+}
+
+/** Các tỉnh thành đang có rạp để khách lọc. */
+export async function fetchCinemaCities(signal: AbortSignal): Promise<string[]> {
+  const response = await httpClient.get<IApiResponse<string[]>>('/cinemas/cities', { signal });
+  return unwrapApiData(response.data);
+}
+
+/** Khung bản đồ theo địa chỉ, không cần khóa của Google. */
+export function mapEmbedUrl(address: string): string {
+  return 'https://www.google.com/maps?' + new URLSearchParams({ q: address, hl: 'vi', output: 'embed' }).toString();
+}
+
+/** Mở Google Maps chỉ đường từ vị trí của khách tới rạp. */
+export function directionsUrl(address: string): string {
+  return 'https://www.google.com/maps/dir/?' + new URLSearchParams({ api: '1', destination: address }).toString();
 }

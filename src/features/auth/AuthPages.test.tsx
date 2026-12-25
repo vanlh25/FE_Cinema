@@ -145,11 +145,13 @@ describe('Các trang tài khoản', () => {
     expect(post).toHaveBeenNthCalledWith(1, '/auth/send-otp', { email: TEST_EMAIL, purpose: 'REGISTER' });
 
     await user.type(otpField, TEST_OTP);
+    await user.type(screen.getByLabelText(/^Họ và tên/), '  Nguyễn Thử  ');
     await user.type(screen.getByLabelText(/^Mật khẩu\s*\*?$/i), TEST_PASSWORD);
     await user.type(screen.getByLabelText(/^Xác nhận mật khẩu/i), TEST_PASSWORD);
     await user.click(screen.getByRole('button', { name: 'Tạo tài khoản' }));
     expect(await screen.findByRole('heading', { name: /Tối nay xem gì\?/ })).toBeInTheDocument();
     expect(post).toHaveBeenNthCalledWith(2, '/auth/register', {
+      fullName: 'Nguyễn Thử',
       email: TEST_EMAIL,
       otp: TEST_OTP,
       password: TEST_PASSWORD,

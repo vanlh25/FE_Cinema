@@ -1,13 +1,13 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm } from 'react-hook-form';
-import { useLocation } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import type { z } from 'zod';
 import { getRequestedAuthRoute } from '../../../core/auth/authNavigation';
+import { EOtpPurpose } from '../types/auth.types';
 import { Button } from '../../../shared/components/Button';
 import { Input } from '../../../shared/components/Input';
 import { otpEmailSchema } from '../authSchemas';
 import { useOtpChallenge } from '../hooks/useOtpChallenge';
-import type { EOtpPurpose } from '../types/auth.types';
 import { AuthFeedback } from './AuthFeedback';
 import { AuthLink } from './AuthLink';
 import { AuthPanel } from './AuthPanel';
@@ -63,6 +63,7 @@ export function OtpAuthFlow({
         /* Rời bước này sẽ hủy cả trường OTP và mật khẩu, tránh giữ dữ liệu khi đổi email. */
         <OtpVerificationForm
           submitLabel={submitLabel}
+          hasFullName={purpose === EOtpPurpose.REGISTER}
           passwordLabel={passwordLabel}
           remainingSeconds={remainingSeconds}
           isSending={isSending}
@@ -89,6 +90,14 @@ export function OtpAuthFlow({
           <Button type="submit" size="lg" isFullWidth isLoading={isSending}>
             {isSending ? 'Đang gửi mã…' : 'Gửi mã xác nhận'}
           </Button>
+          {/* Khách đọc được quy định trước khi tạo tài khoản. */}
+          {purpose === EOtpPurpose.REGISTER && (
+            <p className="text-xs leading-relaxed text-app-secondary">
+              Khi tạo tài khoản, bạn đồng ý với{' '}
+              <Link to="/terms" target="_blank" className="font-semibold text-brand-text-light hover:underline">Điều khoản sử dụng</Link> và{' '}
+              <Link to="/privacy" target="_blank" className="font-semibold text-brand-text-light hover:underline">Chính sách bảo mật</Link>.
+            </p>
+          )}
         </form>
       )}
     </AuthPanel>

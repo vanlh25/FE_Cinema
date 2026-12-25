@@ -4,7 +4,7 @@ import type { UseFormRegisterReturn } from 'react-hook-form';
 import { Button } from '../../../shared/components/Button';
 import { Input } from '../../../shared/components/Input';
 import { PosterThumbnail } from '../../../shared/components/PosterThumbnail';
-import { validatePosterFile } from '../services/adminMoviesService';
+import { validateImageFile } from '../../../shared/utils/imageFile';
 
 // Props quản lý chọn tệp poster, xem trước ảnh và nhập URL dự phòng.
 interface PosterUploadFieldProps {
@@ -71,7 +71,7 @@ export function PosterUploadField({
   const handleSelectFile = (fileList: FileList | null) => {
     const candidate = fileList?.[0] ?? null;
     if (!candidate) return;
-    const validationError = validatePosterFile(candidate);
+    const validationError = validateImageFile(candidate);
     if (validationError) {
       setFileError(validationError);
       onFileChange(null);

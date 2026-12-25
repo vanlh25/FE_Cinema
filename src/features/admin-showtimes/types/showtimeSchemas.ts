@@ -55,6 +55,8 @@ export const createShowtimeFormSchema = z.object({
     .regex(TIME_SLOT_REGEX, 'Vui lòng nhập giờ chiếu theo định dạng HH:mm.'),
   // Định dạng chiếu hợp lệ theo enum BE.
   format: z.enum(['FORMAT_2D', 'FORMAT_3D', 'IMAX']),
+  // Rỗng là chọn theo ngôn ngữ của phim.
+  languageVersion: z.enum(['', 'SUBTITLED', 'DUBBED', 'ORIGINAL']),
   // Số phút quảng cáo đầu giờ.
   preShowMinutes: nonNegativeMinutesField,
   // Số phút dọn phòng sau khi chiếu.
@@ -81,6 +83,8 @@ export const updateShowtimeFormSchema = z.object({
     .regex(TIME_SLOT_REGEX, 'Vui lòng nhập giờ chiếu theo định dạng HH:mm.'),
   // Định dạng chiếu.
   format: z.enum(['FORMAT_2D', 'FORMAT_3D', 'IMAX']),
+  // Rỗng là chọn theo ngôn ngữ của phim.
+  languageVersion: z.enum(['', 'SUBTITLED', 'DUBBED', 'ORIGINAL']),
   // Số phút quảng cáo đầu giờ.
   preShowMinutes: nonNegativeMinutesField,
   // Số phút dọn phòng sau khi kết thúc.
@@ -122,6 +126,8 @@ export const bulkShowtimeFormSchema = z
       ),
     // Định dạng chiếu áp dụng cho đợt tạo.
     format: z.enum(['FORMAT_2D', 'FORMAT_3D', 'IMAX']),
+    // Rỗng là chọn theo ngôn ngữ của phim.
+    languageVersion: z.enum(['', 'SUBTITLED', 'DUBBED', 'ORIGINAL']),
     // Số phút đầu giờ.
     preShowMinutes: nonNegativeMinutesField,
     // Số phút dọn phòng.

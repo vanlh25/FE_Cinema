@@ -16,7 +16,7 @@ vi.mock('../../../core/socket/useSeatSocket', () => ({ useSeatSocket: vi.fn(() =
 const showtimeId = 17;
 const userId = 4;
 const path = (step: string) => '/booking/' + step + '?showtimeId=' + showtimeId;
-const movie = { title: 'Đêm ở rạp' };
+const movie = { title: 'Đêm ở rạp', ageRating: 'P' };
 const products = [{ id: 12, name: 'Bắp caramel', description: null, imageUrl: null, price: 45_000, stockQuantity: 2, isActive: true }];
 const seatMap = {
   id: showtimeId, movieId: 6, movie, publicStartTime: '2099-01-02T13:30:00.000Z',
@@ -34,6 +34,14 @@ const receipt = {
 };
 const emptyHold = { seatIds: [], expiredAt: null };
 const ownHold = { seatIds: [1], expiredAt: expires };
+/** Số tiền máy chủ trả theo mã giảm giá được gửi lên. */
+function quoteFor(body: unknown) {
+  const hasVoucher = typeof body === 'object' && body !== null && 'promotionCode' in body && body.promotionCode === 'CINE';
+  return {
+    ticketTotal: 90_000, concessionTotal: 45_000, promotionDiscount: hasVoucher ? 50_000 : 0,
+    pointsUsed: 0, pointsDiscount: 0, totalAmount: hasVoucher ? 85_000 : 135_000,
+  };
+}
 const ok = (data: unknown) => ({ data: { success: true, data } });
 
 // Cấu hình ứng dụng như một khách hàng đã đăng nhập bằng dữ liệu tổng hợp.
@@ -79,12 +87,13 @@ describe('Luồng đặt vé trước thanh toán', () => {
       if (url.startsWith('/bookings/my-bookings')) return ok(latestBooking);
       throw new Error('Request test không khớp ' + url);
     });
-    post = spyPost().mockImplementation(async (url) => {
+    post = spyPost().mockImplementation(async (url, body) => {
       if (url === '/bookings/hold-seats') {
         hold = ownHold;
         return ok(hold);
       }
       if (url === '/promotions/check-promotion') return ok({ code: 'CINE', discountType: 'FIXED_AMOUNT', discountValue: 50_000 });
+      if (url === '/bookings/quote') return ok(quoteFor(body));
       if (url === '/bookings') return ok({ id: 95, bookingCode: receipt.bookingCode });
       throw new Error('POST test không khớp ' + url);
     });
@@ -94,7 +103,7 @@ describe('Luồng đặt vé trước thanh toán', () => {
 
   it('giữ ghế, khôi phục bắp nước khi reload, xác nhận voucher/điểm và chỉ tạo một đơn', async () => {
     const initial = openBooking(path('seats'));
-    await initial.user.click(await screen.findByRole('button', { name: 'A1 — Ghế thường' }, { timeout: 3_000 }));
+    await initial.user.click(await screen.findByRole('button', { name: 'A1 — Ghế thường' }));
     await initial.user.click(screen.getByRole('button', { name: 'Giữ ghế và tiếp tục' }));
     await initial.user.click(await screen.findByRole('button', { name: 'Tăng Bắp caramel' }));
     expect(post.mock.calls.every(([url]) => url !== '/bookings/release-seats' && url !== '/bookings')).toBe(true);
@@ -103,10 +112,17 @@ describe('Luồng đặt vé trước thanh toán', () => {
     const reopened = openBooking(path('concessions'));
     expect(await screen.findByLabelText('Số lượng Bắp caramel')).toHaveTextContent('1');
     await reopened.user.click(screen.getByRole('button', { name: 'Xem lại đơn' }));
-    await reopened.user.type(await screen.findByLabelText('Mã voucher'), 'cine');
-    await reopened.user.click(screen.getByRole('button', { name: 'Kiểm tra mã' }));
-    expect(await screen.findByText(/Mã CINE hợp lệ/)).toBeInTheDocument();
+    await reopened.user.type(await screen.findByLabelText('Mã ưu đãi'), 'cine');
+    // Tổng tiền hiện trước khi có đơn và giảm ngay khi áp dụng mã.
+    expect(await screen.findByText(/135\.000/)).toBeInTheDocument();
+    await reopened.user.click(screen.getByRole('button', { name: 'Áp dụng' }));
+    expect(await screen.findByText('Đã áp dụng mã CINE.')).toBeInTheDocument();
+    expect(await screen.findByText(/85\.000/)).toBeInTheDocument();
+    expect(screen.getByText(/-50\.000/)).toBeInTheDocument();
+    expect(post.mock.calls.every(([url]) => url !== '/bookings')).toBe(true);
     await reopened.user.type(screen.getByLabelText('Điểm trừ vào đơn'), '1000');
+    // Nút tạo đơn chỉ mở lại khi tổng tiền đã tính cho số điểm mới.
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Tạo đơn đặt vé' })).toBeEnabled());
     await reopened.user.dblClick(screen.getByRole('button', { name: 'Tạo đơn đặt vé' }));
     expect(await screen.findByText('CP95')).toBeInTheDocument();
     expect(screen.getByText(/118.000/)).toBeInTheDocument();
@@ -169,20 +185,22 @@ describe('Luồng đặt vé trước thanh toán', () => {
     expect(screen.getByRole('button', { name: 'Xem lại đơn' })).toBeDisabled();
     await reopened.user.click(screen.getByRole('button', { name: 'Bỏ qua bắp nước' }));
     expect(await screen.findByRole('heading', { name: 'Tóm tắt đơn' })).toBeInTheDocument();
-    expect(post).not.toHaveBeenCalled();
+    expect(post.mock.calls.every(([url]) => url === '/bookings/quote')).toBe(true);
   });
 
   it('mất phản hồi POST thì tìm đơn theo suất và ghế thay vì gửi lại', async () => {
     hold = ownHold;
     // Máy chủ đã tạo đơn nhưng phản hồi bị mất, nên đơn chỉ xuất hiện sau khi gửi POST.
-    post.mockImplementationOnce(async () => {
+    post.mockImplementation(async (url, body) => {
+      if (url === '/bookings/quote') return ok(quoteFor(body));
       latestBooking = [{ id: 95, bookingCode: 'CP95', showtimeId, status: 'PENDING', expiredAt: expires, seatHolds: [{ seatId: 1 }] }];
       throw new AppApiError('Mất kết nối', 0, 'NETWORK_ERROR');
     });
     const { user } = openBooking(path('review'));
-    await user.click(await screen.findByRole('button', { name: 'Tạo đơn đặt vé' }));
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Tạo đơn đặt vé' })).toBeEnabled());
+    await user.click(screen.getByRole('button', { name: 'Tạo đơn đặt vé' }));
     expect(await screen.findByText('CP95')).toBeInTheDocument();
-    await waitFor(() => expect(post).toHaveBeenCalledTimes(1));
+    expect(post.mock.calls.filter(([url]) => url === '/bookings')).toHaveLength(1);
     expect(get).toHaveBeenCalledWith('/bookings/my-bookings?page=1&pageSize=20', expect.anything());
   });
 
@@ -227,18 +245,57 @@ describe('Luồng đặt vé trước thanh toán', () => {
 
   it('không tạo đơn với voucher sai hoặc khi điểm vượt số dư', async () => {
     hold = ownHold;
-    post.mockRejectedValueOnce(new AppApiError('Mã khuyến mãi không tồn tại', 400, 'PROMOTION_NOT_FOUND'));
+    post.mockImplementation(async (url, body) => {
+      if (url === '/bookings/quote') return ok(quoteFor(body));
+      throw new AppApiError('Mã khuyến mãi không tồn tại', 400, 'PROMOTION_NOT_FOUND');
+    });
     const { user } = openBooking(path('review'));
-    const voucher = await screen.findByLabelText('Mã voucher');
+    const voucher = await screen.findByLabelText('Mã ưu đãi');
     await user.type(voucher, 'SAI');
-    await user.click(screen.getByRole('button', { name: 'Kiểm tra mã' }));
+    await user.click(screen.getByRole('button', { name: 'Áp dụng' }));
     expect(await screen.findByRole('alert')).toHaveTextContent('Mã khuyến mãi không tồn tại');
     await user.clear(voucher);
     const points = screen.getByLabelText('Điểm trừ vào đơn');
     await waitFor(() => expect(points).toBeEnabled());
     await user.type(points, '100001');
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Tạo đơn đặt vé' })).toBeEnabled());
     await user.click(screen.getByRole('button', { name: 'Tạo đơn đặt vé' }));
     expect(await screen.findByText('Số điểm vượt số dư hiện có.')).toBeInTheDocument();
     expect(post.mock.calls.every(([url]) => url !== '/bookings')).toBe(true);
+  });
+
+  it('hỏi tuổi trước khi giữ ghế phim T18, quay lại thì chưa giữ', async () => {
+    const base = get.getMockImplementation();
+    get.mockImplementation(async (url, config) => (url === '/showtimes/17'
+      ? ok({ ...seatMap, movie: { ...movie, ageRating: 'T18' } })
+      : base?.(url, config)));
+    const { user } = openBooking(path('seats'));
+    await user.click(await screen.findByRole('button', { name: 'A1 — Ghế thường' }));
+    await user.click(screen.getByRole('button', { name: 'Giữ ghế và tiếp tục' }));
+    expect(await screen.findByText('Tất cả người xem đã đủ 18 tuổi.')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Quay lại' }));
+    expect(post).not.toHaveBeenCalled();
+    await user.click(screen.getByRole('button', { name: 'Giữ ghế và tiếp tục' }));
+    await user.click(await screen.findByRole('button', { name: 'Tôi xác nhận' }));
+    await waitFor(() => expect(post).toHaveBeenCalledWith('/bookings/hold-seats', { showtimeId, seatIds: [1] }));
+  });
+
+  it('gõ mã mà chưa áp dụng thì phải xem lại tổng tiền trước khi tạo đơn', async () => {
+    hold = ownHold;
+    const { user } = openBooking(path('review'));
+    await user.type(await screen.findByLabelText('Mã ưu đãi'), 'CINE');
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Tạo đơn đặt vé' })).toBeEnabled());
+    await user.click(screen.getByRole('button', { name: 'Tạo đơn đặt vé' }));
+    expect(await screen.findByText('Đã áp dụng mã. Hãy xem lại tổng tiền rồi tạo đơn.')).toBeInTheDocument();
+    expect(await screen.findByText(/85\.000/)).toBeInTheDocument();
+    expect(post.mock.calls.every(([url]) => url !== '/bookings')).toBe(true);
+  });
+
+  it('không cho tạo đơn khi máy chủ từ chối cách giảm giá đang chọn', async () => {
+    hold = ownHold;
+    post.mockRejectedValue(new AppApiError('Bạn đã sử dụng mã khuyến mãi này', 400, 'PROMOTION_ALREADY_USED'));
+    openBooking(path('review'));
+    expect(await screen.findByText('Bạn đã sử dụng mã khuyến mãi này')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Tạo đơn đặt vé' })).toBeDisabled();
   });
 });

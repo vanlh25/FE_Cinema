@@ -8,6 +8,7 @@ import { EmptyState } from '../../../shared/components/EmptyState';
 import { ErrorState } from '../../../shared/components/ErrorState';
 import { PageLoader } from '../../../shared/components/PageLoader';
 import { parsePublicId } from '../../../shared/utils/publicSchedule';
+import { BookingClock } from '../../booking/components/BookingClock';
 import { TicketPolicyNote } from '../../booking/components/TicketPolicyNote';
 import { bookingReceiptHref } from '../../booking/services/bookingRoutes';
 import { useCheckout } from '../hooks/useCheckout';
@@ -47,7 +48,11 @@ function CheckoutContent({ userId, bookingId }: { userId: number; bookingId: num
       <Link to={bookingReceiptHref(bookingId)} className="inline-flex min-h-11 items-center gap-1.5 rounded-sm text-sm font-semibold text-brand-text-light focus-visible:outline-brand">
         <ArrowLeft className="h-4 w-4" strokeWidth={1.75} aria-hidden /> Về đơn đặt vé
       </Link>
-      <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">Thanh toán</h1>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">Thanh toán</h1>
+        {/* Hạn đã chỉnh theo giờ máy chủ nên không sai khi đồng hồ máy khách lệch. */}
+        <BookingClock expiredAt={form.deadline} label="Thanh toán trong" />
+      </div>
       <form
         className="grid items-start gap-5 md:grid-cols-[minmax(0,1fr)_minmax(16rem,0.7fr)]"
         onSubmit={(event) => {
@@ -88,6 +93,7 @@ function CheckoutContent({ userId, bookingId }: { userId: number; bookingId: num
           <dl className="space-y-3 text-sm">
             <div className="flex flex-wrap justify-between gap-2"><dt>Mã đơn</dt><dd className="break-all font-mono font-semibold">{booking.bookingCode}</dd></div>
             {prepared.expiredAt && <div className="flex flex-wrap justify-between gap-2"><dt>Hạn thanh toán</dt><dd>{formatVietnamDateTime(prepared.expiredAt)}</dd></div>}
+            {Number(prepared.discountAmount) > 0 && <div className="flex flex-wrap justify-between gap-2"><dt>Đã giảm</dt><dd className="text-surface-success-text">{formatCurrencyVnd(-Number(prepared.discountAmount))}</dd></div>}
             <div className="flex flex-wrap items-baseline justify-between gap-2 border-t border-app-border pt-3"><dt>Tổng phải trả</dt><dd className="text-xl font-bold">{formatCurrencyVnd(form.amount)}</dd></div>
           </dl>
           <Button type="submit" isFullWidth isLoading={form.isSending} disabled={form.isExpired || (!form.isFree && !form.selected)}>

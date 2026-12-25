@@ -16,7 +16,7 @@ export function SuggestionCard({ movie, canBook }: ISuggestionCardProps) {
     <li className="flex gap-3 rounded-xl border border-app-border bg-app-surface p-3">
       {/* Poster thu nhỏ có sẵn ảnh dự phòng */}
       <div className="w-14 shrink-0">
-        <MoviePoster title={movie.title} posterUrl={movie.posterUrl} ageLimit={null} />
+        <MoviePoster title={movie.title} posterUrl={movie.posterUrl} ageRating={null} />
       </div>
       <div className="min-w-0 flex-1">
         {/* Tên phim dẫn tới trang chi tiết */}

@@ -62,12 +62,14 @@ function buildCinemaPayload(values: CinemaFormValues) {
   const payload: {
     name: string;
     address: string;
+    city: string;
     status: CinemaFormValues['status'];
     phone?: string;
     email?: string;
   } = {
     name: values.name.trim(),
     address: values.address.trim(),
+    city: values.city.trim(),
     status: values.status,
   };
   const phone = values.phone.trim();
@@ -124,6 +126,15 @@ export async function updateAdminCinema(
     `/cinemas/${cinemaId}`,
     { ...buildCinemaPayload(values), isConfirmed },
   );
+  return unwrapApiData(response.data);
+}
+
+/** Tải ảnh rạp lên, thay ảnh cũ nếu có. */
+export async function uploadCinemaImage(cinemaId: number, file: File): Promise<AdminCinema> {
+  // Tên trường 'image' khớp với nơi nhận tệp ở máy chủ.
+  const body = new FormData();
+  body.append('image', file);
+  const response = await httpClient.post<IApiResponse<AdminCinema>>(`/cinemas/${cinemaId}/image`, body);
   return unwrapApiData(response.data);
 }
 

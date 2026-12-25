@@ -134,11 +134,7 @@ export function AdminMovieTable({
                         </p>
                         <div className="mt-1 flex flex-wrap items-center gap-2 text-xs text-app-muted">
                           <span className="font-mono tabular-nums">#{movie.id}</span>
-                          {movie.ageLimit !== null && movie.ageLimit > 0 && (
-                            <Badge variant="brand" size="sm">
-                              T{movie.ageLimit}
-                            </Badge>
-                          )}
+                          <Badge variant={movie.ageRating === 'P' ? 'success' : 'brand'} size="sm">{movie.ageRating}</Badge>
                         </div>
                       </div>
                     </div>

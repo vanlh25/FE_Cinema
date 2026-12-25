@@ -1,24 +1,21 @@
 import { ImageOff } from 'lucide-react';
 import { useState } from 'react';
+import { AGE_RATINGS, type AgeRating } from '../utils/ageRating';
 import { Badge } from './Badge';
 
-// Poster dùng cùng kích thước và fallback ở danh sách, Trang chủ và chi tiết.
+// Thông tin đủ để hiển thị poster, không phụ thuộc nguồn API.
 interface MoviePosterProps {
-  // Tựa phim dùng làm mô tả ảnh.
   title: string;
-  // Không render img với URL trống.
   posterUrl: string | null;
-  // Chỉ hiển thị nhãn khi có giới hạn tuổi cụ thể.
-  ageLimit: number | null;
+  ageRating: AgeRating | null;
 }
 
 /** Giữ chỗ đúng tỷ lệ khi poster chưa có hoặc tải lỗi. */
-export function MoviePoster({ title, posterUrl, ageLimit }: MoviePosterProps) {
-  // Chỉ đánh dấu URL hiện tại lỗi, không ẩn URL mới của cùng phim.
+export function MoviePoster({ title, posterUrl, ageRating }: MoviePosterProps) {
+  // Nhớ địa chỉ ảnh lỗi để ảnh mới vẫn được thử tải.
   const [failedUrl, setFailedUrl] = useState<string>();
-  // Bỏ khoảng trắng thừa từ dữ liệu server.
+  // Bỏ khoảng trắng thừa trong dữ liệu cũ.
   const src = posterUrl?.trim();
-  // Render fallback cho dữ liệu thiếu và ảnh báo lỗi.
   return (
     <div className="relative aspect-[2/3] overflow-hidden rounded-lg border border-app-border bg-app-subtle">
       {src && src !== failedUrl ? (
@@ -35,9 +32,11 @@ export function MoviePoster({ title, posterUrl, ageLimit }: MoviePosterProps) {
           <span className="text-xs">Chưa có poster</span>
         </div>
       )}
-      {/* Giữ nhãn độ tuổi ở một vị trí nhất quán trên poster. */}
-      {ageLimit !== null && ageLimit > 0 && (
-        <Badge variant="brand" size="sm" className="absolute left-2 top-2">T{ageLimit}</Badge>
+      {/* Nhãn độ tuổi luôn ở một chỗ, rê chuột để xem giải thích. */}
+      {ageRating && (
+        <Badge variant={ageRating === 'P' ? 'success' : 'brand'} size="sm" title={AGE_RATINGS[ageRating].description} className="absolute left-2 top-2">
+          {ageRating}
+        </Badge>
       )}
     </div>
   );

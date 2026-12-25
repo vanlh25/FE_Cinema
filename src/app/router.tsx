@@ -57,6 +57,10 @@ const AdminUsersPage = lazy(() => import('../features/admin-users/pages/AdminUse
 
 // Tách bundle biểu mẫu để trang chủ không phải tải thư viện kiểm tra form ngay.
 const LoginPage = lazy(() => import('../features/auth/pages/LoginPage'));
+// Các trang thông tin chỉ tải khi khách mở.
+const InfoPage = lazy(() => import('../features/info/pages/InfoPage'));
+const FaqPage = lazy(() => import('../features/info/pages/FaqPage'));
+const ContactPage = lazy(() => import('../features/info/pages/ContactPage'));
 // Chỉ tải trang đăng ký khi người dùng mở đường dẫn tương ứng.
 const RegisterPage = lazy(() => import('../features/auth/pages/RegisterPage'));
 // Hai thao tác mật khẩu vẫn có URL riêng và có thể tải độc lập.
@@ -87,6 +91,14 @@ export function AppRouter() {
       {/* Khu vực công khai của Khách hàng sử dụng PublicLayout (Light-First) */}
       <Route element={<PublicLayout />}>
         <Route path="/" element={<HomePage />} />
+        {/* Quy định, chính sách và hỗ trợ khách hàng. */}
+        <Route element={<Suspense fallback={<PageLoader label="Đang mở trang…" />}><Outlet /></Suspense>}>
+          <Route path="/terms" element={<InfoPage page="terms" />} />
+          <Route path="/ticket-policy" element={<InfoPage page="ticketPolicy" />} />
+          <Route path="/privacy" element={<InfoPage page="privacy" />} />
+          <Route path="/faq" element={<FaqPage />} />
+          <Route path="/contact" element={<ContactPage />} />
+        </Route>
         <Route
           path="/movies"
           element={

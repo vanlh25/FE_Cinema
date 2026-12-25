@@ -19,8 +19,14 @@ export const loginSchema = z.object({ email, password: existingPassword });
 // Bước yêu cầu mã chỉ cần cung cấp email.
 export const otpEmailSchema = z.object({ email });
 
-// Hai luồng OTP dùng chung các trường xác nhận; email được cố định từ bước gửi mã.
-export const otpPasswordSchema = z.object({
+// Số ký tự tối đa của họ tên, khớp với máy chủ.
+const MAX_FULL_NAME_LENGTH = 120;
+
+// Hai luồng OTP dùng chung các trường; chỉ đăng ký mới bắt buộc họ tên.
+export const createOtpPasswordSchema = (isNameRequired: boolean) => z.object({
+  // Quên mật khẩu không có ô này nên giá trị luôn rỗng.
+  fullName: z.string().trim().max(MAX_FULL_NAME_LENGTH, 'Họ và tên tối đa 120 ký tự.')
+    .refine((value) => !isNameRequired || value.length > 0, 'Vui lòng nhập họ và tên.'),
   // Chấp nhận khoảng trắng ngoài cùng khi dán mã từ email.
   otp: z.string().trim().regex(OTP_PATTERN, 'Vui lòng nhập mã gồm 6 chữ số.'),
   // Kiểm tra độ dài của mật khẩu mới.

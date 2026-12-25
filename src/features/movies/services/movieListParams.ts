@@ -78,7 +78,7 @@ export function serializeMovieQuery(query: MovieListQuery, params = new URLSearc
   // Sao chép tham số để không thay đổi URLSearchParams mà Router quản lý.
   const next = new URLSearchParams(params);
   // Xóa những tham số thuộc danh sách phim; giữ lại tham số không liên quan.
-  for (const key of ['search', 'genres', 'status', 'sortBy', 'page', 'pageSize']) next.delete(key);
+  for (const key of ['search', 'genres', 'status', 'sortBy', 'sortOrder', 'page', 'pageSize']) next.delete(key);
   // URL không chứa từ khóa rỗng.
   if (query.search) next.set('search', query.search);
   // Lặp khóa thay cho dấu ngoặc [] để DTO nhận đúng mảng.
@@ -89,6 +89,8 @@ export function serializeMovieQuery(query: MovieListQuery, params = new URLSearc
   if (query.status) next.set('status', query.status);
   // Chọn mặc định tương đương với việc không gửi sortBy.
   if (query.sortBy !== DEFAULT_SORT) next.set('sortBy', query.sortBy);
+  // Chỉ tên phim xếp tăng dần, các cột còn lại dùng chiều giảm mặc định của server.
+  if (query.sortBy === 'title') next.set('sortOrder', 'ASC');
   // Không cần hiện page=1 vì server và client đều mặc định trang đầu.
   if (query.page !== FIRST_PAGE) next.set('page', String(query.page));
   // Vẫn giữ kích thước khác mặc định khi mở lại deep link.

@@ -1,14 +1,6 @@
+import type { AgeRating } from '../../../shared/utils/ageRating';
 import type { MovieDetail, MovieStatus } from '../../movies/types/movies.types';
 
-// Giới hạn dung lượng tệp poster 5 MB khớp tuyệt đối với posterUploadOptions ở BE_Cinema.
-export const MAX_POSTER_SIZE_BYTES = 5 * 1024 * 1024;
-// Danh sách định dạng ảnh được Multer và CloudinaryService ở BE_Cinema chấp nhận.
-export const ALLOWED_POSTER_MIMES = new Set([
-  'image/jpeg',
-  'image/png',
-  'image/webp',
-  'image/gif',
-]);
 // Số lượng diễn viên tối đa khớp với MAX_MOVIE_ACTORS ở CreateMovieRequestDto.
 export const MAX_MOVIE_ACTORS = 30;
 
@@ -22,8 +14,8 @@ export interface AdminMovieRecord extends MovieDetail {
 export interface AdminMovieFormValues {
   // Tên phim (tối đa 200 ký tự).
   name: string;
-  // Thể loại phim (tối đa 150 ký tự).
-  genre: string;
+  // Các thể loại chọn từ danh mục.
+  genres: string[];
   // Thời lượng chiếu tính bằng phút (>= 1).
   duration: string;
   // Trạng thái phát hành của phim.
@@ -32,8 +24,8 @@ export interface AdminMovieFormValues {
   releaseDate: string;
   // Ngày kết thúc chiếu định dạng YYYY-MM-DD (tùy chọn).
   screeningEndDate: string;
-  // Giới hạn độ tuổi (>= 0, tùy chọn).
-  ageLimit: string;
+  // Nhãn phân loại độ tuổi.
+  ageRating: AgeRating;
   // Ngôn ngữ phim (tối đa 100 ký tự, tùy chọn).
   language: string;
   // Tên đạo diễn (tối đa 150 ký tự, tùy chọn).
@@ -51,7 +43,7 @@ export interface AdminMovieFormValues {
 // Payload JSON gửi lên BE khi Admin không chọn tệp ảnh upload mới.
 export interface AdminMovieJsonPayload {
   name: string;
-  genre: string;
+  genres: string[];
   duration: number;
   status: MovieStatus;
   description?: string;
@@ -61,6 +53,6 @@ export interface AdminMovieJsonPayload {
   posterUrl?: string;
   releaseDate?: string | null;
   screeningEndDate?: string | null;
-  ageLimit?: number | null;
+  ageRating: AgeRating;
   actors?: string[];
 }

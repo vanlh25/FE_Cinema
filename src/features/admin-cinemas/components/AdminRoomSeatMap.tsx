@@ -1,5 +1,6 @@
-import { Info, RefreshCw, Wrench } from 'lucide-react';
+import { Info, PencilRuler, RefreshCw, Wrench } from 'lucide-react';
 import { useMemo } from 'react';
+import { SEAT_TYPE_LABELS, type SeatType } from '../../../core/types/seat.types';
 import { AppApiError } from '../../../core/types/api.types';
 import { cn } from '../../../core/utils/formatters';
 import { Badge } from '../../../shared/components/Badge';
@@ -7,14 +8,19 @@ import { Button } from '../../../shared/components/Button';
 import { EmptyState } from '../../../shared/components/EmptyState';
 import { ErrorState } from '../../../shared/components/ErrorState';
 import { SkeletonBlock } from '../../../shared/components/Skeleton';
+import { buildSeatGrid, seatGridColumn } from '../../../shared/utils/seatGrid';
 import {
   ROOM_TYPE_BADGE,
   ROOM_TYPE_LABELS,
   type AdminRoom,
   type AdminSeat,
 } from '../types/adminCinemas.types';
+import { SEAT_TYPE_CLASS } from './seatTypeStyle';
 
-// Props cho khung xem sơ đồ ghế cố định của phòng đang chọn.
+// Thứ tự chú thích loại ghế.
+const SEAT_TYPES: readonly SeatType[] = ['STANDARD', 'VIP', 'COUPLE'];
+
+// Props cho khung xem sơ đồ ghế của phòng đang chọn.
 interface AdminRoomSeatMapProps {
   room: AdminRoom | null;
   seats: AdminSeat[] | undefined;
@@ -22,6 +28,7 @@ interface AdminRoomSeatMapProps {
   isError: boolean;
   error: unknown;
   onRetry: () => void;
+  onEditLayout: () => void;
   onRegenerateClick: (room: AdminRoom) => void;
   onSeatClick: (room: AdminRoom, seat: AdminSeat) => void;
 }
@@ -37,24 +44,15 @@ export function AdminRoomSeatMap({
   isError,
   error,
   onRetry,
+  onEditLayout,
   onRegenerateClick,
   onSeatClick,
 }: AdminRoomSeatMapProps) {
-  // Gom danh sách ghế theo từng hàng (A, B, C...) và sắp xếp đúng thứ tự cột tăng dần.
-  const rows = useMemo(() => {
-    const grouped = new Map<string, AdminSeat[]>();
-    for (const seat of seats ?? []) {
-      const bucket = grouped.get(seat.row) ?? [];
-      bucket.push(seat);
-      grouped.set(seat.row, bucket);
-    }
-    return [...grouped.entries()]
-      .sort(([rowA], [rowB]) => rowA.localeCompare(rowB))
-      .map(([rowLabel, rowSeats]) => ({
-        rowLabel,
-        seats: rowSeats.sort((a, b) => a.number - b.number),
-      }));
-  }, [seats]);
+  // Xếp ghế theo đúng ô đã vẽ, cột trống là lối đi.
+  const { rows, template } = useMemo(
+    () => buildSeatGrid(seats ?? [], { seat: '2.25rem', aisle: '1.25rem' }),
+    [seats],
+  );
 
   if (!room) {
     return (
@@ -65,8 +63,8 @@ export function AdminRoomSeatMap({
     );
   }
 
-  const isCoupleRoom = room.isCouple || room.roomType === 'COUPLE';
-  const isVipRoom = room.roomType === 'VIP';
+  // Chú thích chỉ liệt kê loại ghế có thật trong phòng.
+  const seatTypes = SEAT_TYPES.filter((seatType) => (seats ?? []).some((seat) => seat.seatType === seatType));
   const maintenanceCount = (seats ?? []).filter((seat) => seat.status === 'MAINTENANCE').length;
 
   return (
@@ -85,19 +83,29 @@ export function AdminRoomSeatMap({
             </Badge>
           </div>
           <p className="mt-1 font-mono text-xs tabular-nums text-app-secondary">
-            {room.rows} hàng × {room.columns} cột · {seats ? seats.length : room.totalSeats} ghế
+            {seats ? seats.length : room.totalSeats} ghế
             {maintenanceCount > 0 ? ` · ${maintenanceCount} ghế bảo trì` : ''}
           </p>
         </div>
 
-        <Button
-          variant="outline"
-          size="sm"
-          onClick={() => onRegenerateClick(room)}
-          leftIcon={<RefreshCw className="h-3.5 w-3.5" strokeWidth={1.75} />}
-        >
-          Sinh lại sơ đồ ghế
-        </Button>
+        <div className="flex flex-wrap gap-2">
+          <Button
+            variant="primary"
+            size="sm"
+            onClick={onEditLayout}
+            leftIcon={<PencilRuler className="h-3.5 w-3.5" strokeWidth={1.75} />}
+          >
+            Vẽ sơ đồ
+          </Button>
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => onRegenerateClick(room)}
+            leftIcon={<RefreshCw className="h-3.5 w-3.5" strokeWidth={1.75} />}
+          >
+            Sinh lại sơ đồ ghế
+          </Button>
+        </div>
       </div>
 
       {/* Hướng dẫn thao tác bảo trì trực tiếp từng ghế trên sơ đồ */}
@@ -155,54 +163,34 @@ export function AdminRoomSeatMap({
           {/* Vùng lưới ghế có thanh cuộn ngang riêng để không làm tràn màn 390px */}
           <div className="min-w-0 overflow-x-auto pb-2">
             <div className="mx-auto flex w-max flex-col gap-2">
-              {rows.map(({ rowLabel, seats: rowSeats }) => (
-                <div key={rowLabel} className="flex items-center gap-2">
+              {rows.map((row) => (
+                <div key={row.gridRow} className="flex min-h-5 items-center gap-2">
                   <span className="w-5 shrink-0 text-center font-mono text-xs font-semibold text-theater-muted">
-                    {rowLabel}
+                    {row.seats[0]?.row}
                   </span>
-
-                  <div className="flex items-center gap-1.5">
-                    {rowSeats.map((seat) => {
+                  <div className="grid gap-1.5" style={{ gridTemplateColumns: template }}>
+                    {row.seats.map((seat) => {
                       const label = seat.label || `${seat.row}${seat.number}`;
                       const isMaintenance = seat.status === 'MAINTENANCE';
+                      const description = isMaintenance
+                        ? `Ghế ${label} đang bảo trì, nhấn để mở lại`
+                        : `Ghế ${label} đang hoạt động, nhấn để bảo trì`;
                       return (
                         <button
                           key={seat.id}
                           type="button"
                           onClick={() => onSeatClick(room, seat)}
-                          title={
-                            isMaintenance
-                              ? `${label} — Đang bảo trì (nhấn để mở lại)`
-                              : `${label} — Hoạt động (nhấn để chuyển bảo trì)`
-                          }
-                          aria-label={
-                            isMaintenance
-                              ? `Ghế ${label} đang bảo trì, nhấn để mở lại`
-                              : `Ghế ${label} đang hoạt động, nhấn để bảo trì`
-                          }
+                          title={description}
+                          aria-label={description}
+                          style={{ gridColumn: seatGridColumn(seat) }}
                           className={cn(
                             'relative flex h-8 cursor-pointer items-center justify-center rounded-t-lg rounded-b-[4px] border font-mono text-[11px] font-medium tabular-nums select-none transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand',
-                            isCoupleRoom ? 'w-16 gap-1' : 'w-8',
                             isMaintenance
                               ? 'border-seat-sold-border bg-seat-sold-fill text-seat-sold-text hover:border-theater-border-strong'
-                              : isCoupleRoom
-                                ? 'border-seat-couple-border bg-seat-couple-fill text-seat-couple-text hover:bg-seat-couple-hover-fill'
-                                : isVipRoom
-                                  ? 'border-seat-vip-border bg-seat-vip-fill text-seat-vip-text hover:bg-seat-vip-hover-fill'
-                                  : 'border-seat-standard-border bg-seat-standard-fill text-seat-standard-text hover:bg-seat-standard-hover-fill',
+                              : SEAT_TYPE_CLASS[seat.seatType],
                           )}
                         >
-                          {isMaintenance ? (
-                            <Wrench className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />
-                          ) : (
-                            <span>{label}</span>
-                          )}
-                          {isVipRoom && !isMaintenance && (
-                            <span
-                              aria-hidden="true"
-                              className="absolute bottom-0.5 h-0.5 w-4 rounded-full bg-vip"
-                            />
-                          )}
+                          {isMaintenance ? <Wrench className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" /> : label}
                         </button>
                       );
                     })}
@@ -212,22 +200,17 @@ export function AdminRoomSeatMap({
             </div>
           </div>
 
-          {/* Chú thích ngắn khớp đúng loại phòng đang xem */}
+          {/* Chú thích ngắn khớp các loại ghế trong phòng */}
           <div className="mt-5 flex flex-wrap items-center justify-center gap-4 border-t border-theater-border pt-4 text-xs text-theater-secondary">
-            <span className="inline-flex items-center gap-2">
-              <span
-                aria-hidden="true"
-                className={cn(
-                  'inline-flex h-5 rounded-t-md rounded-b-[3px] border',
-                  isCoupleRoom
-                    ? 'w-9 border-seat-couple-border bg-seat-couple-fill'
-                    : isVipRoom
-                      ? 'w-5 border-seat-vip-border bg-seat-vip-fill'
-                      : 'w-5 border-seat-standard-border bg-seat-standard-fill',
-                )}
-              />
-              {isCoupleRoom ? 'Ghế đôi Sweetbox (rộng 2×)' : isVipRoom ? 'Ghế VIP' : 'Ghế tiêu chuẩn'}
-            </span>
+            {seatTypes.map((seatType) => (
+              <span key={seatType} className="inline-flex items-center gap-2">
+                <span
+                  aria-hidden="true"
+                  className={cn('relative inline-flex h-5 justify-center rounded-t-md rounded-b-[3px] border', seatType === 'COUPLE' ? 'w-9' : 'w-5', SEAT_TYPE_CLASS[seatType])}
+                />
+                {SEAT_TYPE_LABELS[seatType]}
+              </span>
+            ))}
             <span className="inline-flex items-center gap-2">
               <span
                 aria-hidden="true"

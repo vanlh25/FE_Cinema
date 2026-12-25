@@ -7,11 +7,14 @@ import { ErrorState } from '../../../shared/components/ErrorState';
 import type { BookingSeatsState } from '../hooks/useBookingSeats';
 import { releaseBookingSeats, reserveSeats } from '../services/bookingApi';
 import { markGuestHold } from '../services/bookingDraft';
+import { findSingleSeatGaps } from '../services/seatGap';
+import { sumSeatPrices } from '../services/seatPricing';
 import { bookingHref } from '../services/bookingRoutes';
 import { MAX_BOOKING_SEATS, type BookingShowtime } from '../types/booking.types';
 import { AGE_RATINGS } from '../../../shared/utils/ageRating';
 import { AgeConfirmModal } from './AgeConfirmModal';
 import { SeatMap } from './SeatMap';
+import { SeatPriceList } from './SeatPriceList';
 
 /** Khách chọn bản nháp, sau đó giữ một lần trước khi chuyển bước. */
 export function SeatSelection({ showtime, seatState, isGuest }: { showtime: BookingShowtime; seatState: BookingSeatsState; isGuest: boolean }) {
@@ -34,6 +37,8 @@ export function SeatSelection({ showtime, seatState, isGuest }: { showtime: Book
   // Khi sự kiện mới đến, tự loại bản nháp không còn khả dụng khỏi lệnh giữ.
   const selected = selection.filter((id) => !unavailable.has(id));
   const picked = ownSeats.length ? ownSeats : selected;
+  // Ghế đã giữ thì máy chủ đã kiểm tra, chỉ nhắc khi còn đang chọn.
+  const gaps = ownSeats.length ? [] : findSingleSeatGaps(showtime.seats, unavailable, selected);
   const isOpen = (showtime.status === 'ACTIVE' || showtime.status === 'SCHEDULED') && Date.parse(showtime.publicStartTime) > Date.now();
   const onToggle = useCallback((id: number) => {
     // Dùng cập nhật hàm để không tạo callback mới theo từng ghế.
@@ -98,9 +103,16 @@ export function SeatSelection({ showtime, seatState, isGuest }: { showtime: Book
             {picked.length ? showtime.seats.filter((seat) => picked.includes(seat.seatId)).map((seat) => seat.row + seat.column).join(', ') : 'Chọn tối đa 8 ghế trên sơ đồ.'}
           </p>
         </div>
-        <p className="flex justify-between gap-3 border-t border-app-border pt-4 text-sm">Tạm tính vé <strong>{formatCurrencyVnd(Number(showtime.pricePerSeat) * picked.length)}</strong></p>
+        <div className="border-t border-app-border pt-4"><SeatPriceList prices={showtime.seatPrices} /></div>
+        <p className="flex justify-between gap-3 border-t border-app-border pt-4 text-sm">Tạm tính vé <strong>{formatCurrencyVnd(sumSeatPrices(showtime, picked))}</strong></p>
+        <p className="text-xs text-app-secondary">Giá học sinh, sinh viên và trẻ em được chọn ở bước xác nhận đơn.</p>
+        {gaps.length > 0 && (
+          <p role="status" className="rounded-lg bg-surface-warning-bg px-3 py-2 text-sm text-surface-warning-text">
+            Ghế {gaps.join(', ')} đang bị để trống một mình. Hãy chọn sát vào hoặc chừa từ hai ghế trở lên.
+          </p>
+        )}
         {message && <p role="alert" className="text-sm text-surface-danger-text">{message}</p>}
-        <Button isFullWidth isLoading={isWorking} disabled={!picked.length || picked.length > MAX_BOOKING_SEATS || seatState.reservation.isPending} onClick={() => (needsAgeConfirm && !ownSeats.length ? setIsAskingAge(true) : void updateSeats('hold'))}>
+        <Button isFullWidth isLoading={isWorking} disabled={!picked.length || gaps.length > 0 || picked.length > MAX_BOOKING_SEATS || seatState.reservation.isPending} onClick={() => (needsAgeConfirm && !ownSeats.length ? setIsAskingAge(true) : void updateSeats('hold'))}>
           {ownSeats.length ? 'Tiếp tục' : 'Giữ ghế và tiếp tục'}
         </Button>
         <div className="flex flex-wrap gap-2">

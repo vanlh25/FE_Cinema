@@ -1,3 +1,4 @@
+import type { SeatType } from '../../../core/types/seat.types';
 import type { IPaginationMeta } from '../../../core/types/api.types';
 import type { BadgeVariant } from '../../../shared/components/Badge';
 
@@ -32,7 +33,7 @@ export type RoomType = keyof typeof ROOM_TYPE_LABELS;
 // Trạng thái ghế thực tế lưu trong bảng seats của PostgreSQL (ESeatStatus).
 export type AdminSeatStatus = 'EMPTY' | 'MAINTENANCE';
 
-// Cấu hình kích thước sơ đồ cố định khớp với migration SeedRoomTypeConfigs của BE_Cinema.
+// Kích thước sơ đồ mẫu của phòng mới, khớp với migration SeedRoomTypeConfigs của BE_Cinema.
 export interface RoomTypePreset {
   rows: number;
   columns: number;
@@ -98,6 +99,10 @@ export interface AdminSeat {
   number: number;
   label: string | null;
   status: AdminSeatStatus;
+  seatType: SeatType;
+  // Ô trên lưới sơ đồ, đếm từ 1.
+  gridRow: number;
+  gridColumn: number;
 }
 
 // Tham số lọc và phân trang danh sách rạp khớp GetCinemasQueryDto của BE_Cinema.

@@ -6,19 +6,21 @@ import { Button } from '../../../shared/components/Button';
 import { Input } from '../../../shared/components/Input';
 import { Modal } from '../../../shared/components/Modal';
 import { getTodayVietnamDate } from '../../admin-showtimes/services/adminShowtimesService';
-import type { ShowtimeMovieOption } from '../../admin-showtimes/types/adminShowtimes.types';
+import type { ShowtimeCinemaOption, ShowtimeMovieOption } from '../../admin-showtimes/types/adminShowtimes.types';
 import {
   DISCOUNT_TYPE_OPTIONS,
   promotionFormSchema,
   type AdminPromotionRecord,
   type PromotionFormValues,
 } from '../types/adminPromotions.types';
+import { PromotionConditionFields } from './PromotionConditionFields';
 
 // Props cho hộp thoại thêm/sửa khuyến mãi & voucher.
 interface AdminPromotionFormModalProps {
   isOpen: boolean;
   editingPromotion: AdminPromotionRecord | null;
   movies: ShowtimeMovieOption[];
+  cinemas: ShowtimeCinemaOption[];
   isSubmitting: boolean;
   submitErrorMessage: string | null;
   onClose: () => void;
@@ -39,6 +41,10 @@ function toPromotionFormValues(promotion?: AdminPromotionRecord | null): Promoti
       endDate: today,
       maxUsage: '',
       isActive: true,
+      minOrderAmount: '',
+      maxDiscountAmount: '',
+      weekdays: [],
+      cinemaIds: [],
     };
   }
   return {
@@ -51,6 +57,10 @@ function toPromotionFormValues(promotion?: AdminPromotionRecord | null): Promoti
     endDate: promotion.endDate.slice(0, 10),
     maxUsage: promotion.maxUsage !== null ? String(promotion.maxUsage) : '',
     isActive: promotion.isActive,
+    minOrderAmount: promotion.minOrderAmount ? String(promotion.minOrderAmount) : '',
+    maxDiscountAmount: promotion.maxDiscountAmount ? String(promotion.maxDiscountAmount) : '',
+    weekdays: promotion.weekdays ?? [],
+    cinemaIds: promotion.cinemaIds ?? [],
   };
 }
 
@@ -59,6 +69,7 @@ export function AdminPromotionFormModal({
   isOpen,
   editingPromotion,
   movies,
+  cinemas,
   isSubmitting,
   submitErrorMessage,
   onClose,
@@ -66,16 +77,11 @@ export function AdminPromotionFormModal({
 }: AdminPromotionFormModalProps) {
   const isEditMode = editingPromotion !== null;
 
-  const {
-    register,
-    handleSubmit,
-    reset,
-    control,
-    formState: { errors },
-  } = useForm<PromotionFormValues>({
+  const form = useForm<PromotionFormValues>({
     resolver: zodResolver(promotionFormSchema),
     defaultValues: toPromotionFormValues(editingPromotion),
   });
+  const { register, handleSubmit, reset, control, formState: { errors } } = form;
 
   useEffect(() => {
     if (!isOpen) return;
@@ -200,6 +206,8 @@ export function AdminPromotionFormModal({
               </label>
             </div>
           </div>
+
+          <PromotionConditionFields form={form} cinemas={cinemas} isPercentage={discountType === 'PERCENTAGE'} />
 
           <div>
             <label

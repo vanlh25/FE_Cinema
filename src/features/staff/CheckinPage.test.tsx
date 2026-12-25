@@ -79,3 +79,18 @@ it('tìm theo số điện thoại thì chọn đơn rồi mới soát', async (
   expect(await screen.findByText('Đơn BK-A')).toBeInTheDocument();
   expect(vi.mocked(lookupTicket).mock.calls.map(([code]) => code)).toEqual(['0901234567', 'BK-A']);
 });
+
+it('vé học sinh phải xác nhận đã xem thẻ', async () => {
+  const ticket = {
+    id: 1, bookingId: 1, qrCode: 'TKT-TEST', status: 'ACTIVE' as const, isCheckedIn: false, price: 10, audienceType: 'STUDENT' as const,
+  };
+  vi.mocked(lookupTicket).mockResolvedValue({ lookupType: 'TICKET', bookingCode: 'BK-TEST', bookingStatus: 'PAID', tickets: [ticket] });
+  vi.mocked(checkInTicket).mockResolvedValue({ ...ticket, isCheckedIn: true, status: 'USED' });
+  render(<QueryClientProvider client={new QueryClient()}><CheckinPage /></QueryClientProvider>);
+  fireEvent.change(screen.getByLabelText('Mã vé, mã đơn hoặc số điện thoại'), { target: { value: 'TKT-TEST' } });
+  fireEvent.click(screen.getByRole('button', { name: 'Tra cứu' }));
+  expect(await screen.findByText(/Kiểm tra thẻ học sinh, sinh viên/)).toBeInTheDocument();
+  expect(screen.queryByRole('button', { name: 'Xác nhận soát vé' })).not.toBeInTheDocument();
+  fireEvent.click(screen.getByRole('button', { name: 'Đã xem giấy tờ, cho vào' }));
+  await waitFor(() => expect(vi.mocked(checkInTicket).mock.calls[0]?.[0]).toEqual({ code: 'TKT-TEST', isIdChecked: true }));
+});

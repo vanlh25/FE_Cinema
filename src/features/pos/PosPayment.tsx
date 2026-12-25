@@ -4,7 +4,7 @@ import {
   formatCurrencyVnd,
   formatVietnamDateTime,
 } from '../../core/utils/formatters';
-import { seatLabel } from '../account/services/ticketHistoryApi';
+import { discountedAudience, seatLabel } from '../account/services/ticketHistoryApi';
 import { TicketQr } from '../account/components/TicketQr';
 import { payCash, readStaffOrder } from './posApi';
 
@@ -106,11 +106,18 @@ export function PosPayment({
               ticket.qrCode &&
               ticket.status === 'ACTIVE' &&
               !ticket.isCheckedIn ? (
-                <TicketQr
-                  key={ticket.id}
-                  code={ticket.qrCode}
-                  seat={seatLabel(ticket.seat)}
-                />
+                <div key={ticket.id} className="space-y-1">
+                  {/* In kèm loại vé để người soát vé biết cần xem thẻ. */}
+                  <p className="font-semibold">
+                    Ghế {seatLabel(ticket.seat)}
+                    {discountedAudience(ticket) &&
+                      ' · ' + discountedAudience(ticket)}
+                  </p>
+                  <TicketQr
+                    code={ticket.qrCode}
+                    seat={seatLabel(ticket.seat)}
+                  />
+                </div>
               ) : (
                 <p key={ticket.id}>
                   Vé ghế {seatLabel(ticket.seat)} không còn hiệu lực.

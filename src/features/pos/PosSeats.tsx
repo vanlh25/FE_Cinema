@@ -1,6 +1,10 @@
 import { useCallback, useMemo, useRef, useState } from 'react';
 import { formatVietnamDateTime } from '../../core/utils/formatters';
+import { formatCurrencyVnd } from '../../core/utils/formatters';
 import { SeatMap } from '../booking/components/SeatMap';
+import { SeatPriceList } from '../booking/components/SeatPriceList';
+import { findSingleSeatGaps } from '../booking/services/seatGap';
+import { sumSeatPrices } from '../booking/services/seatPricing';
 import { BookingClock } from '../booking/components/BookingClock';
 import type { BookingSeatsState } from '../booking/hooks/useBookingSeats';
 import { releaseBookingSeats } from '../booking/services/bookingApi';
@@ -114,6 +118,9 @@ export function PosSeats({
     showtime.pricePerSeat !== null &&
     (showtime.status === 'ACTIVE' || showtime.status === 'SCHEDULED') &&
     Date.parse(showtime.publicStartTime) > Date.now();
+  // Tại quầy chỉ nhắc, nhân viên vẫn bán được khi khách có lý do.
+  const gaps = held.length ? [] : findSingleSeatGaps(showtime.seats, unavailable, picked);
+  const seatIds = held.length ? held : picked;
   return (
     <section className="space-y-4">
       <div className="flex flex-wrap justify-between gap-3">
@@ -141,6 +148,19 @@ export function PosSeats({
           isLocked={isWorking || held.length > 0}
           onToggle={toggleSeat}
         />
+      )}
+      {isOpen && (
+        <div className="max-w-sm space-y-2 rounded-xl border border-app-border bg-app-surface p-4">
+          <SeatPriceList prices={showtime.seatPrices} />
+          <p className="flex justify-between gap-3 border-t border-app-border pt-2">
+            Tạm tính {seatIds.length} ghế <strong className="font-mono font-tabular">{formatCurrencyVnd(sumSeatPrices(showtime, seatIds))}</strong>
+          </p>
+        </div>
+      )}
+      {gaps.length > 0 && (
+        <p role="status" className="rounded-lg bg-surface-warning-bg px-3 py-2 text-sm text-surface-warning-text">
+          Ghế {gaps.join(', ')} sẽ bị để trống một mình. Nên gợi ý khách chọn sát vào, bạn vẫn bán được nếu cần.
+        </p>
       )}
       <p>
         {state.isConnected

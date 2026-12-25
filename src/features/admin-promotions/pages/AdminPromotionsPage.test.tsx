@@ -30,6 +30,10 @@ vi.mock('../../admin-showtimes/services/adminShowtimesService', async (importOri
   return {
     ...actual,
     fetchShowtimeMovieOptions: vi.fn(),
+    fetchShowtimeCinemaOptions: vi.fn().mockResolvedValue([
+      { id: 3, name: 'Rạp A', status: 'ACTIVE' },
+      { id: 4, name: 'Rạp B', status: 'ACTIVE' },
+    ]),
   };
 });
 
@@ -146,5 +150,31 @@ describe('AdminPromotionsPage (P6.09)', () => {
         ),
       ).toBeInTheDocument();
     });
+  });
+
+  it('gửi điều kiện áp dụng và hiện điều kiện trong danh sách', async () => {
+    fetchPromotionsMock.mockResolvedValue({
+      promotions: [{
+        id: 12, code: 'CUOITUAN', description: null, discountType: 'PERCENTAGE', discountValue: 15, movieId: null,
+        startDate: '2026-12-01', endDate: '2026-12-31', maxUsage: null, usedCount: 0, isActive: true,
+        minOrderAmount: 150_000, maxDiscountAmount: 40_000, weekdays: [6, 7], cinemaIds: [3],
+      }],
+      pagination: { page: 1, pageSize: 10, totalItems: 1, totalPages: 1 },
+    });
+    createPromotionMock.mockRejectedValueOnce(new AppApiError('Mã khuyến mãi đã tồn tại', 409, 'PROMOTION_CODE_EXISTS'));
+    const { user } = renderPage();
+    expect(await screen.findByText('Suất chiếu T7, CN')).toBeInTheDocument();
+    expect(screen.getByText(/Đơn từ 150\.000/)).toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: 'Tạo mã khuyến mãi' }));
+    const dialog = screen.getByRole('dialog');
+    await user.type(within(dialog).getByLabelText('Mã khuyến mãi'), 'moi');
+    await user.type(within(dialog).getByLabelText('Đơn tối thiểu (đồng)'), '200000');
+    await user.click(within(dialog).getByRole('checkbox', { name: 'T3' }));
+    await user.click(await within(dialog).findByRole('checkbox', { name: 'Rạp B' }));
+    await user.click(within(dialog).getByRole('button', { name: 'Tạo mã khuyến mãi' }));
+    await waitFor(() => expect(createPromotionMock).toHaveBeenLastCalledWith(
+      expect.objectContaining({ minOrderAmount: '200000', maxDiscountAmount: '', weekdays: [2], cinemaIds: [4] }),
+    ));
   });
 });

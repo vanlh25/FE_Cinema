@@ -30,8 +30,10 @@ export interface PublicShowtime {
   publicStartTime: string;
   // Giờ phim kết thúc, không tính thời gian dọn phòng.
   movieEndTime: string;
-  // Giá một ghế, trống khi rạp chưa công bố.
+  // Giá người lớn của ghế rẻ nhất, trống khi rạp chưa công bố.
   price: number | null;
+  // Giá người lớn của ghế đắt nhất, dùng để biết phòng có nhiều mức giá.
+  maxPrice?: number | null;
   // Số ghế còn mua được lúc tải lịch.
   seatsLeft: number;
   // Phụ đề, lồng tiếng hoặc nguyên bản.

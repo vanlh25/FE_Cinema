@@ -1,3 +1,4 @@
+import type { AudienceType, SeatType } from '../../../core/types/seat.types';
 import type { AgeRating } from '../../../shared/utils/ageRating';
 
 // Các giới hạn của HoldSeatsDto/CreateBookingDto.
@@ -13,6 +14,18 @@ export interface BookingSeat {
   status: 'available' | 'booked' | 'selected';
   isCouple: boolean;
   isMaintenance: boolean;
+  seatType: SeatType;
+  // Ô trên lưới sơ đồ, đếm từ 1; ô trống là lối đi.
+  gridRow: number;
+  gridColumn: number;
+}
+
+// Giá của một loại ghế theo từng loại vé; null là không bán loại vé đó.
+export interface SeatTypePrice {
+  seatType: SeatType;
+  adult: number;
+  student: number | null;
+  child: number | null;
 }
 
 // Chỉ dùng trường cần thiết để dựng sơ đồ và tạm tính tiền vé.
@@ -27,6 +40,8 @@ export interface BookingShowtime {
   seats: BookingSeat[];
   // Trống khi quản lý chưa cài giá cho loại phòng và ngày này.
   pricePerSeat: number | string | null;
+  // Rỗng khi chưa cài giá.
+  seatPrices: SeatTypePrice[];
   // Suất bán trước ngày khởi chiếu của phim.
   isEarlyScreening?: boolean;
 }
@@ -76,10 +91,17 @@ export interface BookingDiscounts {
   redeemConcessionId?: number;
 }
 
+// Loại vé khác người lớn của một ghế.
+export interface SeatAudience {
+  seatId: number;
+  audienceType: AudienceType;
+}
+
 // Dữ liệu duy nhất client gửi khi xác nhận đơn.
 export interface CreateBookingRequest extends BookingDiscounts {
   showtimeId: number;
   seatIds: number[];
+  audiences?: SeatAudience[];
   concessions: ConcessionLine[];
   // Chỉ gửi khi người mua không đăng nhập.
   guest?: GuestInfo;

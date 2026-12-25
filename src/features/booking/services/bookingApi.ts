@@ -54,9 +54,17 @@ export async function claimGuestHold(showtimeId: number) {
   return unwrapApiData(data);
 }
 
-/** Kiểm tra mã cho đúng phim trước khi tạo đơn. */
-export async function checkBookingPromotion(code: string, movieId: number) {
-  const { data } = await httpClient.post<IApiResponse<CheckedPromotion>>('/promotions/check-promotion', { code, movieId });
+// Suất chiếu và giá trị đơn để máy chủ kiểm tra đủ điều kiện của mã.
+interface PromotionCheck {
+  code: string;
+  movieId: number;
+  showtimeId: number;
+  orderAmount?: number;
+}
+
+/** Kiểm tra mã cho đúng phim, rạp, ngày chiếu và giá trị đơn trước khi tạo đơn. */
+export async function checkBookingPromotion(check: PromotionCheck) {
+  const { data } = await httpClient.post<IApiResponse<CheckedPromotion>>('/promotions/check-promotion', check);
   return unwrapApiData(data);
 }
 

@@ -12,6 +12,7 @@ import { AdminRoomActionModal } from '../components/AdminRoomActionModal';
 import { AdminRoomFormModal } from '../components/AdminRoomFormModal';
 import { AdminRoomList } from '../components/AdminRoomList';
 import { AdminRoomSeatMap } from '../components/AdminRoomSeatMap';
+import { AdminSeatLayoutEditor } from '../components/AdminSeatLayoutEditor';
 import { AdminSeatStatusModal } from '../components/AdminSeatStatusModal';
 import { useAdminRooms } from '../hooks/useAdminRooms';
 import {
@@ -59,6 +60,10 @@ function AdminCinemaRoomsContent({ cinemaId }: { cinemaId: number }) {
     openSeatModal,
     closeSeatModal,
     impactQuestion,
+    isEditingLayout,
+    openLayoutEditor,
+    closeLayoutEditor,
+    finishLayoutEdit,
   } = useAdminRooms(cinemaId);
 
   if (cinemaQuery.isPending) {
@@ -144,36 +149,46 @@ function AdminCinemaRoomsContent({ cinemaId }: { cinemaId: number }) {
         </div>
       )}
 
-      {/* Bố cục 2 cột (danh sách phòng + sơ đồ ghế) có min-w-0 chống tràn ngang */}
-      <div className="grid min-w-0 items-start gap-5 lg:grid-cols-[minmax(0,360px)_minmax(0,1fr)]">
-        <div className="min-w-0">
-          <AdminRoomList
-            rooms={roomsQuery.data}
-            selectedRoomId={selectedRoom?.id ?? null}
-            isPending={roomsQuery.isPending}
-            isError={roomsQuery.isError}
-            error={roomsQuery.error}
-            onRetry={() => void roomsQuery.refetch()}
-            onSelectRoom={selectRoom}
-            onCreateClick={openCreateModal}
-            onEditClick={openEditModal}
-            onDeleteClick={openDeleteModal}
-          />
-        </div>
+      {/* Khi vẽ thì dùng cả chiều ngang vì sơ đồ rộng; lúc xem thì chia hai cột có min-w-0 chống tràn */}
+      {isEditingLayout && selectedRoom ? (
+        <AdminSeatLayoutEditor
+          key={selectedRoom.id}
+          room={selectedRoom}
+          onSaved={finishLayoutEdit}
+          onClose={closeLayoutEditor}
+        />
+      ) : (
+        <div className="grid min-w-0 items-start gap-5 lg:grid-cols-[minmax(0,360px)_minmax(0,1fr)]">
+          <div className="min-w-0">
+            <AdminRoomList
+              rooms={roomsQuery.data}
+              selectedRoomId={selectedRoom?.id ?? null}
+              isPending={roomsQuery.isPending}
+              isError={roomsQuery.isError}
+              error={roomsQuery.error}
+              onRetry={() => void roomsQuery.refetch()}
+              onSelectRoom={selectRoom}
+              onCreateClick={openCreateModal}
+              onEditClick={openEditModal}
+              onDeleteClick={openDeleteModal}
+            />
+          </div>
 
-        <div className="min-w-0">
-          <AdminRoomSeatMap
-            room={selectedRoom}
-            seats={seatsQuery.data}
-            isPending={Boolean(selectedRoom) && seatsQuery.isPending}
-            isError={seatsQuery.isError}
-            error={seatsQuery.error}
-            onRetry={() => void seatsQuery.refetch()}
-            onRegenerateClick={openRegenerateModal}
-            onSeatClick={openSeatModal}
-          />
+          <div className="min-w-0">
+            <AdminRoomSeatMap
+              room={selectedRoom}
+              onEditLayout={openLayoutEditor}
+              seats={seatsQuery.data}
+              isPending={Boolean(selectedRoom) && seatsQuery.isPending}
+              isError={seatsQuery.isError}
+              error={seatsQuery.error}
+              onRetry={() => void seatsQuery.refetch()}
+              onRegenerateClick={openRegenerateModal}
+              onSeatClick={openSeatModal}
+            />
+          </div>
         </div>
-      </div>
+      )}
 
       <AdminRoomFormModal
         isOpen={isFormOpen}

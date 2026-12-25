@@ -24,6 +24,8 @@ vi.mock('../services/adminCinemasService', async (importOriginal) => {
     deleteAdminRoom: vi.fn(),
     regenerateRoomSeats: vi.fn(),
     updateAdminSeatStatus: vi.fn(),
+    fetchRoomLayout: vi.fn(),
+    saveRoomLayout: vi.fn(),
   };
 });
 
@@ -111,8 +113,8 @@ describe('AdminCinemaRoomsPage (P6.04)', () => {
       },
     ]);
     fetchSeatsMock.mockResolvedValue([
-      { id: 1, roomId: 21, row: 'A', number: 1, label: 'A1', status: 'EMPTY' },
-      { id: 2, roomId: 21, row: 'A', number: 2, label: 'A2', status: 'MAINTENANCE' },
+      { id: 1, roomId: 21, row: 'A', number: 1, label: 'A1', status: 'EMPTY', seatType: 'COUPLE', gridRow: 1, gridColumn: 1 },
+      { id: 2, roomId: 21, row: 'A', number: 2, label: 'A2', status: 'MAINTENANCE', seatType: 'COUPLE', gridRow: 1, gridColumn: 3 },
     ]);
     updateRoomMock.mockRejectedValueOnce(
       new AppApiError(
@@ -134,7 +136,7 @@ describe('AdminCinemaRoomsPage (P6.04)', () => {
     // Kiểm tra tên rạp, sơ đồ ghế đôi và nút thao tác bảo trì trực tiếp từng ghế lẻ.
     expect(await screen.findByText('Phòng chiếu — CinePulse Quận 1')).toBeInTheDocument();
     expect(await screen.findByText('A1')).toBeInTheDocument();
-    expect(screen.getByText('Ghế đôi Sweetbox (rộng 2×)')).toBeInTheDocument();
+    expect(screen.getByText('Ghế đôi')).toBeInTheDocument();
     expect(
       screen.getByRole('button', { name: 'Ghế A2 đang bảo trì, nhấn để mở lại' }),
     ).toBeInTheDocument();
@@ -165,6 +167,9 @@ describe('AdminCinemaRoomsPage (P6.04)', () => {
       number: 2,
       label: 'A2',
       status: 'EMPTY',
+      seatType: 'COUPLE',
+      gridRow: 1,
+      gridColumn: 3,
     });
     await user.click(screen.getByRole('button', { name: 'Ghế A2 đang bảo trì, nhấn để mở lại' }));
     await user.click(screen.getByRole('button', { name: 'Mở lại ghế' }));
@@ -244,5 +249,42 @@ describe('AdminCinemaRoomsPage (P6.04)', () => {
       });
     });
     expect(await screen.findByText('Đã tạo phòng "Phòng IMAX 01" kèm 120 ghế.')).toBeInTheDocument();
+  });
+
+  it('vẽ thêm ghế VIP, bỏ qua ghế đang có khách và lưu sơ đồ', async () => {
+    fetchCinemaByIdMock.mockResolvedValue({
+      id: 7, name: 'CinePulse Quận 1', address: '1 Đường A', phone: null, email: null, city: null, imageUrl: null, status: 'ACTIVE',
+    });
+    fetchRoomsMock.mockResolvedValue([
+      { id: 21, cinemaId: 7, name: 'Phòng 1', totalSeats: 2, rows: 1, columns: 3, isCouple: false, roomType: 'STANDARD', status: 'ACTIVE' },
+    ]);
+    fetchSeatsMock.mockResolvedValue([]);
+    const seat = (number: number, gridColumn: number, isLocked: boolean) => ({
+      id: number, row: 'A', number, seatType: 'STANDARD' as const, gridRow: 1, gridColumn, isUsed: isLocked, isLocked,
+    });
+    const layout = {
+      roomId: 21, roomType: 'STANDARD' as const, allowedSeatTypes: ['STANDARD' as const, 'VIP' as const, 'COUPLE' as const],
+      seats: [seat(1, 1, true), seat(2, 3, false)],
+    };
+    vi.mocked(adminCinemasService.fetchRoomLayout).mockResolvedValue(layout);
+    vi.mocked(adminCinemasService.saveRoomLayout).mockResolvedValue(layout);
+
+    const user = renderCinemaRooms();
+    await user.click(await screen.findByRole('button', { name: 'Vẽ sơ đồ' }));
+    await user.click(await screen.findByRole('radio', { name: 'Ghế VIP' }));
+    // A1 đang có khách nên không đổi loại, ô trống giữa hàng thành ghế mới.
+    await user.click(screen.getByRole('button', { name: 'Ghế A1, ghế thường, đang có khách' }));
+    await user.click(screen.getByRole('button', { name: 'Ô trống hàng 1 cột 2' }));
+    await user.click(screen.getByRole('button', { name: 'Lưu sơ đồ' }));
+
+    await waitFor(() => expect(adminCinemasService.saveRoomLayout).toHaveBeenCalledTimes(1));
+    const saved = vi.mocked(adminCinemasService.saveRoomLayout).mock.calls[0];
+    expect(saved?.[0]).toBe(21);
+    expect(saved?.[1].map((item) => [item.id, item.row + item.number, item.seatType, item.gridColumn])).toEqual([
+      [1, 'A1', 'STANDARD', 1],
+      [undefined, 'A2', 'VIP', 2],
+      [2, 'A3', 'STANDARD', 3],
+    ]);
+    expect(await screen.findByText('Đã lưu sơ đồ ghế phòng "Phòng 1".')).toBeInTheDocument();
   });
 });

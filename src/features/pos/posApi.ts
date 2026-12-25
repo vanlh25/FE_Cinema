@@ -3,6 +3,7 @@ import type { IApiResponse } from '../../core/types/api.types';
 import type { AccountTicket } from '../account/services/ticketHistoryApi';
 import type {
   ConcessionLine,
+  SeatAudience,
   CreatedBooking,
   SeatReservation,
 } from '../booking/types/booking.types';
@@ -62,10 +63,11 @@ export async function createStaffOrder(
   seatIds: number[],
   concessions: ConcessionLine[],
   customerId?: number,
+  audiences?: SeatAudience[],
 ) {
   const { data } = await httpClient.post<IApiResponse<CreatedBooking>>(
     '/bookings/staff',
-    { showtimeId, seatIds, concessions, ...(customerId ? { customerId } : {}) },
+    { showtimeId, seatIds, audiences, concessions, ...(customerId ? { customerId } : {}) },
   );
   return unwrapApiData(data);
 }

@@ -30,7 +30,15 @@ export const INFO_PAGES = {
         paragraphs: [
           'Mỗi lần đặt tối đa 8 ghế. Ghế được giữ 5 phút để bạn chọn bắp nước và tạo đơn, sau đó bạn có 5 phút để thanh toán.',
           'Mỗi người chỉ có một đơn chờ thanh toán. Hãy thanh toán hoặc hủy đơn đó trước khi đặt đơn mới.',
-          'Giá vé phụ thuộc loại phòng và ngày chiếu. Số tiền cuối cùng hiện ở bước xác nhận đơn, trước khi bạn thanh toán.',
+          'Khi chọn ghế, bạn không được để trống một ghế lẻ giữa các ghế, sát tường hay sát lối đi. Nếu dãy đó chỉ còn cách chừa một ghế thì bạn vẫn đặt được.',
+          'Giá vé phụ thuộc loại phòng, loại ghế, ngày chiếu, giờ chiếu và định dạng 3D. Ngày lễ tính theo giá cuối tuần cộng phụ thu. Số tiền cuối cùng hiện ở bước xác nhận đơn, trước khi bạn thanh toán.',
+        ],
+      },
+      {
+        title: 'Vé học sinh, sinh viên và trẻ em',
+        paragraphs: [
+          'Vé học sinh, sinh viên dành cho người có thẻ còn hạn. Vé trẻ em dành cho người dưới 13 tuổi và không bán cho phim T13, T16, T18. Ghế đôi chỉ có một giá cho hai người.',
+          'Nhân viên kiểm tra thẻ hoặc giấy tờ có ngày sinh khi soát vé. Nếu không có giấy tờ phù hợp, vé này không dùng để vào phòng chiếu được và không được hoàn tiền.',
         ],
       },
       {
@@ -44,7 +52,8 @@ export const INFO_PAGES = {
         title: 'Mã ưu đãi và điểm',
         paragraphs: [
           'Mỗi mã ưu đãi dùng được một lần cho mỗi tài khoản và chỉ dùng được khi đăng nhập. Nếu đơn bị hủy hoặc hết hạn, bạn được dùng lại mã.',
-          'Bạn nhận điểm bằng 10% số tiền đã trả. Mỗi điểm trị giá 1 đồng và trả được tối đa 20% giá trị đơn.',
+          'Một số mã có điều kiện về đơn tối thiểu, mức giảm tối đa, ngày chiếu hoặc rạp. Đơn tối thiểu tính trên tổng tiền vé và bắp nước trước khi giảm.',
+          'Bạn nhận điểm bằng 10% số tiền đã trả. Mỗi điểm trị giá 1 đồng và trả được tối đa 20% giá trị đơn. Nếu mã ưu đãi đã giảm gần hết đơn, hệ thống chỉ trừ số điểm đủ cho phần còn lại.',
         ],
       },
     ],
@@ -139,6 +148,8 @@ export const FAQ_ITEMS = [
   { question: 'Vé của tôi nằm ở đâu?', answer: 'Trong mục Vé của tôi nếu bạn có tài khoản, và trong email vé. Mỗi ghế có một mã QR, bạn đưa mã này cho nhân viên khi vào rạp.' },
   { question: 'Tôi nên tới rạp lúc nào?', answer: 'Rạp bắt đầu soát vé trước giờ chiếu 60 phút.' },
   { question: 'Một lần đặt được bao nhiêu ghế?', answer: 'Tối đa 8 ghế. Ghế được giữ 5 phút trong lúc bạn hoàn tất đơn.' },
+  { question: 'Vì sao tôi không chọn được ghế tôi muốn?', answer: 'Lựa chọn của bạn đang để trống một ghế lẻ. Hãy chọn sát ghế bên cạnh, hoặc chừa từ hai ghế trở lên.' },
+  { question: 'Mua vé học sinh, sinh viên hoặc trẻ em thế nào?', answer: 'Bạn chọn loại vé cho từng ghế ở bước xác nhận đơn. Khi vào rạp, hãy mang thẻ học sinh, sinh viên hoặc giấy tờ có ngày sinh của trẻ dưới 13 tuổi.' },
   { question: 'Điểm tích lũy dùng thế nào?', answer: 'Bạn nhận điểm bằng 10% số tiền đã trả. Khi đặt vé, bạn dùng điểm để trừ tiền hoặc đổi bắp nước, tối đa 20% giá trị đơn.' },
   { question: 'Ký hiệu P, K, T13, T16, T18 nghĩa là gì?', answer: 'P là phim cho mọi lứa tuổi. K là người dưới 13 tuổi phải xem cùng cha mẹ hoặc người giám hộ. T13, T16, T18 là phim cho người từ đủ 13, 16, 18 tuổi.' },
 ] as const;

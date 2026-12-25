@@ -1,7 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { fetchShowtimeMovieOptions } from '../../admin-showtimes/services/adminShowtimesService';
+import { fetchShowtimeCinemaOptions, fetchShowtimeMovieOptions } from '../../admin-showtimes/services/adminShowtimesService';
 import {
   createAdminPromotion,
   deleteAdminPromotion,
@@ -42,6 +42,13 @@ export function useAdminPromotions() {
   const moviesQuery = useQuery({
     queryKey: ['admin-showtime-movie-options'],
     queryFn: ({ signal }) => fetchShowtimeMovieOptions(signal),
+    staleTime: 60_000,
+  });
+
+  // Danh mục rạp để chọn nơi áp dụng, dùng chung cache với trang suất chiếu.
+  const cinemasQuery = useQuery({
+    queryKey: ['admin-showtime-cinema-options'],
+    queryFn: ({ signal }) => fetchShowtimeCinemaOptions(signal),
     staleTime: 60_000,
   });
 
@@ -151,6 +158,7 @@ export function useAdminPromotions() {
   return {
     listQuery,
     movies: moviesQuery.data ?? [],
+    cinemas: cinemasQuery.data ?? [],
     isCorrectingPage,
     isFormOpen,
     editingPromotion,

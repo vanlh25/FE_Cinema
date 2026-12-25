@@ -135,16 +135,17 @@ export function AdminRoomFormModal({
             </label>
           </div>
 
-          {/* Tóm tắt cấu hình sơ đồ ghế cố định từ bảng room_type_configs */}
+          {/* Phòng mới bắt đầu từ sơ đồ mẫu, quản lý vẽ lại sau */}
           <div className="rounded-lg border border-app-border bg-app-bg p-3.5 text-xs">
             <div className="flex items-center gap-2 font-semibold text-app-text">
               <Grid3X3 className="h-4 w-4 text-brand" strokeWidth={1.75} aria-hidden="true" />
-              <span>Cấu hình sơ đồ chuẩn ({ROOM_TYPE_LABELS[watchedRoomType]})</span>
+              <span>Sơ đồ ban đầu ({ROOM_TYPE_LABELS[watchedRoomType]})</span>
             </div>
             <p className="mt-1.5 font-mono tabular-nums text-app-secondary">
               {preset.rows} hàng × {preset.columns} cột = {preset.totalSeats} ghế
-              {preset.isCouple ? ' · Ghế đôi Sweetbox' : ' · Ghế đơn'}
+              {preset.isCouple && ' đôi'}
             </p>
+            <p className="mt-1 text-app-secondary">Sau khi tạo, bạn vẽ lại được loại ghế và lối đi ở phần sơ đồ ghế.</p>
           </div>
 
           {isChangingRoomType && (

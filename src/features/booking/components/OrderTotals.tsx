@@ -6,13 +6,15 @@ import type { BookingQuote } from '../types/booking.types';
 interface OrderTotalsProps {
   quote: BookingQuote | undefined;
   seatCount: number;
+  // Số điểm khách nhập, để giải thích khi chỉ dùng hết một phần.
+  requestedPoints: number;
   isCurrent: boolean;
   error: Error | null;
   onRetry: () => void;
 }
 
 /** Bảng tiền trước khi tạo đơn: từng khoản, phần được giảm và số phải trả. */
-export function OrderTotals({ quote, seatCount, isCurrent, error, onRetry }: OrderTotalsProps) {
+export function OrderTotals({ quote, seatCount, requestedPoints, isCurrent, error, onRetry }: OrderTotalsProps) {
   // Lỗi như mã đã dùng hoặc thiếu điểm phải hiện thay cho số tiền cũ.
   if (error) {
     return (
@@ -42,6 +44,13 @@ export function OrderTotals({ quote, seatCount, isCurrent, error, onRetry }: Ord
         <dt className="font-semibold">Tổng phải trả</dt>
         <dd className="font-mono text-xl font-bold font-tabular">{formatCurrencyVnd(quote.totalAmount)}</dd>
       </div>
+      {/* Mã đã giảm gần hết hoặc chạm trần 20% thì phần điểm dư được giữ lại. */}
+      {isCurrent && requestedPoints > quote.pointsUsed && (
+        <div className="text-app-secondary">
+          <dt className="sr-only">Ghi chú điểm</dt>
+          <dd>Đơn này chỉ dùng được {quote.pointsUsed.toLocaleString('vi-VN')} điểm, số còn lại vẫn ở trong tài khoản của bạn.</dd>
+        </div>
+      )}
     </dl>
   );
 }

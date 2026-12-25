@@ -33,7 +33,11 @@ export function ShowtimeSlot({ showtime }: { showtime: PublicShowtime }) {
         <span className="text-xs">{reason}</span>
       ) : (
         <span className="flex flex-wrap items-center gap-x-2 text-xs text-app-secondary">
-          <span className="font-mono font-tabular font-semibold text-app-text">{formatCurrencyVnd(showtime.price ?? 0)}</span>
+          <span className="font-semibold text-app-text">
+            {/* Phòng có nhiều loại ghế thì đây là giá thấp nhất. */}
+            {(showtime.maxPrice ?? 0) > (showtime.price ?? 0) && 'Từ '}
+            <span className="font-mono font-tabular">{formatCurrencyVnd(showtime.price ?? 0)}</span>
+          </span>
           <span className={cn(showtime.seatsLeft <= FEW_SEATS_THRESHOLD && 'font-semibold text-surface-warning-text')}>Còn {showtime.seatsLeft} ghế</span>
         </span>
       )}

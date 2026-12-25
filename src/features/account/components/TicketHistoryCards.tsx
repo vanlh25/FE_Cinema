@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom';
 import { formatCurrencyVnd, formatVietnamDateTime } from '../../../core/utils/formatters';
 import { Badge } from '../../../shared/components/Badge';
-import { seatLabel, type AccountBooking, type AccountTicket, type TicketShowtime } from '../services/ticketHistoryApi';
+import { discountedAudience, seatLabel, type AccountBooking, type AccountTicket, type TicketShowtime } from '../services/ticketHistoryApi';
 
 /** Nhãn trạng thái dùng chung cho danh sách và chi tiết mỗi vé. */
 export function TicketBadge({ ticket }: { ticket: AccountTicket }) {
@@ -32,7 +32,7 @@ export function TicketCard({ ticket }: { ticket: AccountTicket }) {
       <div className="min-w-0 space-y-1">
         <h2 className="break-words font-semibold">{ticket.showtime?.movie?.title ?? 'Vé xem phim'}</h2>
         <ShowtimeCaption showtime={ticket.showtime} />
-        <p className="text-sm">Ghế <strong>{seatLabel(ticket.seat)}</strong></p>
+        <p className="text-sm">Ghế <strong>{seatLabel(ticket.seat)}</strong>{discountedAudience(ticket) && ' · ' + discountedAudience(ticket)}</p>
       </div>
       <div className="flex flex-wrap items-center gap-3 sm:justify-end">
         <TicketBadge ticket={ticket} />

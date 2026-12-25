@@ -3,10 +3,13 @@ import { useRef, useState } from 'react';
 import { AppApiError } from '../../core/types/api.types';
 import { formatCurrencyVnd } from '../../core/utils/formatters';
 import { getConcessions } from '../booking/services/bookingApi';
+import { TicketTypeSection } from '../booking/components/TicketTypeSection';
+import { sumSeatPrices, toSeatAudiences, type AudienceBySeat } from '../booking/services/seatPricing';
 import { BookingClock } from '../booking/components/BookingClock';
 import {
   MAX_CONCESSION_LINES,
   MAX_CONCESSION_QUANTITY,
+  type BookingShowtime,
   type ConcessionLine,
   type SeatReservation,
 } from '../booking/types/booking.types';
@@ -14,7 +17,7 @@ import { createStaffOrder, searchCustomers, type PosCustomer } from './posApi';
 
 /** Khách vãng lai là mặc định; tổng cuối luôn do backend xác nhận. */
 export function PosOrderForm({
-  showtimeId,
+  showtime,
   hold,
   pendingKey,
   onBack,
@@ -22,7 +25,7 @@ export function PosOrderForm({
   onStartCreate,
   onFinishCreate,
 }: {
-  showtimeId: number;
+  showtime: BookingShowtime;
   hold: SeatReservation;
   pendingKey: string;
   onBack: () => void;
@@ -34,6 +37,8 @@ export function PosOrderForm({
   const [customers, setCustomers] = useState<PosCustomer[]>([]);
   const [customer, setCustomer] = useState<PosCustomer | null>(null);
   const [cart, setCart] = useState<ConcessionLine[]>([]);
+  // Loại vé theo ghế; nhân viên xem thẻ của khách rồi mới chọn vé giảm giá.
+  const [audiences, setAudiences] = useState<AudienceBySeat>({});
   const [message, setMessage] = useState('');
   const [isWorking, setIsWorking] = useState(false);
   const [isUnknown, setIsUnknown] = useState(
@@ -90,10 +95,11 @@ export function PosOrderForm({
     onStartCreate();
     try {
       const order = await createStaffOrder(
-        showtimeId,
+        showtime.id,
         hold.seatIds,
         cart,
         customer?.id,
+        toSeatAudiences(hold.seatIds, audiences),
       );
       sessionStorage.setItem(pendingKey, String(order.id));
       onCreated(order.id);
@@ -134,6 +140,21 @@ export function PosOrderForm({
   return (
     <div className="space-y-5">
       {hold.expiredAt && <BookingClock expiredAt={hold.expiredAt} />}
+      <TicketTypeSection
+        showtime={showtime}
+        seatIds={hold.seatIds}
+        audiences={audiences}
+        isDisabled={isWorking || isUnknown}
+        onChange={(seatId, audience) =>
+          setAudiences((current) => ({ ...current, [seatId]: audience }))
+        }
+      />
+      <p className="flex flex-wrap justify-between gap-3 rounded-xl border border-app-border bg-app-surface px-5 py-3">
+        Tiền vé{' '}
+        <strong className="font-mono font-tabular">
+          {formatCurrencyVnd(sumSeatPrices(showtime, hold.seatIds, audiences))}
+        </strong>
+      </p>
       <section className="space-y-3 rounded-xl border border-app-border bg-app-surface p-5">
         <h2 className="text-lg font-semibold">Khách hàng</h2>
         <p>Không chọn khách để bán vé vãng lai.</p>

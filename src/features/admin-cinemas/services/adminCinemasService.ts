@@ -1,5 +1,6 @@
 import { httpClient, unwrapApiData } from '../../../core/api/httpClient';
 import { AppApiError, type IApiResponse } from '../../../core/types/api.types';
+import type { LayoutSeat, RoomLayout } from '../types/seatLayout.types';
 import type {
   AdminCinema,
   AdminRoom,
@@ -229,5 +230,20 @@ export async function updateAdminSeatStatus(
     { status },
   );
   // Trả về bản ghi ghế sau khi máy chủ cập nhật thành công.
+  return unwrapApiData(response.data);
+}
+
+/** Sơ đồ để vẽ, kèm ghế nào đang có khách. */
+export async function fetchRoomLayout(roomId: number, signal: AbortSignal): Promise<RoomLayout> {
+  const response = await httpClient.get<IApiResponse<RoomLayout>>(`/cinemas/rooms/${roomId}/layout`, { signal });
+  return unwrapApiData(response.data);
+}
+
+/** Lưu toàn bộ sơ đồ; ghế không có trong danh sách sẽ bị gỡ khỏi phòng. */
+export async function saveRoomLayout(roomId: number, seats: readonly LayoutSeat[]): Promise<RoomLayout> {
+  const response = await httpClient.put<IApiResponse<RoomLayout>>(`/cinemas/rooms/${roomId}/layout`, {
+    // Chỉ gửi phần máy chủ cần, hai cờ khóa do máy chủ tự kiểm tra lại.
+    seats: seats.map(({ id, row, number, seatType, gridRow, gridColumn }) => ({ id, row, number, seatType, gridRow, gridColumn })),
+  });
   return unwrapApiData(response.data);
 }

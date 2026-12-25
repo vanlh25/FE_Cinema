@@ -1,3 +1,4 @@
+import type { AudienceType } from '../../../core/types/seat.types';
 import type { IPaginationMeta } from '../../../core/types/api.types';
 import type { BookingRefund, ScheduleChange, RefundMethod } from '../../booking/services/refund';
 import type { BadgeVariant } from '../../../shared/components/Badge';
@@ -24,6 +25,7 @@ export interface AdminBookingTicket {
   qrCode: string;
   price: number;
   status: AdminTicketStatus;
+  audienceType?: AudienceType;
   checkedInAt?: string | null;
   seat?: AdminBookingSeat | null;
 }

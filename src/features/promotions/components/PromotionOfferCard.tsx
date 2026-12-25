@@ -2,6 +2,7 @@ import { Calendar, Check, Copy, Film, Tag, Ticket } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { formatCurrencyVnd } from '../../../core/utils/formatters';
+import { describePromotionConditions } from '../../../shared/utils/promotionConditions';
 import { Badge } from '../../../shared/components/Badge';
 import { Button } from '../../../shared/components/Button';
 import {
@@ -34,6 +35,9 @@ export function PromotionOfferCard({ promotion }: PromotionOfferCardProps) {
     promotion.discountType === 'PERCENTAGE'
       ? `Giảm ${promotion.discountValue}%`
       : `Giảm ${formatCurrencyVnd(promotion.discountValue)}`;
+
+  // Điều kiện hiện ngay trên thẻ để khách không bị từ chối bất ngờ lúc đặt.
+  const conditions = describePromotionConditions(promotion, promotion.cinemaNames);
 
   // Xác định đường dẫn đặt vé trực tiếp theo phạm vi áp dụng của mã ưu đãi.
   const bookingTargetHref = promotion.movie ? `/movies/${promotion.movie.id}` : '/showtimes';
@@ -92,6 +96,11 @@ export function PromotionOfferCard({ promotion }: PromotionOfferCardProps) {
               </span>
             )}
           </div>
+          {conditions.length > 0 && (
+            <ul aria-label="Điều kiện áp dụng" className="space-y-0.5 text-xs text-app-secondary">
+              {conditions.map((line) => <li key={line} className="break-words">{line}</li>)}
+            </ul>
+          )}
         </div>
       </div>
 

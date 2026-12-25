@@ -35,3 +35,23 @@ export interface ISeatUpdateEvent {
   // Tập hợp gộp toàn bộ ID ghế không còn trống
   allUnavailableSeatIds: number[];
 }
+
+// Loại ghế máy chủ trả về, trùng giá trị với ESeatCategory
+export type SeatType = `${ESeatCategory}`;
+
+// Tên loại ghế hiện cho người dùng
+export const SEAT_TYPE_LABELS: Record<SeatType, string> = {
+  STANDARD: 'Ghế thường',
+  VIP: 'Ghế VIP',
+  COUPLE: 'Ghế đôi',
+};
+
+// Đối tượng của từng vé, quyết định mức giảm và việc kiểm tra giấy tờ
+export type AudienceType = 'ADULT' | 'STUDENT' | 'CHILD';
+
+// Tên loại vé hiện cho người dùng
+export const AUDIENCE_LABELS: Record<AudienceType, string> = {
+  ADULT: 'Người lớn',
+  STUDENT: 'Học sinh, sinh viên',
+  CHILD: 'Trẻ em',
+};

@@ -24,38 +24,38 @@ export function ShiftTable({ shifts, pagination, onPageChange, onClose }: ShiftT
   return (
     <div className="min-w-0 overflow-hidden rounded-xl border border-app-border bg-app-surface">
       <div className="overflow-x-auto">
-        <table className="w-full min-w-[860px] text-left text-sm">
+        <table className="w-full min-w-[700px] text-left text-sm">
           <thead>
             <tr className="border-b border-app-border bg-app-subtle text-xs font-semibold text-app-secondary">
-              <th className="px-4 py-3">Nhân viên</th>
-              <th className="px-4 py-3">Thời gian</th>
-              <th className="px-4 py-3 text-right">Tiền mặt</th>
-              <th className="px-4 py-3 text-right">Chuyển khoản</th>
-              <th className="px-4 py-3 text-right">Thẻ</th>
-              <th className="px-4 py-3">Kết quả</th>
+              <th className="px-3 py-3">Nhân viên</th>
+              <th className="px-3 py-3">Thời gian</th>
+              <th className="px-3 py-3 text-right">Tiền mặt</th>
+              <th className="px-3 py-3 text-right">Chuyển khoản</th>
+              <th className="px-3 py-3 text-right">Thẻ</th>
+              <th className="px-3 py-3">Kết quả</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-app-border align-top">
             {shifts.map((shift) => (
               <tr key={shift.id}>
-                <td className="px-4 py-3">
+                <td className="px-3 py-3">
                   <p className="font-semibold">{shift.staffName}</p>
                   <p className="mt-0.5 text-xs text-app-secondary">{shift.cinemaName}</p>
                 </td>
-                <td className="px-4 py-3">
+                <td className="px-3 py-3">
                   <p className="whitespace-nowrap">{formatVietnamDateTime(shift.openedAt)}</p>
                   <p className="mt-0.5 whitespace-nowrap text-xs text-app-secondary">{shift.closedAt ? 'Chốt ' + formatVietnamDateTime(shift.closedAt) : shift.orderCount + ' đơn'}</p>
                 </td>
-                <td className="px-4 py-3 text-right">
+                <td className="px-3 py-3 text-right">
                   <p className="whitespace-nowrap font-mono font-tabular">{formatCurrencyVnd(shift.cashTotal)}</p>
                   <p className="mt-0.5 whitespace-nowrap text-xs text-app-secondary">Đầu ca {formatCurrencyVnd(shift.openingCash)}</p>
                 </td>
-                <td className="whitespace-nowrap px-4 py-3 text-right font-mono font-tabular">{formatCurrencyVnd(shift.transferTotal)}</td>
-                <td className="whitespace-nowrap px-4 py-3 text-right font-mono font-tabular">{formatCurrencyVnd(shift.cardTotal)}</td>
-                <td className="px-4 py-3">
+                <td className="whitespace-nowrap px-3 py-3 text-right font-mono font-tabular">{formatCurrencyVnd(shift.transferTotal)}</td>
+                <td className="whitespace-nowrap px-3 py-3 text-right font-mono font-tabular">{formatCurrencyVnd(shift.cardTotal)}</td>
+                <td className="px-3 py-3">
                   {shift.difference === null ? (
                     // Ca đang mở: nhân viên chốt ca của mình, quản lý chốt giúp khi cần.
-                    <div className="flex flex-wrap items-center gap-2">
+                    <div className="flex flex-col items-start gap-2">
                       <Badge variant="info">Đang mở</Badge>
                       <Button size="sm" variant="outline" aria-label={'Chốt ca của ' + shift.staffName} onClick={() => onClose(shift)}>Chốt ca</Button>
                     </div>

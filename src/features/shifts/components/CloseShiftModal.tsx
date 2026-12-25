@@ -44,7 +44,7 @@ export function CloseShiftModal({ shift, onClose, onClosed }: CloseShiftModalPro
     // Không đóng giữa chừng khi đang lưu.
     <Modal isOpen onClose={() => { if (!close.isPending) onClose(); }} size="md">
       <Modal.Header title="Chốt ca bán vé" description={`${shift.staffName} · ${shift.cinemaName}`} />
-      <form noValidate onSubmit={submit}>
+      <form noValidate onSubmit={submit} className="flex min-h-0 flex-1 flex-col">
         <Modal.Body className="space-y-4">
           <ShiftTotals shift={shift} />
           <Input label="Tiền mặt đếm được (đ)" inputMode="numeric" value={cash} onChange={(event) => setCash(formatMoneyInput(event.target.value))} />

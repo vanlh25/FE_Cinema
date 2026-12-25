@@ -45,7 +45,7 @@ function StockForm({ product, stocks, onClose, onSaved }: AdminConcessionStockMo
   }
 
   return (
-    <form noValidate onSubmit={submit}>
+    <form noValidate onSubmit={submit} className="flex min-h-0 flex-1 flex-col">
       <Modal.Body className="space-y-3">
         <p className="text-sm text-app-secondary">Nhập số lượng thêm vào. Muốn giảm thì thêm dấu trừ phía trước, ví dụ -5.</p>
         <ul className="divide-y divide-app-border">

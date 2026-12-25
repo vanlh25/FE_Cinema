@@ -115,7 +115,7 @@ export function AdminConcessionTable({
   return (
     <div className="min-w-0 overflow-hidden rounded-xl border border-app-border bg-app-surface">
       <div className="overflow-x-auto">
-        <table className="w-full min-w-[880px] border-collapse text-left text-sm">
+        <table className="w-full min-w-[760px] border-collapse text-left text-sm">
           <thead>
             <tr className="border-b border-app-border bg-app-subtle text-xs font-semibold text-app-secondary">
               <th className="px-4 py-3">Sản phẩm / Combo</th>
@@ -160,6 +160,18 @@ export function AdminConcessionTable({
                         <Badge variant="warning">Sắp hết</Badge>
                       ) : null}
                     </div>
+                    {/* Nhập kho nằm ngay dưới số tồn để không làm chật cột thao tác. */}
+                    <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        className="mt-1.5"
+                        aria-label={`Nhập kho ${product.name}`}
+                        leftIcon={<Boxes className="h-3.5 w-3.5" strokeWidth={1.75} />}
+                        onClick={() => onStock(product)}
+                      >
+                        Nhập kho
+                      </Button>
                   </td>
 
                   <td className="px-4 py-3">
@@ -170,16 +182,6 @@ export function AdminConcessionTable({
 
                   <td className="px-4 py-3 text-right">
                     <div className="inline-flex items-center justify-end gap-1.5">
-                      <Button
-                        type="button"
-                        variant="outline"
-                        size="sm"
-                        aria-label={`Nhập kho ${product.name}`}
-                        leftIcon={<Boxes className="h-3.5 w-3.5" strokeWidth={1.75} />}
-                        onClick={() => onStock(product)}
-                      >
-                        Nhập kho
-                      </Button>
                       <Button
                         type="button"
                         variant="outline"

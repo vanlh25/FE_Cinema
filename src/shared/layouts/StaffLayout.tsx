@@ -108,7 +108,7 @@ export function StaffLayout() {
           {/* Thông tin ca làm việc của nhân viên và nút đăng xuất */}
           <div className="flex items-center gap-3">
             {user && (
-              <div className="hidden text-right sm:block">
+              <div className="hidden text-right xl:block">
                 <p className="text-sm font-medium leading-tight text-app-text">
                   {user.fullName}
                 </p>

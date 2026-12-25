@@ -11,6 +11,7 @@ import { getConcessions } from '../services/bookingApi';
 import { areConcessionsAvailable, readCart, writeCart } from '../services/bookingDraft';
 import { bookingHref } from '../services/bookingRoutes';
 import { MAX_CONCESSION_LINES, MAX_CONCESSION_QUANTITY, type ConcessionLine, type ConcessionProduct } from '../types/booking.types';
+import { resizeImage } from '../../../shared/utils/imageUrl';
 
 /** Chọn số lượng và lưu giỏ tạm; không tạo đơn hoặc giữ hàng ở bước này. */
 export function ConcessionSelection({ scope, holdKey, showtimeId, cinemaId }: { scope: string; holdKey: string; showtimeId: number; cinemaId: number }) {
@@ -52,7 +53,7 @@ export function ConcessionSelection({ scope, holdKey, showtimeId, cinemaId }: { 
             return (
               <li key={product.id} className="flex min-w-0 flex-wrap items-center gap-3 rounded-xl border border-app-border bg-app-surface p-4">
                 <div className="flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-app-subtle text-app-muted">
-                  {product.imageUrl ? <img src={product.imageUrl} loading="lazy" alt="" className="h-full w-full object-cover" /> : <Popcorn aria-hidden="true" strokeWidth={1.75} />}
+                  {product.imageUrl ? <img src={resizeImage(product.imageUrl, 320)} loading="lazy" alt="" className="h-full w-full object-cover" /> : <Popcorn aria-hidden="true" strokeWidth={1.75} />}
                 </div>
                 <div className="min-w-0 flex-1">
                   <h3 className="break-words text-sm font-semibold">{product.name}</h3>

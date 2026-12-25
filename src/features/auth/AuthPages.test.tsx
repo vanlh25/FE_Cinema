@@ -29,8 +29,8 @@ vi.mock('../../core/socket/useNotificationSocket', () => ({
 
 // Dữ liệu tổ chức kiểm thử không trỏ tới tài khoản hoặc phiên thật.
 const TEST_EMAIL = 'member@example.test';
-const TEST_PASSWORD = 'test-password';
-const NEW_PASSWORD = 'new-password';
+const TEST_PASSWORD = 'test-password1';
+const NEW_PASSWORD = 'new-password1';
 const TEST_OTP = '012345';
 const TEST_TOKEN = 'test-access-token';
 
@@ -158,6 +158,21 @@ describe('Các trang tài khoản', () => {
       confirmPassword: TEST_PASSWORD,
     });
     expect(getAccessToken()).toBe(TEST_TOKEN);
+  });
+
+  it('chặn mật khẩu yếu trước khi gửi và không khẳng định email có tài khoản', async () => {
+    const { user, post } = openPage('/forgot-password');
+    post.mockResolvedValueOnce(EMPTY_SUCCESS);
+    await user.type(await requestOtp(user), TEST_OTP);
+    expect(screen.getByText(/^Nếu email này đã có tài khoản/)).toBeInTheDocument();
+
+    // Đủ dài nhưng toàn chữ thì vẫn chưa nhận.
+    await user.type(screen.getByLabelText(/^Mật khẩu mới/i), 'matkhaudai');
+    await user.type(screen.getByLabelText(/^Xác nhận mật khẩu/i), 'matkhaudai');
+    await user.click(screen.getByRole('button', { name: 'Lưu mật khẩu mới' }));
+    expect(await screen.findByText('Mật khẩu cần có cả chữ và số.')).toBeInTheDocument();
+    // Chỉ có yêu cầu gửi mã được gọi.
+    expect(post).toHaveBeenCalledTimes(1);
   });
 
   it('hiện lỗi OTP tại trường nhập và dẫn về đăng nhập sau khi đặt lại mật khẩu', async () => {

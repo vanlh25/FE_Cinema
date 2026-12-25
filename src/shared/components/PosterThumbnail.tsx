@@ -1,6 +1,7 @@
 import { ImageOff } from 'lucide-react';
 import { useState } from 'react';
 import { cn } from '../../core/utils/formatters';
+import { resizeImage } from '../utils/imageUrl';
 
 // Kích thước chuẩn của ảnh thu nhỏ poster trong các bảng quản trị và khung xem trước.
 type PosterThumbSize = 'sm' | 'md' | 'preview';
@@ -55,7 +56,7 @@ export function PosterThumbnail({
     >
       {canShowImage && cleanSrc ? (
         <img
-          src={cleanSrc}
+          src={resizeImage(cleanSrc, width * 2)}
           alt={title}
           width={width}
           height={height}

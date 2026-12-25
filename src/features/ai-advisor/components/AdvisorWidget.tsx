@@ -18,9 +18,10 @@ export function AdvisorWidget() {
 
   if (!isOpen) {
     return (
-      <button type="button" onClick={() => setIsOpen(true)} className="fixed bottom-4 right-4 z-30 inline-flex h-12 cursor-pointer items-center gap-2 rounded-full bg-brand px-4 text-sm font-semibold text-white shadow-lg hover:bg-brand-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2">
+      <button type="button" onClick={() => setIsOpen(true)} className="fixed bottom-4 right-4 z-30 inline-flex h-12 min-w-12 cursor-pointer items-center justify-center gap-2 rounded-full bg-brand text-sm sm:px-4 font-semibold text-white shadow-lg hover:bg-brand-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2">
         <MessageCircle className="h-5 w-5" strokeWidth={1.75} aria-hidden="true" />
-        Trợ lý phim
+        {/* Điện thoại chỉ hiện biểu tượng để không che nút của trang, trình đọc màn hình vẫn đọc tên. */}
+        <span className="sr-only sm:not-sr-only">Trợ lý phim</span>
       </button>
     );
   }

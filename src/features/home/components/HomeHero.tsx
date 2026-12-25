@@ -4,6 +4,7 @@ import { Link } from 'react-router-dom';
 import { Badge } from '../../../shared/components/Badge';
 import { MOVIE_STATUS_LABELS } from '../../movies/types/movies.types';
 import type { IHomeMovie } from '../types/home.types';
+import { resizeImage } from '../../../shared/utils/imageUrl';
 
 interface IHomeHeroProps {
   movie: IHomeMovie | null;
@@ -21,7 +22,7 @@ export function HomeHero({ movie, isBestSeller }: IHomeHeroProps) {
     <section data-surface="theater" className="relative isolate overflow-hidden bg-theater-bg text-theater-text">
       {shouldShowImage && (
         <img
-          src={movie?.posterUrl ?? ''}
+          src={resizeImage(movie?.posterUrl ?? '', 640)}
           alt=""
           aria-hidden="true"
           fetchPriority="high"
@@ -60,7 +61,7 @@ export function HomeHero({ movie, isBestSeller }: IHomeHeroProps) {
         </div>
         <div className="relative mx-auto aspect-[2/3] w-40 overflow-hidden rounded-lg border border-theater-border bg-theater-surface shadow-app-elevated sm:w-full">
           {shouldShowImage ? (
-            <img src={movie?.posterUrl ?? ''} alt={movie ? `Poster phim ${movie.title}` : 'Poster phim nổi bật'} className="h-full w-full object-cover" onError={() => setHasImageError(true)} />
+            <img src={resizeImage(movie?.posterUrl ?? '', 640)} alt={movie ? `Poster phim ${movie.title}` : 'Poster phim nổi bật'} className="h-full w-full object-cover" onError={() => setHasImageError(true)} />
           ) : (
             <div className="flex h-full flex-col items-center justify-center gap-2 text-theater-text-muted"><ImageOff className="h-6 w-6" strokeWidth={1.75} aria-hidden="true" /><span className="text-xs">Chưa có poster</span></div>
           )}

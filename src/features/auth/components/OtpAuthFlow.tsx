@@ -50,7 +50,12 @@ export function OtpAuthFlow({
 
   // Địa chỉ nhận mã nằm ngay dưới tiêu đề để dễ phát hiện gõ nhầm.
   const description = email ? (
-    <>Nhập mã 6 chữ số gửi đến <strong className="font-semibold text-app-text">{email}</strong>.</>
+    <>
+      {/* Quên mật khẩu không khẳng định email có tài khoản, để người lạ không dò được. */}
+      {purpose === EOtpPurpose.REGISTER ? 'Nhập mã 6 chữ số gửi đến ' : 'Nếu email này đã có tài khoản, mã 6 chữ số sẽ được gửi đến '}
+      {/* Làm nổi địa chỉ để dễ phát hiện gõ nhầm. */}
+      <strong className="font-semibold text-app-text">{email}</strong>.
+    </>
   ) : 'Nhập email để nhận mã xác nhận.';
 
   return (

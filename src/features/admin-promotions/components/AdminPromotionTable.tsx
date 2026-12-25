@@ -95,13 +95,13 @@ export function AdminPromotionTable({
         <table className="w-full min-w-[820px] border-collapse text-left text-sm">
           <thead>
             <tr className="border-b border-app-border bg-app-subtle text-xs font-semibold text-app-secondary">
-              <th className="px-4 py-3">Mã &amp; Mô tả</th>
-              <th className="px-4 py-3">Mức giảm</th>
-              <th className="px-4 py-3">Điều kiện</th>
-              <th className="px-4 py-3">Thời hạn (giờ VN)</th>
-              <th className="px-4 py-3">Lượt dùng</th>
-              <th className="px-4 py-3">Trạng thái</th>
-              <th className="px-4 py-3 text-right">Thao tác</th>
+              <th className="px-3 py-3">Mã &amp; Mô tả</th>
+              <th className="px-3 py-3">Mức giảm</th>
+              <th className="px-3 py-3">Điều kiện</th>
+              <th className="px-3 py-3">Thời hạn (giờ VN)</th>
+              <th className="px-3 py-3">Lượt dùng</th>
+              <th className="px-3 py-3">Trạng thái</th>
+              <th className="px-3 py-3 text-right">Thao tác</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-app-border">
@@ -118,7 +118,7 @@ export function AdminPromotionTable({
                   key={promo.id}
                   className="transition-colors duration-150 hover:bg-app-subtle/50"
                 >
-                  <td className="px-4 py-3">
+                  <td className="px-3 py-3">
                     <p className="font-mono text-sm font-bold text-app-text">{promo.code}</p>
                     {promo.description && (
                       <p className="mt-0.5 line-clamp-1 max-w-xs text-xs text-app-secondary">
@@ -127,7 +127,7 @@ export function AdminPromotionTable({
                     )}
                   </td>
 
-                  <td className="px-4 py-3">
+                  <td className="px-3 py-3">
                     <p className="font-mono font-semibold text-brand font-tabular">
                       {promo.discountType === 'PERCENTAGE'
                         ? `-${promo.discountValue}%`
@@ -138,7 +138,7 @@ export function AdminPromotionTable({
                     </p>
                   </td>
 
-                  <td className="px-4 py-3 text-xs text-app-secondary">
+                  <td className="px-3 py-3 text-xs text-app-secondary">
                     {promo.movieId ? (
                       <span className="font-medium text-app-text">
                         {promo.movie?.title ?? `Phim #${promo.movieId}`}
@@ -149,7 +149,7 @@ export function AdminPromotionTable({
                     {describePromotionConditions(promo).map((line) => <p key={line} className="mt-0.5">{line}</p>)}
                   </td>
 
-                  <td className="px-4 py-3">
+                  <td className="px-3 py-3">
                     <p className="font-mono text-xs text-app-text font-tabular">
                       {formatDateOnly(promo.startDate)} – {formatDateOnly(promo.endDate)}
                     </p>
@@ -166,7 +166,7 @@ export function AdminPromotionTable({
                     )}
                   </td>
 
-                  <td className="px-4 py-3 font-mono text-xs font-tabular">
+                  <td className="px-3 py-3 font-mono text-xs font-tabular">
                     <span className="font-semibold text-app-text">{promo.usedCount}</span>
                     <span className="text-app-muted">
                       /{promo.maxUsage !== null ? promo.maxUsage : '∞'}
@@ -178,13 +178,13 @@ export function AdminPromotionTable({
                     )}
                   </td>
 
-                  <td className="px-4 py-3">
+                  <td className="px-3 py-3">
                     <Badge variant={promo.isActive ? 'success' : 'neutral'}>
                       {promo.isActive ? 'Đang áp dụng' : 'Ngừng áp dụng'}
                     </Badge>
                   </td>
 
-                  <td className="px-4 py-3 text-right">
+                  <td className="px-3 py-3 text-right">
                     <div className="inline-flex items-center justify-end gap-1.5">
                       <Button
                         type="button"
@@ -227,7 +227,7 @@ export function AdminPromotionTable({
       </div>
 
       {/* Thanh phân trang server */}
-      <div className="flex flex-wrap items-center justify-between gap-3 border-t border-app-border px-4 py-3 text-xs text-app-secondary">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-t border-app-border px-3 py-3 text-xs text-app-secondary">
         <p className="font-mono font-tabular">
           Tổng <strong className="text-app-text">{totalItems}</strong> mã khuyến mãi · Trang{' '}
           <strong className="text-app-text">

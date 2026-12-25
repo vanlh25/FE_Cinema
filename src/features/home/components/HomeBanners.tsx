@@ -3,10 +3,11 @@ import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { useRef } from 'react';
 import { Link } from 'react-router-dom';
 import { loadBanners, type Banner } from '../../news/services/newsApi';
+import { resizeImage } from '../../../shared/utils/imageUrl';
 
 /** Ảnh banner, bọc trong liên kết khi quản lý có đặt đường dẫn. */
 function BannerImage({ banner }: { banner: Banner }) {
-  const image = <img src={banner.imageUrl} alt={banner.title} className="aspect-[3/1] w-full rounded-xl object-cover" />;
+  const image = <img src={resizeImage(banner.imageUrl, 1600)} alt={banner.title} className="aspect-[3/1] w-full rounded-xl object-cover" />;
   const linkClass = 'block rounded-xl focus-visible:outline-brand';
   if (!banner.linkUrl) return image;
   // Trang trong web chuyển không tải lại; địa chỉ ngoài mở tab mới.

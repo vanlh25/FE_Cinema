@@ -8,7 +8,7 @@ import { Button } from '../../../shared/components/Button';
 import { Input } from '../../../shared/components/Input';
 import { ScheduleChoicePanel } from '../../booking/components/ScheduleChoicePanel';
 import { GuestOrderView } from '../components/GuestOrderView';
-import { chooseGuestSchedule, lookupGuestOrder, type GuestOrderCredentials } from '../services/guestOrdersApi';
+import { chooseGuestSchedule, lookupGuestOrder, resendGuestTickets, type GuestOrderCredentials } from '../services/guestOrdersApi';
 
 // Phải có cả hai thông tin mới gửi yêu cầu.
 const lookupSchema = z.object({
@@ -48,7 +48,7 @@ export default function TicketLookupPage() {
         </div>
       </form>
       {order && credentials && !lookup.isError && (
-        <GuestOrderView order={order}>
+        <GuestOrderView key={order.bookingCode} order={order} onResend={() => resendGuestTickets(credentials)}>
           <ScheduleChoicePanel
             bookingId={order.bookingId}
             change={order.scheduleChange}

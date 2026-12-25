@@ -46,6 +46,8 @@ export interface AccountBooking {
   // Chỉ có ở chi tiết đơn, danh sách không kèm hai phần này.
   refunds?: BookingRefund[];
   scheduleChange?: ScheduleChange | null;
+  // Trống khi quầy chưa giao bắp nước.
+  concessionsDeliveredAt?: string | null;
   bookingConcessions?: { productId: number; product?: { name: string }; quantity: number; subtotal: number | string }[];
 }
 

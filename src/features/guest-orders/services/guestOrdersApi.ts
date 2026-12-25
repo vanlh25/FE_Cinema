@@ -1,6 +1,7 @@
 import { httpClient, unwrapApiData } from '../../../core/api/httpClient';
 import type { IApiResponse } from '../../../core/types/api.types';
 import type { AudienceType } from '../../../core/types/seat.types';
+import type { ResendResult } from '../../booking/types/booking.types';
 import type { BookingRefund, ScheduleChange } from '../../booking/services/refund';
 
 // Hai thông tin khách nhập để mở vé, không bao giờ đưa lên địa chỉ trang.
@@ -34,6 +35,8 @@ export interface GuestOrder {
   totalAmount: number;
   expiredAt: string | null;
   concessions: { name: string; quantity: number }[];
+  // Trống khi quầy chưa giao bắp nước.
+  concessionsDeliveredAt?: string | null;
   tickets: GuestTicket[];
   refunds: BookingRefund[];
   scheduleChange: ScheduleChange | null;
@@ -49,6 +52,12 @@ export async function lookupGuestOrder(credentials: GuestOrderCredentials): Prom
 /** Mở vé vừa mua trên chính trình duyệt này, không phải nhập lại thông tin. */
 export async function fetchOwnGuestOrder(bookingCode: string, signal: AbortSignal): Promise<GuestOrder> {
   const { data } = await httpClient.get<IApiResponse<GuestOrder>>('/guest-orders/' + encodeURIComponent(bookingCode), { signal });
+  return unwrapApiData(data);
+}
+
+/** Gửi lại email vé, vẫn phải đúng cả mã đơn và thông tin liên hệ. */
+export async function resendGuestTickets(credentials: GuestOrderCredentials): Promise<ResendResult> {
+  const { data } = await httpClient.post<IApiResponse<ResendResult>>('/guest-orders/resend-tickets', credentials);
   return unwrapApiData(data);
 }
 

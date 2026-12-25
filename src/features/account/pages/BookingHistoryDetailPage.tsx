@@ -12,7 +12,8 @@ import { parsePublicId } from '../../../shared/utils/publicSchedule';
 import { CancelPendingBookingModal } from '../../booking/components/CancelPendingBookingModal';
 import { RefundList } from '../../booking/components/RefundList';
 import { ScheduleChoicePanel } from '../../booking/components/ScheduleChoicePanel';
-import { cancelCustomerBooking } from '../../booking/services/bookingApi';
+import { ResendTicketsButton } from '../../booking/components/ResendTicketsButton';
+import { cancelCustomerBooking, resendTickets } from '../../booking/services/bookingApi';
 import { checkoutHref, paymentResultHref } from '../../payment/services/paymentRoutes';
 import { AccountBookingBadge, ShowtimeCaption, TicketBadge } from '../components/TicketHistoryCards';
 import { isAccountResourceMissing } from '../services/accountApi';
@@ -135,6 +136,10 @@ function BookingDetail({ bookingId, userId }: { bookingId: number; userId: numbe
             ))}
           </ul>
         )}
+        {/* Còn vé chưa dùng thì khách gửi lại được vào email của mình. */}
+        {booking.status === 'PAID' && tickets.some((ticket) => ticket.status === 'ACTIVE' && !ticket.isCheckedIn) && (
+          <ResendTicketsButton onSend={() => resendTickets(booking.id)} />
+        )}
       </section>
       {concessions.length > 0 && (
         <section className="space-y-3 rounded-xl border border-app-border bg-app-surface p-4 sm:p-6" aria-label="Bắp nước">
@@ -142,6 +147,11 @@ function BookingDetail({ bookingId, userId }: { bookingId: number; userId: numbe
           <ul className="space-y-2 text-sm">
             {concessions.map((line) => <li key={line.productId} className="flex flex-wrap justify-between gap-2"><span>{line.product?.name ?? 'Bắp nước'} × {line.quantity}</span><span>{formatCurrencyVnd(Number(line.subtotal))}</span></li>)}
           </ul>
+          {booking.status === 'PAID' && (
+            <p className="text-sm text-app-secondary">
+              {booking.concessionsDeliveredAt ? 'Đã nhận lúc ' + formatVietnamDateTime(booking.concessionsDeliveredAt) : 'Đưa mã đơn hoặc mã vé tại quầy để nhận bắp nước.'}
+            </p>
+          )}
         </section>
       )}
     </div>

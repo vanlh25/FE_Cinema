@@ -9,6 +9,7 @@ import { BookingClock } from '../booking/components/BookingClock';
 import type { BookingSeatsState } from '../booking/hooks/useBookingSeats';
 import { releaseBookingSeats } from '../booking/services/bookingApi';
 import { MAX_BOOKING_SEATS } from '../booking/types/booking.types';
+import { getLateMinutes, isCounterSaleOpen } from './counterSale';
 import { holdStaffSeats } from './posApi';
 
 /** Giữ ghế dưới danh tính nhân viên; không chuyển quyền giữ sang khách. */
@@ -117,10 +118,12 @@ export function PosSeats({
   const isOpen =
     showtime.pricePerSeat !== null &&
     (showtime.status === 'ACTIVE' || showtime.status === 'SCHEDULED') &&
-    Date.parse(showtime.publicStartTime) > Date.now();
+    isCounterSaleOpen(showtime.publicStartTime);
   // Tại quầy chỉ nhắc, nhân viên vẫn bán được khi khách có lý do.
   const gaps = held.length ? [] : findSingleSeatGaps(showtime.seats, unavailable, picked);
   const seatIds = held.length ? held : picked;
+  // Suất đã bắt đầu vẫn bán được một lúc, nhắc để nhân viên báo khách.
+  const lateMinutes = getLateMinutes(showtime.publicStartTime);
   return (
     <section className="space-y-4">
       <div className="flex flex-wrap justify-between gap-3">
@@ -135,6 +138,11 @@ export function PosSeats({
           <BookingClock expiredAt={state.activeHold.expiredAt} />
         )}
       </div>
+      {isOpen && lateMinutes > 0 && (
+        <p role="status" className="rounded-lg bg-surface-warning-bg px-3 py-2 text-sm text-surface-warning-text">
+          Suất đã bắt đầu {lateMinutes} phút. Hãy báo khách trước khi bán.
+        </p>
+      )}
       {!isOpen ? (
         <p>{showtime.pricePerSeat === null ? 'Chưa cài giá vé cho loại phòng và ngày này. Hãy báo quản lý.' : 'Suất chiếu không còn mở bán.'}</p>
       ) : showtime.seats.length === 0 ? (

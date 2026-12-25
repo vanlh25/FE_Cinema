@@ -1,25 +1,23 @@
 import { useSearchParams } from 'react-router-dom';
-import { useAuth } from '../../core/auth/useAuth';
-import { EUserRole } from '../../core/types/auth.types';
 import { useCinemaSchedule } from '../showtimes/hooks/useCinemaSchedule';
 import {
   isScheduleDate,
   todayInVietnam,
 } from '../../shared/utils/publicSchedule';
 import { formatVietnamTime } from '../../core/utils/formatters';
+import { getLateMinutes, isCounterSaleOpen } from './counterSale';
 
 /** Chọn lịch từ dữ liệu công khai; ID suất được giữ trên URL. */
-export function PosSchedule() {
-  // Nhân viên chỉ bán vé cho rạp mình phụ trách, quản lý bán được mọi rạp.
-  const { user } = useAuth();
-  const isStaff = user?.role === EUserRole.STAFF;
+export function PosSchedule({ cinemaId }: { cinemaId: number }) {
+  // Tiền thu được ghi vào ca, nên chỉ bán vé của rạp đang mở ca.
   const { cinema, cinemas, options, date, schedule, selectSchedule } =
-    useCinemaSchedule(isStaff ? (user.cinemaId ?? 0) : undefined);
+    useCinemaSchedule(cinemaId);
   const [params, setParams] = useSearchParams();
-  const shows = Object.values(schedule.data ?? {}).flat();
+  // Bỏ các suất đã quá giờ bán để danh sách chỉ còn việc làm được.
+  const shows = Object.values(schedule.data ?? {})
+    .flat()
+    .filter((show) => isCounterSaleOpen(show.publicStartTime));
 
-  if (isStaff && !user.cinemaId)
-    return <p role="alert">Bạn chưa được phân công rạp, vui lòng liên hệ quản lý.</p>;
   if (cinemas.isPending) return <p role="status">Đang tải danh sách rạp…</p>;
   if (cinemas.isError)
     return (
@@ -28,7 +26,7 @@ export function PosSchedule() {
         <button onClick={() => void cinemas.refetch()}>Thử lại</button>
       </p>
     );
-  if (!cinema) return <p>Chưa có rạp đang hoạt động.</p>;
+  if (!cinema) return <p>Rạp của ca này đang tạm ngừng hoạt động.</p>;
 
   return (
     <section className="space-y-4">
@@ -74,7 +72,7 @@ export function PosSchedule() {
         </p>
       )}
       {schedule.isSuccess && !shows.length && (
-        <p>Không có suất chiếu trong ngày này.</p>
+        <p>Không còn suất nào bán được trong ngày này.</p>
       )}
       <ul className="grid gap-3 sm:grid-cols-2">
         {shows.map((show) => (
@@ -89,10 +87,14 @@ export function PosSchedule() {
               <p className="text-sm text-app-secondary">
                 {formatVietnamTime(show.publicStartTime)} · {show.room?.name}
               </p>
+              {getLateMinutes(show.publicStartTime) > 0 && (
+                <p className="text-sm text-surface-warning-text">
+                  Đã bắt đầu {getLateMinutes(show.publicStartTime)} phút
+                </p>
+              )}
             </div>
             <button
               type="button"
-              disabled={Date.parse(show.publicStartTime) <= Date.now()}
               onClick={() => {
                 const next = new URLSearchParams(params);
                 next.set('showtimeId', String(show.id));

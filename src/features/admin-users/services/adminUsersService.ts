@@ -126,6 +126,12 @@ export async function createStaff(values: CreateStaffValues): Promise<{ user: Ad
   return unwrapApiData(response.data);
 }
 
+/** Sửa ngày sinh khách khai nhầm qua PUT /users/:id/date-of-birth (chỉ ADMIN). */
+export async function correctDateOfBirth(userId: number, dateOfBirth: string): Promise<AdminUserRecord> {
+  const response = await httpClient.put<IApiResponse<AdminUserRecord>>(`/users/${userId}/date-of-birth`, { dateOfBirth });
+  return unwrapApiData(response.data);
+}
+
 /** Phân công rạp soát vé cho nhân viên qua PUT /users/:id/cinema (chỉ ADMIN). */
 export async function updateStaffCinema(
   userId: number,

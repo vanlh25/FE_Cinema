@@ -2,6 +2,7 @@ import { CheckCircle2, UserPlus, X } from 'lucide-react';
 import { useAuth } from '../../../core/auth/useAuth';
 import { Button } from '../../../shared/components/Button';
 import { CreateStaffModal } from '../components/CreateStaffModal';
+import { AdminUserBirthModal } from '../components/AdminUserBirthModal';
 import { AdminUserFilters } from '../components/AdminUserFilters';
 import { AdminUserRoleModal } from '../components/AdminUserRoleModal';
 import { AdminUserStatusModal } from '../components/AdminUserStatusModal';
@@ -19,6 +20,10 @@ export default function AdminUsersPage() {
     createStaffMutation,
     openCreateStaff,
     closeCreateStaff,
+    birthTargetUser,
+    openBirthModal,
+    closeBirthModal,
+    handleBirthSaved,
     query,
     listQuery,
     isCorrectingPage,
@@ -108,6 +113,7 @@ export default function AdminUsersPage() {
         onPageChange={setPage}
         onRequestStatusChange={openStatusModal}
         onRequestRoleChange={openRoleModal}
+        onRequestBirthChange={openBirthModal}
         onClearFilters={clearFilters}
       />
 
@@ -121,6 +127,8 @@ export default function AdminUsersPage() {
           onSubmit={(values) => createStaffMutation.mutate(values)}
         />
       )}
+
+      {birthTargetUser && <AdminUserBirthModal user={birthTargetUser} onClose={closeBirthModal} onSaved={handleBirthSaved} />}
 
       <AdminUserStatusModal
         user={targetUser}

@@ -28,6 +28,8 @@ export function useAdminUsers() {
   // Tài khoản đang mở hộp thoại xác nhận khóa/mở khóa hoặc chuyển đổi vai trò.
   const [targetUser, setTargetUser] = useState<AdminUserRecord | null>(null);
   const [roleTargetUser, setRoleTargetUser] = useState<AdminUserRecord | null>(null);
+  // Khách đang được sửa ngày sinh.
+  const [birthTargetUser, setBirthTargetUser] = useState<AdminUserRecord | null>(null);
   // Hộp thoại thêm nhân viên.
   const [isCreatingStaff, setIsCreatingStaff] = useState(false);
   const [feedbackMessage, setFeedbackMessage] = useState<string | null>(null);
@@ -170,6 +172,14 @@ export function useAdminUsers() {
     },
     closeCreateStaff: () => {
       if (!createStaffMutation.isPending) setIsCreatingStaff(false);
+    },
+    birthTargetUser,
+    openBirthModal: setBirthTargetUser,
+    closeBirthModal: () => setBirthTargetUser(null),
+    handleBirthSaved: (updated: AdminUserRecord) => {
+      setBirthTargetUser(null);
+      setFeedbackMessage(`Đã sửa ngày sinh của "${updated.fullName}".`);
+      void queryClient.invalidateQueries({ queryKey: ADMIN_USERS_QUERY_KEY });
     },
     query,
     listQuery,

@@ -26,6 +26,7 @@ interface AdminUserTableProps {
   onPageChange: (page: number) => void;
   onRequestStatusChange: (user: AdminUserRecord) => void;
   onRequestRoleChange: (user: AdminUserRecord) => void;
+  onRequestBirthChange: (user: AdminUserRecord) => void;
   onClearFilters: () => void;
   cinemas: Array<{ id: number; name: string }>;
   isSavingCinema: boolean;
@@ -48,6 +49,7 @@ export function AdminUserTable({
   onPageChange,
   onRequestStatusChange,
   onRequestRoleChange,
+  onRequestBirthChange,
   onClearFilters,
   cinemas,
   isSavingCinema,
@@ -175,6 +177,10 @@ export function AdminUserTable({
 
                   <td className="px-4 py-3 text-right">
                     <div className="inline-flex flex-wrap items-center justify-end gap-2">
+                      {/* Chỉ khách đã khai ngày sinh mới cần quản lý sửa giúp. */}
+                      {item.role === EUserRole.CUSTOMER && item.dateOfBirth && (
+                        <Button type="button" variant="ghost" size="sm" aria-label={'Sửa ngày sinh của ' + item.fullName} onClick={() => onRequestBirthChange(item)}>Ngày sinh</Button>
+                      )}
                       {canChangeRole && (
                         <Button
                           type="button"

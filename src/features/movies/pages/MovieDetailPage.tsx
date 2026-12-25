@@ -30,7 +30,7 @@ function BackToMovies() {
 /** Giao diện thống nhất khi ID sai cú pháp hoặc server trả 404. */
 function MovieNotFound() {
   // Hướng về danh sách thật thay vì giữ lối đi không hợp lệ.
-  return <EmptyState title="Không tìm thấy phim" description="Đường dẫn không hợp lệ hoặc phim không còn trong danh sách." action={<BackToMovies />} />;
+  return <EmptyState isPageHeading title="Không tìm thấy phim" description="Đường dẫn không hợp lệ hoặc phim không còn trong danh sách." action={<BackToMovies />} />;
 }
 
 /** Phần nội dung chỉ mount sau khi ID đã hợp lệ, nên không phát request rác. */

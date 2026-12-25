@@ -159,6 +159,8 @@ export interface UpdateShowtimePayload {
   format?: AdminMovieFormat;
   // Trạng thái suất chiếu mới.
   status?: AdminShowtimeStatus;
+  // Quản lý đã xem số vé bị ảnh hưởng và đồng ý.
+  isConfirmed?: boolean;
 }
 
 // Payload gửi lên POST /showtimes/bulk khớp BulkCreateShowtimeDto (P6.06).

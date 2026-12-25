@@ -6,7 +6,8 @@ import { Button } from '../../../shared/components/Button';
 import { ErrorState } from '../../../shared/components/ErrorState';
 import { Modal } from '../../../shared/components/Modal';
 import { SkeletonBlock } from '../../../shared/components/Skeleton';
-import { PendingRefundList } from '../../booking/components/PendingRefundList';
+import { RefundList } from '../../booking/components/RefundList';
+import { ScheduleChoicePanel } from '../../booking/components/ScheduleChoicePanel';
 import {
   BOOKING_SOURCE_LABELS,
   BOOKING_STATUS_META,
@@ -158,10 +159,6 @@ export function AdminBookingDetailModal({
                     Thanh toán: {formatVietnamDateTime(booking.payment.paymentDate)}
                   </p>
                 )}
-                {/* Đơn đã thu tiền nhưng bị hủy: nhắc quản lý hoàn lại cho khách */}
-                {booking.payment?.status === 'REFUND_PENDING' && !booking.pendingRefunds?.length && (
-                  <p className="mt-1 text-xs font-semibold text-brand">Chờ hoàn tiền cho khách</p>
-                )}
                 {booking.discountAmount > 0 && (
                   <p className="mt-1 text-xs text-app-secondary">
                     Giảm giá:{' '}
@@ -175,7 +172,10 @@ export function AdminBookingDetailModal({
             </div>
 
             {/* Khoản trả thừa, trả muộn hoặc lệch tiền kèm lý do để quản lý xử lý */}
-            <PendingRefundList refunds={booking.pendingRefunds} />
+            <RefundList refunds={booking.refunds} />
+
+            {/* Quản lý chọn thay khách, ví dụ khách mua tại quầy gọi điện tới */}
+            <ScheduleChoicePanel bookingId={booking.id} change={booking.scheduleChange} isPaid={booking.status === 'PAID'} />
 
             {/* Danh sách bắp nước đi kèm (nếu có) */}
             {booking.bookingConcessions && booking.bookingConcessions.length > 0 && (

@@ -1,4 +1,4 @@
-import type { PendingRefund } from '../../booking/services/pendingRefund';
+import type { BookingRefund, ScheduleChange } from '../../booking/services/refund';
 import { readAccountData, readAccountPage } from './accountApi';
 
 // Chỉ khai báo phần payload công khai dùng ở khu vực vé khách hàng.
@@ -38,8 +38,9 @@ export interface AccountBooking {
   showtime?: TicketShowtime;
   seatHolds?: { seatId: number; seat?: TicketSeat }[];
   tickets?: AccountTicket[];
-  // Chỉ có ở chi tiết đơn, danh sách không kèm khoản chờ hoàn.
-  pendingRefunds?: PendingRefund[];
+  // Chỉ có ở chi tiết đơn, danh sách không kèm hai phần này.
+  refunds?: BookingRefund[];
+  scheduleChange?: ScheduleChange | null;
   bookingConcessions?: { productId: number; product?: { name: string }; quantity: number; subtotal: number | string }[];
 }
 

@@ -117,10 +117,12 @@ export async function createAdminCinema(values: CinemaFormValues): Promise<Admin
 export async function updateAdminCinema(
   cinemaId: number,
   values: CinemaFormValues,
+  isConfirmed: boolean,
 ): Promise<AdminCinema> {
+  // Cờ xác nhận chỉ có ý nghĩa khi ngưng rạp còn suất đã bán vé.
   const response = await httpClient.put<IApiResponse<AdminCinema>>(
     `/cinemas/${cinemaId}`,
-    buildCinemaPayload(values),
+    { ...buildCinemaPayload(values), isConfirmed },
   );
   return unwrapApiData(response.data);
 }
@@ -174,6 +176,7 @@ export async function createAdminRoom(
 export async function updateAdminRoom(
   roomId: number,
   values: RoomFormValues,
+  isConfirmed: boolean,
 ): Promise<AdminRoom> {
   const response = await httpClient.put<IApiResponse<AdminRoom>>(
     `/cinemas/rooms/${roomId}`,
@@ -181,6 +184,7 @@ export async function updateAdminRoom(
       name: values.name.trim(),
       roomType: values.roomType,
       status: values.status,
+      isConfirmed,
     },
   );
   return unwrapApiData(response.data);

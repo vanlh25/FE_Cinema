@@ -277,6 +277,7 @@ describe('AdminMoviesPage (P6.02)', () => {
           posterUrl: 'https://cdn.example.com/old-poster.jpg',
         }),
         null,
+        false,
       );
     });
 
@@ -292,7 +293,7 @@ describe('AdminMoviesPage (P6.02)', () => {
 
     await user.click(screen.getByRole('button', { name: 'Chuyển sang Đã ngừng chiếu' }));
     await waitFor(() => {
-      expect(hideAdminMovieMock).toHaveBeenCalledWith(55);
+      expect(hideAdminMovieMock).toHaveBeenCalledWith(55, false);
     });
     expect(
       await screen.findByText('Đã chuyển phim "Bầu Trời Đêm" sang trạng thái Đã ngừng chiếu.'),

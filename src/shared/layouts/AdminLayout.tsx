@@ -11,6 +11,7 @@ import {
   ReceiptText,
   Tag,
   TicketPercent,
+  Undo2,
   Users,
   X,
 } from 'lucide-react';
@@ -58,6 +59,7 @@ const ADMIN_NAV_GROUPS: ReadonlyArray<{
       { to: '/admin/concessions', label: 'Bắp nước & Combo', icon: Popcorn },
       { to: '/admin/promotions', label: 'Khuyến mãi', icon: TicketPercent },
       { to: '/admin/bookings', label: 'Đơn đặt vé', icon: ReceiptText },
+      { to: '/admin/refunds', label: 'Hoàn tiền', icon: Undo2 },
       { to: '/admin/users', label: 'Người dùng', icon: Users },
     ],
   },

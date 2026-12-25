@@ -1,5 +1,5 @@
 import type { IPaginationMeta } from '../../../core/types/api.types';
-import type { PendingRefund } from '../../booking/services/pendingRefund';
+import type { BookingRefund, ScheduleChange } from '../../booking/services/refund';
 import type { BadgeVariant } from '../../../shared/components/Badge';
 
 // Trạng thái đơn đặt vé khớp enum EBookingStatus của BE_Cinema.
@@ -102,7 +102,9 @@ export interface AdminBookingRecord {
   bookingConcessions?: AdminBookingConcession[];
   payment?: AdminBookingPayment | null;
   // Từng khoản tiền qua cổng cần hoàn, chỉ có ở chi tiết đơn.
-  pendingRefunds?: PendingRefund[];
+  refunds?: BookingRefund[];
+  // Có khi suất chiếu của đơn từng đổi giờ.
+  scheduleChange?: ScheduleChange | null;
   promotion?: {
     id: number;
     code: string;

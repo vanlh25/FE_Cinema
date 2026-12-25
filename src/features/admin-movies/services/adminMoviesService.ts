@@ -219,10 +219,12 @@ export async function updateAdminMovie(
   movieId: number,
   values: AdminMovieFormValues,
   posterFile: File | null,
+  isConfirmed: boolean,
 ): Promise<AdminMovieRecord> {
-  const body = posterFile
-    ? buildMovieFormData(values, posterFile, true)
-    : buildMovieJsonPayload(values, true);
+  // Có ảnh thì gửi dạng form, không có thì gửi JSON; cả hai đều kèm cờ xác nhận.
+  const form = posterFile ? buildMovieFormData(values, posterFile, true) : null;
+  form?.append('isConfirmed', String(isConfirmed));
+  const body = form ?? { ...buildMovieJsonPayload(values, true), isConfirmed };
   const response = await httpClient.put<IApiResponse<AdminMovieRecord>>(
     `/movies/update-movie/${movieId}`,
     body,
@@ -231,10 +233,10 @@ export async function updateAdminMovie(
 }
 
 /** Chuyển nhanh trạng thái phim sang Đã ngừng chiếu khi phim đang gắn suất chiếu không thể xóa cứng. */
-export async function hideAdminMovie(movieId: number): Promise<AdminMovieRecord> {
+export async function hideAdminMovie(movieId: number, isConfirmed: boolean): Promise<AdminMovieRecord> {
   const response = await httpClient.put<IApiResponse<AdminMovieRecord>>(
     `/movies/update-movie/${movieId}`,
-    { status: 'STOPPED' },
+    { status: 'STOPPED', isConfirmed },
   );
   return unwrapApiData(response.data);
 }

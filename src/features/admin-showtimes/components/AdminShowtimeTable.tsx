@@ -206,6 +206,8 @@ export function AdminShowtimeTable({
                         variant="outline"
                         size="sm"
                         aria-label={`Sửa suất chiếu ${movieTitle}`}
+                        // Suất đã hủy hoặc đã chiếu xong không thay đổi được nữa.
+                        disabled={item.status === 'CANCELLED' || item.status === 'COMPLETED'}
                         leftIcon={<Pencil className="h-3.5 w-3.5" strokeWidth={1.75} />}
                         onClick={() => onEdit(item)}
                       >

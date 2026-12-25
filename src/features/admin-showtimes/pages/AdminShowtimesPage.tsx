@@ -1,5 +1,6 @@
 import { CalendarRange, CheckCircle2, Plus, X } from 'lucide-react';
 import { useMemo } from 'react';
+import { ImpactConfirmModal } from '../../../shared/components/ImpactConfirmModal';
 import { Button } from '../../../shared/components/Button';
 import { AdminShowtimeBulkModal } from '../components/AdminShowtimeBulkModal';
 import { AdminShowtimeDeleteModal } from '../components/AdminShowtimeDeleteModal';
@@ -43,6 +44,7 @@ export default function AdminShowtimesPage() {
     openBulkModal,
     closeBulkModal,
     clearBulkResult,
+    impactQuestion,
   } = useAdminShowtimes();
 
   // Ổn định tham chiếu bộ lọc mặc định để tránh reset form khi trang re-render do lỗi mutation.
@@ -188,6 +190,9 @@ export default function AdminShowtimesPage() {
         onClearResult={clearBulkResult}
         onSubmit={(payload) => bulkMutation.mutate(payload)}
       />
+
+      {/* Hỏi lại khi thao tác ảnh hưởng tới vé đã bán */}
+      <ImpactConfirmModal question={impactQuestion} />
     </div>
   );
 }

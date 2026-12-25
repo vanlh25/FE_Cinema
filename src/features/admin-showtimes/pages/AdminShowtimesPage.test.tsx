@@ -237,6 +237,10 @@ describe('AdminShowtimesPage (P6.05 & P6.06)', () => {
         'SHOWTIME_IN_USE',
       ),
     );
+    // Suất đã có khách đặt nên máy chủ yêu cầu xác nhận ở lần gửi đầu.
+    updateShowtimeMock.mockRejectedValueOnce(
+      new AppApiError('Có 1 suất chiếu sắp tới sẽ bị hủy. 2 đơn với 3 ghế đã đặt sẽ bị hủy', 409, 'CONFIRMATION_REQUIRED'),
+    );
     updateShowtimeMock.mockResolvedValueOnce({
       ...SAMPLE_SHOWTIME,
       status: 'CANCELLED',
@@ -256,8 +260,12 @@ describe('AdminShowtimesPage (P6.05 & P6.06)', () => {
     });
     await user.click(quickCancelBtn);
 
+    // Quản lý thấy số vé bị ảnh hưởng, chưa đồng ý thì chưa gửi yêu cầu có xác nhận.
+    expect(await screen.findByText(/2 đơn với 3 ghế/)).toBeInTheDocument();
+    expect(updateShowtimeMock).toHaveBeenCalledExactlyOnceWith(101, { status: 'CANCELLED', isConfirmed: false });
+    await user.click(screen.getByRole('button', { name: 'Tôi hiểu, tiếp tục' }));
     await waitFor(() => {
-      expect(updateShowtimeMock).toHaveBeenCalledWith(101, { status: 'CANCELLED' });
+      expect(updateShowtimeMock).toHaveBeenLastCalledWith(101, { status: 'CANCELLED', isConfirmed: true });
     });
     expect(
       await screen.findByText('Đã chuyển suất chiếu #101 sang trạng thái Đã hủy.'),

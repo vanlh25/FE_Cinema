@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { ADMIN_STATISTICS_QUERY_KEY } from '../../admin-dashboard/hooks/useAdminDashboard';
+import { useImpactConfirm } from '../../../shared/hooks/useImpactConfirm';
 import {
   buildVietnamIsoDateTime,
   bulkCreateAdminShowtimes,
@@ -96,14 +97,18 @@ export function useAdminShowtimes() {
     ]);
   };
 
+  // Hỏi lại quản lý khi thao tác ảnh hưởng tới vé đã bán.
+  const { question: impactQuestion, withConfirm } = useImpactConfirm();
+
   // Mutation thêm mới hoặc chỉnh sửa một suất chiếu đơn lẻ (P6.05).
   const upsertMutation = useMutation({
     mutationFn: async (input: {
       showtimeId: number | null;
       values: ShowtimeFormValues;
     }) => {
-      if (input.showtimeId !== null) {
-        return updateAdminShowtime(input.showtimeId, {
+      const { showtimeId } = input;
+      if (showtimeId !== null) {
+        return withConfirm((isConfirmed) => updateAdminShowtime(showtimeId, {
           publicStartTime: buildVietnamIsoDateTime(
             input.values.showDate,
             input.values.showTime,
@@ -112,7 +117,8 @@ export function useAdminShowtimes() {
           postMovieBufferMinutes: Number(input.values.postMovieBufferMinutes),
           format: input.values.format,
           status: input.values.status,
-        });
+          isConfirmed,
+        }));
       }
       return createAdminShowtime(input.values);
     },
@@ -141,7 +147,9 @@ export function useAdminShowtimes() {
   // Mutation chuyển nhanh trạng thái suất chiếu sang Đã hủy khi gặp 409 SHOWTIME_IN_USE.
   const cancelShowtimeMutation = useMutation({
     mutationFn: (showtimeId: number) =>
-      updateAdminShowtime(showtimeId, { status: 'CANCELLED' }),
+      withConfirm((isConfirmed) =>
+        updateAdminShowtime(showtimeId, { status: 'CANCELLED', isConfirmed }),
+      ),
     onSuccess: async (_updated, showtimeId) => {
       await invalidateShowtimeCaches();
       setDeletingShowtime(null);
@@ -246,6 +254,7 @@ export function useAdminShowtimes() {
   };
 
   return {
+    impactQuestion,
     query,
     listQuery,
     movies: moviesQuery.data ?? [],

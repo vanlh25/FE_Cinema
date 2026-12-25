@@ -76,9 +76,11 @@ describe('Hồ sơ, vé và thông báo của khách hàng', () => {
   let activeTicket: { status: string; isCheckedIn: boolean };
   let pendingBookingStatus: 'PENDING' | 'CANCELLED' = 'PENDING';
   let forbidden = false;
+  let bookingExtra: object = {};
 
   beforeEach(() => {
     forbidden = false;
+    bookingExtra = {};
     pendingBookingStatus = 'PENDING';
     activeTicket = ticket;
     notifications = [notice(1, 'Thông báo đầu')];
@@ -97,7 +99,7 @@ describe('Hồ sơ, vé và thông báo của khách hàng', () => {
         return ok({ ...ticket, ...activeTicket });
       }
       if (path === '/bookings/my-bookings') return ok([booking], 1);
-      if (path === '/bookings/6') return ok(booking);
+      if (path === '/bookings/6') return ok({ ...booking, ...bookingExtra });
       if (path === '/bookings/99') {
         return ok({
           ...booking,
@@ -189,6 +191,35 @@ describe('Hồ sơ, vé và thông báo của khách hàng', () => {
     await user.click(await screen.findByRole('link', { name: 'Xem đơn BK-QA-6' }));
     expect(await screen.findByRole('link', { name: 'Xem vé ghế A01' })).toHaveAttribute('href', '/account/tickets/12');
     expect(screen.getByRole('link', { name: 'Xem vé ghế A02' })).toHaveAttribute('href', '/account/tickets/13');
+  });
+
+  it('suất đổi giờ: hỏi lại trước khi hoàn tiền rồi hiện khoản chờ hoàn', async () => {
+    const scheduleChange = { oldStartTime: '2099-01-02T13:00:00Z', newStartTime: '2099-01-02T15:00:00Z', deadline: '2099-01-02T11:00:00Z', choice: 'PENDING' };
+    bookingExtra = { scheduleChange };
+    post.mockImplementationOnce(async () => {
+      // Máy chủ hủy đơn và mở khoản hoàn sau khi khách đồng ý.
+      bookingExtra = {
+        status: 'CANCELLED', scheduleChange: { ...scheduleChange, choice: 'REFUNDED' },
+        refunds: [{ id: 1, method: 'MOMO', amount: 180_000, reason: 'SCHEDULE_CHANGED', status: 'PENDING', refundCode: null, refundedAt: null, createdAt: '2026-01-01T00:00:00Z' }],
+      };
+      return ok(null);
+    });
+    const { user } = openAccount('/account/bookings/6');
+    expect(await screen.findByText(/đã đổi sang/)).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Hoàn tiền' }));
+    expect(post).not.toHaveBeenCalled();
+    await user.click(screen.getByRole('button', { name: 'Hủy vé và hoàn tiền' }));
+    expect(post).toHaveBeenCalledExactlyOnceWith('/bookings/6/schedule-choice', { action: 'REFUND' });
+    expect(await screen.findByText('Chờ hoàn')).toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: 'Xem kết quả thanh toán' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Giữ vé' })).not.toBeInTheDocument();
+  });
+
+  it('quá hạn chọn thì chỉ báo vé được giữ cho giờ mới', async () => {
+    bookingExtra = { scheduleChange: { oldStartTime: '2020-01-01T13:00:00Z', newStartTime: '2020-01-01T15:00:00Z', deadline: '2020-01-01T11:00:00Z', choice: 'PENDING' } };
+    openAccount('/account/bookings/6');
+    expect(await screen.findByText('Vé được giữ cho giờ chiếu mới.')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Hoàn tiền' })).not.toBeInTheDocument();
   });
 
   it('không cộng lặp, đồng bộ lại khi reconnect và đánh dấu đọc từng mục/tất cả', async () => {

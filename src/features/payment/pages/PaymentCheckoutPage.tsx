@@ -8,6 +8,7 @@ import { EmptyState } from '../../../shared/components/EmptyState';
 import { ErrorState } from '../../../shared/components/ErrorState';
 import { PageLoader } from '../../../shared/components/PageLoader';
 import { parsePublicId } from '../../../shared/utils/publicSchedule';
+import { TicketPolicyNote } from '../../booking/components/TicketPolicyNote';
 import { bookingReceiptHref } from '../../booking/services/bookingRoutes';
 import { useCheckout } from '../hooks/useCheckout';
 import { paymentResultHref } from '../services/paymentRoutes';
@@ -92,6 +93,8 @@ function CheckoutContent({ userId, bookingId }: { userId: number; bookingId: num
           <Button type="submit" isFullWidth isLoading={form.isSending} disabled={form.isExpired || (!form.isFree && !form.selected)}>
             {form.isFree ? 'Xác nhận đơn 0 ₫' : 'Tiếp tục thanh toán'}
           </Button>
+          {/* Lần nhắc cuối trước khi sang cổng thanh toán. */}
+          <TicketPolicyNote />
           <Link to={resultHref} className="inline-flex min-h-10 items-center rounded-sm text-sm font-semibold text-brand-text-light hover:underline focus-visible:outline-brand">Kiểm tra trạng thái thanh toán</Link>
         </section>
       </form>

@@ -52,7 +52,7 @@ function PaymentResult({ bookingCode, userId }: { bookingCode: string; userId: n
       {/* Tiền đã nhận nhưng không dùng cho đơn: báo ngay để khách không trả thêm lần nữa. */}
       {payment.hasPendingRefund && (
         <p role="status" className="rounded-lg bg-surface-warning-bg p-3 text-sm text-surface-warning-text">
-          Chúng tôi đã nhận một khoản tiền không dùng cho đơn này và sẽ hoàn lại cho bạn.
+          Có một khoản tiền của đơn này đang chờ hoàn lại cho bạn. Xem chi tiết trong lịch sử đặt vé.
         </p>
       )}
       {/* Chỉ hiển thị mã và dữ liệu giao dịch sau khi backend đã xác minh quyền. */}

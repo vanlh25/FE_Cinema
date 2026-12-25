@@ -103,7 +103,7 @@ describe('Thanh toán khách hàng', () => {
   it('báo khoản tiền sẽ được hoàn khi tiền về sau lúc đơn hết hạn', async () => {
     serverStatus = { ...status, status: 'EXPIRED', hasPendingRefund: true };
     openPayment(resultPath);
-    expect(await screen.findByText(/sẽ hoàn lại cho bạn/)).toBeInTheDocument();
+    expect(await screen.findByText(/đang chờ hoàn lại cho bạn/)).toBeInTheDocument();
   });
 
   it('không mở cổng mới khi máy chủ phát hiện lần trước đã trả tiền', async () => {

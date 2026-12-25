@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { ADMIN_STATISTICS_QUERY_KEY } from '../../admin-dashboard/hooks/useAdminDashboard';
+import { useImpactConfirm } from '../../../shared/hooks/useImpactConfirm';
 import {
   parseMovieQuery,
   serializeMovieQuery,
@@ -86,6 +87,9 @@ export function useAdminMovies() {
     ]);
   };
 
+  // Hỏi lại quản lý khi thao tác ảnh hưởng tới vé đã bán.
+  const { question: impactQuestion, withConfirm } = useImpactConfirm();
+
   // Mutation thêm phim mới hoặc cập nhật phim hiện có.
   const upsertMutation = useMutation({
     mutationFn: async (input: {
@@ -93,8 +97,11 @@ export function useAdminMovies() {
       values: AdminMovieFormValues;
       posterFile: File | null;
     }) => {
-      if (input.movieId !== null) {
-        return updateAdminMovie(input.movieId, input.values, input.posterFile);
+      const { movieId } = input;
+      if (movieId !== null) {
+        return withConfirm((isConfirmed) =>
+          updateAdminMovie(movieId, input.values, input.posterFile, isConfirmed),
+        );
       }
       return createAdminMovie(input.values, input.posterFile);
     },
@@ -125,7 +132,8 @@ export function useAdminMovies() {
 
   // Mutation chuyển phim sang Đã ngừng chiếu khi không thể xóa cứng do đã có suất chiếu.
   const hideMutation = useMutation({
-    mutationFn: (movieId: number) => hideAdminMovie(movieId),
+    mutationFn: (movieId: number) =>
+      withConfirm((isConfirmed) => hideAdminMovie(movieId, isConfirmed)),
     onSuccess: async (updatedMovie) => {
       await invalidateAllMovieCaches(updatedMovie.id);
       setDeletingMovie(null);
@@ -201,6 +209,7 @@ export function useAdminMovies() {
   };
 
   return {
+    impactQuestion,
     query,
     listQuery,
     isCorrectingPage,

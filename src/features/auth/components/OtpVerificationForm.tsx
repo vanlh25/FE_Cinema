@@ -134,7 +134,7 @@ export function OtpVerificationForm({
         {...register('password')}
         label={passwordLabel}
         autoComplete="new-password"
-        helperText="Ít nhất 6 ký tự."
+        helperText="Ít nhất 8 ký tự, có cả chữ và số."
         className="h-12"
         disabled={isBusy}
         error={errors.password?.message}

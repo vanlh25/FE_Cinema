@@ -1,7 +1,11 @@
 import { z } from 'zod';
 
 // Giới hạn đồng bộ với quy tắc tạo mật khẩu và mã OTP của Backend.
-const MIN_PASSWORD_LENGTH = 6;
+const MIN_PASSWORD_LENGTH = 8;
+// Máy chủ chỉ băm 72 ký tự đầu nên không nhận mật khẩu dài hơn.
+const MAX_PASSWORD_LENGTH = 72;
+// Phải có ít nhất một chữ cái và một chữ số.
+const LETTER_AND_DIGIT_PATTERN = /^(?=.*\p{L})(?=.*\d).*$/su;
 // Chỉ chấp nhận đúng sáu chữ số, giữ nguyên số 0 đầu nếu có.
 const OTP_PATTERN = /^[0-9]{6}$/;
 
@@ -10,7 +14,11 @@ const email = z.string().trim().email('Vui lòng nhập email hợp lệ.').toLo
 // Mật khẩu hiện có chỉ cần không rỗng, tránh từ chối dữ liệu của tài khoản cũ.
 const existingPassword = z.string().min(1, 'Vui lòng nhập mật khẩu.');
 // Mật khẩu mới không được trim vì khoảng trắng có thể là một phần mật khẩu.
-const newPassword = z.string().min(MIN_PASSWORD_LENGTH, 'Mật khẩu cần ít nhất 6 ký tự.');
+const newPassword = z.string().min(MIN_PASSWORD_LENGTH, 'Mật khẩu cần ít nhất 8 ký tự.')
+  // Chặn mật khẩu quá dài trước khi gửi.
+  .max(MAX_PASSWORD_LENGTH, 'Mật khẩu tối đa 72 ký tự.')
+  // Tránh mật khẩu chỉ toàn chữ hoặc toàn số.
+  .regex(LETTER_AND_DIGIT_PATTERN, 'Mật khẩu cần có cả chữ và số.');
 // Yêu cầu nhập lại mật khẩu trước khi so sánh hai trường.
 const confirmPassword = z.string().min(1, 'Vui lòng xác nhận mật khẩu.');
 

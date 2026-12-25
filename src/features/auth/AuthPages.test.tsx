@@ -29,8 +29,8 @@ vi.mock('../../core/socket/useNotificationSocket', () => ({
 
 // Dữ liệu tổ chức kiểm thử không trỏ tới tài khoản hoặc phiên thật.
 const TEST_EMAIL = 'member@example.test';
-const TEST_PASSWORD = 'test-password';
-const NEW_PASSWORD = 'new-password';
+const TEST_PASSWORD = 'test-password1';
+const NEW_PASSWORD = 'new-password1';
 const TEST_OTP = '012345';
 const TEST_TOKEN = 'test-access-token';
 

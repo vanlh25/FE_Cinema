@@ -9,6 +9,7 @@ import {
   type IAuthContextValue,
 } from '../../../core/auth/authContextInstance';
 import { EUserRole, EUserStatus, type IAuthUser } from '../../../core/types/auth.types';
+import * as showtimesService from '../../showtimes/services/showtimesService';
 import * as concessionsService from '../services/adminConcessionsService';
 
 vi.mock('../services/adminConcessionsService', async (importOriginal) => {
@@ -19,8 +20,11 @@ vi.mock('../services/adminConcessionsService', async (importOriginal) => {
     createAdminConcession: vi.fn(),
     updateAdminConcession: vi.fn(),
     deleteAdminConcession: vi.fn(),
+    fetchConcessionStocks: vi.fn(),
+    adjustConcessionStocks: vi.fn(),
   };
 });
+vi.mock('../../showtimes/services/showtimesService', () => ({ fetchScheduleCinemas: vi.fn() }));
 
 const fetchConcessionsMock = vi.mocked(concessionsService.fetchAdminConcessions);
 const createConcessionMock = vi.mocked(concessionsService.createAdminConcession);
@@ -73,6 +77,7 @@ describe('AdminConcessionsPage (P6.08)', () => {
     createConcessionMock.mockReset();
     updateConcessionMock.mockReset();
     deleteConcessionMock.mockReset();
+    vi.mocked(showtimesService.fetchScheduleCinemas).mockResolvedValue([]);
 
     fetchConcessionsMock.mockResolvedValue({
       products: [
@@ -127,7 +132,7 @@ describe('AdminConcessionsPage (P6.08)', () => {
     await user.click(screen.getByRole('button', { name: 'Thêm sản phẩm' }));
     const formDialog = screen.getByRole('dialog');
     await user.type(within(formDialog).getByLabelText('Tên sản phẩm / Combo'), 'Nước Suối');
-    const stockInput = within(formDialog).getByLabelText('Số lượng tồn kho');
+    const stockInput = within(formDialog).getByLabelText('Số lượng ban đầu mỗi rạp');
     await user.clear(stockInput);
     await user.type(stockInput, '0');
     await user.click(within(formDialog).getByRole('button', { name: 'Thêm sản phẩm' }));
@@ -152,5 +157,26 @@ describe('AdminConcessionsPage (P6.08)', () => {
         'Sản phẩm đã có trong lịch sử đơn hàng nên đã được chuyển sang ngừng kinh doanh',
       ),
     ).toBeInTheDocument();
+  });
+
+  it('nhập kho theo rạp chỉ gửi phần thay đổi và chặn giảm quá số đang có', async () => {
+    vi.mocked(concessionsService.fetchConcessionStocks).mockResolvedValue([
+      { cinemaId: 1, cinemaName: 'Rạp A', quantity: 5 },
+      { cinemaId: 2, cinemaName: 'Rạp B', quantity: 0 },
+    ]);
+    vi.mocked(concessionsService.adjustConcessionStocks).mockResolvedValue([]);
+    const { user } = renderPage();
+    await user.click(await screen.findByRole('button', { name: 'Nhập kho Combo Bắp Phô Mai' }));
+    const first = await screen.findByLabelText('Số lượng thay đổi ở Rạp A');
+    await user.type(first, '-6');
+    expect(screen.getByText('Không đủ hàng để giảm.')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Lưu kho' })).toBeDisabled();
+    await user.clear(first);
+    await user.type(screen.getByLabelText('Số lượng thay đổi ở Rạp B'), '20');
+    await user.click(screen.getByRole('button', { name: 'Lưu kho' }));
+    await waitFor(() => {
+      expect(concessionsService.adjustConcessionStocks).toHaveBeenCalledWith(7, [{ cinemaId: 2, change: 20 }]);
+    });
+    expect(await screen.findByText('Đã cập nhật kho "Combo Bắp Phô Mai".')).toBeInTheDocument();
   });
 });

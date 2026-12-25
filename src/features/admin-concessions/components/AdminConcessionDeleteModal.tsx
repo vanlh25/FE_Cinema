@@ -36,7 +36,7 @@ export function AdminConcessionDeleteModal({
           <div className="rounded-lg border border-app-border bg-app-subtle/60 p-3">
             <p className="font-semibold text-app-text">{product.name}</p>
             <p className="mt-0.5 text-xs text-app-secondary">
-              Tồn kho hiện tại: <strong className="font-mono">{product.stockQuantity}</strong>
+              Đang còn trong kho: <strong className="font-mono">{product.stockQuantity}</strong>
             </p>
           </div>
         )}

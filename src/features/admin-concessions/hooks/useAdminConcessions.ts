@@ -30,6 +30,8 @@ export function useAdminConcessions() {
   const [isFormOpen, setIsFormOpen] = useState(false);
   const [editingProduct, setEditingProduct] = useState<AdminConcessionProduct | null>(null);
   const [deletingProduct, setDeletingProduct] = useState<AdminConcessionProduct | null>(null);
+  // Sản phẩm đang mở hộp nhập kho.
+  const [stockProduct, setStockProduct] = useState<AdminConcessionProduct | null>(null);
   const [feedbackMessage, setFeedbackMessage] = useState<string | null>(null);
 
   // Truy vấn danh sách sản phẩm bắp nước có lọc và phân trang.
@@ -123,6 +125,7 @@ export function useAdminConcessions() {
           search: '',
           inStockOnly: false,
           includeInactive: true,
+          cinemaId: null,
           page: 1,
           pageSize: query.pageSize,
         },
@@ -154,6 +157,13 @@ export function useAdminConcessions() {
     setEditingProduct(null);
   };
 
+  // Lưu kho xong thì đóng hộp thoại và tải lại số tồn ở mọi nơi.
+  const finishStock = async () => {
+    setFeedbackMessage(`Đã cập nhật kho "${stockProduct?.name}".`);
+    setStockProduct(null);
+    await invalidateConcessionCaches();
+  };
+
   const openDeleteModal = (product: AdminConcessionProduct) => {
     deleteMutation.reset();
     setDeletingProduct(product);
@@ -172,6 +182,9 @@ export function useAdminConcessions() {
     isFormOpen,
     editingProduct,
     deletingProduct,
+    stockProduct,
+    setStockProduct,
+    finishStock,
     feedbackMessage,
     setFeedbackMessage,
     upsertMutation,

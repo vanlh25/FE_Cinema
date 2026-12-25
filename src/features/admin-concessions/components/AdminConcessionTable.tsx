@@ -1,4 +1,5 @@
 import {
+  Boxes,
   ChevronLeft,
   ChevronRight,
   Pencil,
@@ -26,10 +27,13 @@ interface AdminConcessionTableProps {
   isError: boolean;
   errorMessage?: string;
   hasActiveFilters: boolean;
+  // Đang xem kho của một rạp hay tổng mọi rạp.
+  isSingleCinema: boolean;
   togglingProductId: number | null;
   onRetry: () => void;
   onPageChange: (page: number) => void;
   onEdit: (product: AdminConcessionProduct) => void;
+  onStock: (product: AdminConcessionProduct) => void;
   onToggleActive: (product: AdminConcessionProduct) => void;
   onDelete: (product: AdminConcessionProduct) => void;
   onCreate: () => void;
@@ -44,10 +48,12 @@ export function AdminConcessionTable({
   isError,
   errorMessage,
   hasActiveFilters,
+  isSingleCinema,
   togglingProductId,
   onRetry,
   onPageChange,
   onEdit,
+  onStock,
   onToggleActive,
   onDelete,
   onCreate,
@@ -109,12 +115,12 @@ export function AdminConcessionTable({
   return (
     <div className="min-w-0 overflow-hidden rounded-xl border border-app-border bg-app-surface">
       <div className="overflow-x-auto">
-        <table className="w-full min-w-[760px] border-collapse text-left text-sm">
+        <table className="w-full min-w-[880px] border-collapse text-left text-sm">
           <thead>
             <tr className="border-b border-app-border bg-app-subtle text-xs font-semibold text-app-secondary">
               <th className="px-4 py-3">Sản phẩm / Combo</th>
               <th className="px-4 py-3">Giá bán (VND)</th>
-              <th className="px-4 py-3">Tồn kho</th>
+              <th className="px-4 py-3">{isSingleCinema ? 'Tồn kho tại rạp' : 'Tổng tồn các rạp'}</th>
               <th className="px-4 py-3">Kinh doanh</th>
               <th className="px-4 py-3 text-right">Thao tác</th>
             </tr>
@@ -164,6 +170,16 @@ export function AdminConcessionTable({
 
                   <td className="px-4 py-3 text-right">
                     <div className="inline-flex items-center justify-end gap-1.5">
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        aria-label={`Nhập kho ${product.name}`}
+                        leftIcon={<Boxes className="h-3.5 w-3.5" strokeWidth={1.75} />}
+                        onClick={() => onStock(product)}
+                      >
+                        Nhập kho
+                      </Button>
                       <Button
                         type="button"
                         variant="outline"

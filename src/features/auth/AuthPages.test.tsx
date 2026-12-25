@@ -160,6 +160,21 @@ describe('Các trang tài khoản', () => {
     expect(getAccessToken()).toBe(TEST_TOKEN);
   });
 
+  it('chặn mật khẩu yếu trước khi gửi và không khẳng định email có tài khoản', async () => {
+    const { user, post } = openPage('/forgot-password');
+    post.mockResolvedValueOnce(EMPTY_SUCCESS);
+    await user.type(await requestOtp(user), TEST_OTP);
+    expect(screen.getByText(/^Nếu email này đã có tài khoản/)).toBeInTheDocument();
+
+    // Đủ dài nhưng toàn chữ thì vẫn chưa nhận.
+    await user.type(screen.getByLabelText(/^Mật khẩu mới/i), 'matkhaudai');
+    await user.type(screen.getByLabelText(/^Xác nhận mật khẩu/i), 'matkhaudai');
+    await user.click(screen.getByRole('button', { name: 'Lưu mật khẩu mới' }));
+    expect(await screen.findByText('Mật khẩu cần có cả chữ và số.')).toBeInTheDocument();
+    // Chỉ có yêu cầu gửi mã được gọi.
+    expect(post).toHaveBeenCalledTimes(1);
+  });
+
   it('hiện lỗi OTP tại trường nhập và dẫn về đăng nhập sau khi đặt lại mật khẩu', async () => {
     const { user, post } = openPage('/forgot-password');
     // Điều khiển thời hạn gửi lại mà không chặn timer của userEvent.

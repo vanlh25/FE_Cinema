@@ -10,7 +10,14 @@ export interface IAdvisorChat {
   errorMessage: string | null;
   send: (message: string) => void;
   retry: () => void;
-  reset: () => void;
+  // Đang tải cuộc trò chuyện đã lưu, chưa gửi câu mới được
+  isLoadingChat: boolean;
+  loadError: string | null;
+  reloadChat: () => void;
+  // Khung chat gọi khi mở để bắt đầu tải cuộc trò chuyện đã lưu
+  open: () => void;
+  // Xóa cuộc trò chuyện, ném lỗi khi máy chủ chưa xóa được
+  clear: () => Promise<void>;
 }
 
 export const AdvisorChatContext = createContext<IAdvisorChat | null>(null);

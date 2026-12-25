@@ -27,6 +27,12 @@ export interface IChatTurn {
   content: string;
 }
 
+// Cuộc trò chuyện máy chủ đang giữ cho tài khoản, tự xóa sau 24 giờ.
+export interface ISavedChat {
+  messages: IChatMessage[];
+  expiresAt: string | null;
+}
+
 // Một tin nhắn hiển thị trên màn hình
 export interface IChatMessage extends IChatTurn {
   id: number;

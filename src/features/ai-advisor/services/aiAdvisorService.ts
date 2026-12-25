@@ -1,6 +1,6 @@
 import { httpClient, unwrapApiData } from '../../../core/api/httpClient';
 import type { IApiResponse } from '../../../core/types/api.types';
-import type { IAdvisorReply, IChatTurn } from '../types/aiAdvisor.types';
+import type { IAdvisorReply, IChatTurn, ISavedChat } from '../types/aiAdvisor.types';
 
 // Model trả lời lâu hơn API thường nên nới timeout riêng cho lời gọi này
 const ADVISOR_TIMEOUT_MS = 65_000;
@@ -8,6 +8,18 @@ const ADVISOR_TIMEOUT_MS = 65_000;
 export const MAX_MESSAGE_LENGTH = 500;
 const MAX_HISTORY_ITEMS = 10;
 const MAX_HISTORY_CONTENT_LENGTH = 2000;
+
+/** Cuộc trò chuyện đã lưu của tài khoản đang đăng nhập. */
+export async function fetchSavedChat(signal: AbortSignal) {
+  const { data } = await httpClient.get<IApiResponse<ISavedChat>>('/ai-advisor/conversation', { signal });
+  return unwrapApiData(data);
+}
+
+/** Xóa hẳn cuộc trò chuyện trên máy chủ; số lượt hỏi trong ngày không đổi. */
+export async function deleteSavedChat() {
+  const { data } = await httpClient.delete<IApiResponse<null>>('/ai-advisor/conversation');
+  return unwrapApiData(data);
+}
 
 /** Gửi câu hỏi kèm vài lượt gần nhất cho trợ lý phim. */
 export async function askAdvisor(message: string, history: readonly IChatTurn[]) {

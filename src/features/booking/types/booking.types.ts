@@ -152,6 +152,11 @@ export interface CheckedPromotion {
   discountValue: number;
 }
 
+// Email đã che bớt, để người bấm nhận ra đúng hộp thư.
+export interface ResendResult {
+  email: string;
+}
+
 // Quy tắc quy đổi và số dư thật do API hồ sơ trả.
 export interface LoyaltyInfo {
   loyaltyPoints: number;

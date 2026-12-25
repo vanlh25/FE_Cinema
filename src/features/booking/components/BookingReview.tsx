@@ -12,7 +12,7 @@ import { GUEST_BUYER, type BuyerId } from '../services/buyer';
 import { toSeatAudiences, type AudienceBySeat } from '../services/seatPricing';
 import { createReviewSchema, EMPTY_REVIEW, type ReviewValues } from '../services/reviewSchema';
 import { bookingHref, bookingReceiptHref } from '../services/bookingRoutes';
-import { MAX_BOOKING_SEATS, type BookingShowtime, type CreatedBooking, type SeatReservation } from '../types/booking.types';
+import { MAX_BOOKING_SEATS, type BookingShowtime, type CreateBookingRequest, type CreatedBooking, type SeatReservation } from '../types/booking.types';
 import { useBookingQuote } from '../hooks/useBookingQuote';
 import { DiscountSection } from './DiscountSection';
 import { GuestInfoSection } from './GuestInfoSection';
@@ -55,7 +55,7 @@ export function BookingReview({ buyerId, showtime, hold, holdKey, scope, onRefre
   const voucher = watch('voucher').trim().toUpperCase();
   const redeem = watch('redeem');
   const typedPoints = watch('points').trim();
-  const catalog = useQuery({ queryKey: ['booking-concessions'], queryFn: ({ signal }) => getConcessions(signal), staleTime: 0 });
+  const catalog = useQuery({ queryKey: ['booking-concessions', showtime.room.cinemaId], queryFn: ({ signal }) => getConcessions(showtime.room.cinemaId, signal), staleTime: 0 });
   const loyalty = useQuery({ queryKey: ['booking-loyalty', scope], queryFn: ({ signal }) => getLoyalty(signal), staleTime: 0, enabled: !isGuest });
   // Hàm chỉ chạy khi bấm nút, lúc đó quote bên dưới đã có giá trị.
   const checkVoucher = useMutation({
@@ -76,7 +76,7 @@ export function BookingReview({ buyerId, showtime, hold, holdKey, scope, onRefre
     && (showtime.status === 'ACTIVE' || showtime.status === 'SCHEDULED');
 
   // Lựa chọn hiện tại, dùng y nguyên cho cả xem trước tiền và tạo đơn.
-  const order = {
+  const order: CreateBookingRequest = {
     showtimeId: showtime.id, seatIds, audiences: toSeatAudiences(seatIds, audiences), concessions: cart, promotionCode: checked?.code,
     pointsToUse: !redeem && /^\d+$/.test(typedPoints) && Number(typedPoints) <= pointBalance ? Number(typedPoints) || undefined : undefined,
     redeemConcessionId: Number(redeem) || undefined,

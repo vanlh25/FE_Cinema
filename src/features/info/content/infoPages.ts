@@ -53,7 +53,15 @@ export const INFO_PAGES = {
         paragraphs: [
           'Mỗi mã ưu đãi dùng được một lần cho mỗi tài khoản và chỉ dùng được khi đăng nhập. Nếu đơn bị hủy hoặc hết hạn, bạn được dùng lại mã.',
           'Một số mã có điều kiện về đơn tối thiểu, mức giảm tối đa, ngày chiếu hoặc rạp. Đơn tối thiểu tính trên tổng tiền vé và bắp nước trước khi giảm.',
-          'Bạn nhận điểm bằng 10% số tiền đã trả. Mỗi điểm trị giá 1 đồng và trả được tối đa 20% giá trị đơn. Nếu mã ưu đãi đã giảm gần hết đơn, hệ thống chỉ trừ số điểm đủ cho phần còn lại.',
+          'Bạn nhận điểm bằng 10% số tiền đã trả; hạng Bạc nhận 12% và hạng Vàng nhận 15%. Mỗi điểm trị giá 1 đồng và trả được tối đa 20% giá trị đơn. Nếu mã ưu đãi đã giảm gần hết đơn, hệ thống chỉ trừ số điểm đủ cho phần còn lại.',
+          'Hạng được xét theo số tiền vé đã trả trong 12 tháng gần nhất: Bạc từ 2.000.000 đồng, Vàng từ 5.000.000 đồng. Đơn được hoàn tiền không tính vào hạng, và điểm thưởng của đơn đó bị thu lại.',
+          'Trong tháng sinh, khách đã khai ngày sinh nhận một mã giảm 20%, tối đa 50.000 đồng, dùng một lần trong tháng đó. Ngày sinh đã khai không tự đổi được; nếu khai nhầm, hãy liên hệ rạp.',
+        ],
+      },
+      {
+        title: 'Đánh giá phim',
+        paragraphs: [
+          'Khách đã xem phim tại rạp được chấm sao và viết nhận xét, mỗi phim một bài. Tên của bạn hiện cùng bài viết. Rạp có thể ẩn bài có lời lẽ xúc phạm, quảng cáo hoặc tiết lộ nội dung phim.',
         ],
       },
     ],
@@ -104,7 +112,8 @@ export const INFO_PAGES = {
         paragraphs: [
           'Họ tên, email và mật khẩu đã mã hóa khi bạn tạo tài khoản. Số điện thoại, ngày sinh và giới tính chỉ được lưu nếu bạn tự nhập trong hồ sơ.',
           'Nếu bạn mua vé không đăng nhập: họ tên, số điện thoại và email bạn nhập khi đặt.',
-          'Đơn đặt vé, vé, điểm và kết quả thanh toán của bạn.',
+          'Đơn đặt vé, vé, điểm và kết quả thanh toán của bạn; phim yêu thích và đánh giá bạn viết.',
+          'Nếu bạn đăng nhập bằng Google: họ tên, email và mã tài khoản Google. CinePulse không nhận mật khẩu Google của bạn.',
         ],
       },
       {
@@ -123,6 +132,7 @@ export const INFO_PAGES = {
         title: 'Trợ lý chọn phim',
         paragraphs: [
           'Nội dung bạn hỏi trợ lý được gửi tới một dịch vụ AI bên ngoài để tạo câu trả lời. Đừng nhập mật khẩu hoặc thông tin riêng tư vào khung chat.',
+          'Khi bạn đăng nhập, cuộc trò chuyện được lưu 24 giờ kể từ câu hỏi đầu tiên rồi tự xóa. Bạn có thể xóa sớm hơn bằng nút Xóa cuộc trò chuyện.',
         ],
       },
       {
@@ -146,10 +156,10 @@ export const FAQ_ITEMS = [
   { question: 'Tôi thanh toán bị lỗi thì có mất ghế không?', answer: 'Không mất ngay. Ghế được giữ tới hết hạn của đơn. Bạn mở lại đơn và thử lại hoặc chọn cách thanh toán khác.' },
   { question: 'Tôi đã trả tiền nhưng chưa thấy vé?', answer: 'Hãy mở lại đơn trong tài khoản hoặc trang Tra cứu vé. Hệ thống tự hỏi lại cổng thanh toán và cập nhật vé khi cổng xác nhận đã nhận tiền.' },
   { question: 'Vé của tôi nằm ở đâu?', answer: 'Trong mục Vé của tôi nếu bạn có tài khoản, và trong email vé. Mỗi ghế có một mã QR, bạn đưa mã này cho nhân viên khi vào rạp.' },
-  { question: 'Tôi nên tới rạp lúc nào?', answer: 'Rạp bắt đầu soát vé trước giờ chiếu 60 phút.' },
+  { question: 'Tôi nên tới rạp lúc nào?', answer: 'Rạp bắt đầu soát vé trước giờ chiếu 60 phút. Bạn nhận lời nhắc qua email trước giờ chiếu 2 tiếng.' },
   { question: 'Một lần đặt được bao nhiêu ghế?', answer: 'Tối đa 8 ghế. Ghế được giữ 5 phút trong lúc bạn hoàn tất đơn.' },
   { question: 'Vì sao tôi không chọn được ghế tôi muốn?', answer: 'Lựa chọn của bạn đang để trống một ghế lẻ. Hãy chọn sát ghế bên cạnh, hoặc chừa từ hai ghế trở lên.' },
   { question: 'Mua vé học sinh, sinh viên hoặc trẻ em thế nào?', answer: 'Bạn chọn loại vé cho từng ghế ở bước xác nhận đơn. Khi vào rạp, hãy mang thẻ học sinh, sinh viên hoặc giấy tờ có ngày sinh của trẻ dưới 13 tuổi.' },
-  { question: 'Điểm tích lũy dùng thế nào?', answer: 'Bạn nhận điểm bằng 10% số tiền đã trả. Khi đặt vé, bạn dùng điểm để trừ tiền hoặc đổi bắp nước, tối đa 20% giá trị đơn.' },
+  { question: 'Điểm tích lũy dùng thế nào?', answer: 'Bạn nhận điểm bằng 10% đến 15% số tiền đã trả, tùy hạng thành viên. Khi đặt vé, bạn dùng điểm để trừ tiền hoặc đổi bắp nước, tối đa 20% giá trị đơn.' },
   { question: 'Ký hiệu P, K, T13, T16, T18 nghĩa là gì?', answer: 'P là phim cho mọi lứa tuổi. K là người dưới 13 tuổi phải xem cùng cha mẹ hoặc người giám hộ. T13, T16, T18 là phim cho người từ đủ 13, 16, 18 tuổi.' },
 ] as const;

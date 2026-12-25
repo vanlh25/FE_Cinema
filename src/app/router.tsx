@@ -41,6 +41,11 @@ const AssistantPage = lazy(() => import('../features/ai-advisor/pages/AssistantP
 const StaffCheckinPage = lazy(() => import('../features/staff/CheckinPage'));
 const StaffCheckinHistoryPage = lazy(() => import('../features/staff/CheckinHistoryPage'));
 // Trang ca bán vé dùng chung: nhân viên quản lý ca của mình, quản lý xem mọi ca.
+const PointHistoryPage = lazy(() => import('../features/loyalty/pages/PointHistoryPage'));
+const FavoritesPage = lazy(() => import('../features/favorites/pages/FavoritesPage'));
+// Tin tức công khai, chỉ tải khi mở.
+const NewsPage = lazy(() => import('../features/news/pages/NewsPage'));
+const NewsPostPage = lazy(() => import('../features/news/pages/NewsPostPage'));
 const ShiftsPage = lazy(() => import('../features/shifts/pages/ShiftsPage'));
 const StaffPosPage = lazy(() => import('../features/pos/PosPage'));
 // Tải tách biệt khu vực quản trị để không làm nặng bundle khách hàng.
@@ -54,6 +59,11 @@ const AdminConcessionsPage = lazy(() => import('../features/admin-concessions/pa
 const AdminPromotionsPage = lazy(() => import('../features/admin-promotions/pages/AdminPromotionsPage'));
 const AdminBookingsPage = lazy(() => import('../features/admin-bookings/pages/AdminBookingsPage'));
 const AdminRefundsPage = lazy(() => import('../features/admin-refunds/pages/AdminRefundsPage'));
+const AdminReportsPage = lazy(() => import('../features/admin-reports/pages/AdminReportsPage'));
+const AdminAuditPage = lazy(() => import('../features/admin-audit/pages/AdminAuditPage'));
+const AdminReviewsPage = lazy(() => import('../features/admin-reviews/pages/AdminReviewsPage'));
+const AdminBannersPage = lazy(() => import('../features/admin-content/pages/AdminBannersPage'));
+const AdminNewsPage = lazy(() => import('../features/admin-content/pages/AdminNewsPage'));
 const AdminUsersPage = lazy(() => import('../features/admin-users/pages/AdminUsersPage'));
 
 // Tách bundle biểu mẫu để trang chủ không phải tải thư viện kiểm tra form ngay.
@@ -100,6 +110,8 @@ export function AppRouter() {
           <Route path="/privacy" element={<InfoPage page="privacy" />} />
           <Route path="/faq" element={<FaqPage />} />
           <Route path="/contact" element={<ContactPage />} />
+          <Route path="/news" element={<NewsPage />} />
+          <Route path="/news/:slug" element={<NewsPostPage />} />
           <Route path="/ticket-lookup" element={<TicketLookupPage />} />
         </Route>
         <Route
@@ -185,6 +197,8 @@ export function AppRouter() {
             <Route path="/account/tickets/:ticketId" element={<TicketDetailPage />} />
             <Route path="/account/bookings" element={<TicketHistoryPage kind="bookings" />} />
             <Route path="/account/bookings/:bookingId" element={<BookingHistoryDetailPage />} />
+            <Route path="/account/points" element={<PointHistoryPage />} />
+            <Route path="/account/favorites" element={<FavoritesPage />} />
             <Route path="/account/notifications" element={<NotificationsPage />} />
           </Route>
         </Route>
@@ -250,6 +264,14 @@ export function AppRouter() {
               </Suspense>
             }
           />
+          {/* Báo cáo, nhật ký và nội dung trang chủ. */}
+          <Route element={<Suspense fallback={<PageLoader label="Đang mở trang…" />}><Outlet /></Suspense>}>
+            <Route path="reports" element={<AdminReportsPage />} />
+            <Route path="audit-logs" element={<AdminAuditPage />} />
+            <Route path="reviews" element={<AdminReviewsPage />} />
+            <Route path="banners" element={<AdminBannersPage />} />
+            <Route path="news" element={<AdminNewsPage />} />
+          </Route>
           <Route
             path="refunds"
             element={

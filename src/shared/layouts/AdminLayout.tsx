@@ -4,9 +4,14 @@ import {
   CalendarClock,
   Clapperboard,
   ExternalLink,
+  FileSpreadsheet,
   Film,
+  History,
+  Image as ImageIcon,
   LogOut,
   Menu,
+  MessageSquareText,
+  Newspaper,
   Popcorn,
   ReceiptText,
   Tag,
@@ -43,6 +48,8 @@ const ADMIN_NAV_GROUPS: ReadonlyArray<{
     groupLabel: 'Tổng quan',
     items: [
       { to: '/admin', label: 'Thống kê doanh thu', icon: BarChart3, isEnd: true },
+      { to: '/admin/reports', label: 'Báo cáo bán hàng', icon: FileSpreadsheet },
+      { to: '/admin/audit-logs', label: 'Nhật ký thao tác', icon: History },
     ],
   },
   {
@@ -63,6 +70,14 @@ const ADMIN_NAV_GROUPS: ReadonlyArray<{
       { to: '/admin/shifts', label: 'Ca bán vé', icon: Wallet },
       { to: '/admin/refunds', label: 'Hoàn tiền', icon: Undo2 },
       { to: '/admin/users', label: 'Người dùng', icon: Users },
+    ],
+  },
+  {
+    groupLabel: 'Nội dung',
+    items: [
+      { to: '/admin/reviews', label: 'Đánh giá phim', icon: MessageSquareText },
+      { to: '/admin/banners', label: 'Banner trang chủ', icon: ImageIcon },
+      { to: '/admin/news', label: 'Tin tức', icon: Newspaper },
     ],
   },
 ];

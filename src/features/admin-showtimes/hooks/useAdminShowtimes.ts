@@ -117,10 +117,11 @@ export function useAdminShowtimes() {
           postMovieBufferMinutes: Number(input.values.postMovieBufferMinutes),
           format: input.values.format,
           status: input.values.status,
+          isEarlyScreening: input.values.isEarlyScreening,
           isConfirmed,
         }));
       }
-      return createAdminShowtime(input.values);
+      return withConfirm((isConfirmed) => createAdminShowtime(input.values, isConfirmed));
     },
     onSuccess: async (_saved, input) => {
       await invalidateShowtimeCaches();
@@ -159,7 +160,8 @@ export function useAdminShowtimes() {
 
   // Mutation tạo hàng loạt suất chiếu (P6.06).
   const bulkMutation = useMutation({
-    mutationFn: (payload: BulkCreateShowtimePayload) => bulkCreateAdminShowtimes(payload),
+    mutationFn: (payload: BulkCreateShowtimePayload) =>
+      withConfirm((isConfirmed) => bulkCreateAdminShowtimes({ ...payload, isConfirmed })),
     onSuccess: async (result) => {
       // Chỉ lưu kết quả chi tiết khi BE hoàn tất giao dịch trả về hợp đồng thành công.
       setBulkResult(result);

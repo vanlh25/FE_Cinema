@@ -54,7 +54,8 @@ function BookingDetail({ bookingId, userId }: { bookingId: number; userId: numbe
   const tickets = booking.tickets ?? [];
   const concessions = booking.bookingConcessions ?? [];
   const canPay = booking.status === 'PENDING' && !!booking.expiredAt && Date.parse(booking.expiredAt) > Date.now();
-  const seats = (booking.seatHolds ?? []).filter((hold) => hold.seat).map((hold) => seatLabel(hold.seat));
+  // Đơn cũ có thể chưa lưu tên ghế nên đọc từ ghế đang giữ.
+  const seats = booking.seatLabels ?? (booking.seatHolds ?? []).filter((hold) => hold.seat).map((hold) => seatLabel(hold.seat)).join(', ');
 
   return (
     <div className="space-y-4">
@@ -68,7 +69,7 @@ function BookingDetail({ bookingId, userId }: { bookingId: number; userId: numbe
         <dl className="grid gap-3 border-t border-app-border pt-4 text-sm sm:grid-cols-2">
           <div><dt className="text-app-secondary">Mã đơn</dt><dd className="break-all font-mono font-semibold">{booking.bookingCode}</dd></div>
           <div><dt className="text-app-secondary">Ngày đặt</dt><dd>{formatVietnamDateTime(booking.createdAt)}</dd></div>
-          {seats.length > 0 && <div><dt className="text-app-secondary">Ghế</dt><dd className="break-words">{seats.join(', ')}</dd></div>}
+          {seats && <div><dt className="text-app-secondary">Ghế</dt><dd className="break-words">{seats}</dd></div>}
           <div><dt className="text-app-secondary">Tổng tiền</dt><dd className="font-semibold">{formatCurrencyVnd(Number(booking.totalAmount))}</dd></div>
           {Number(booking.discountAmount) > 0 && <div><dt className="text-app-secondary">Đã giảm</dt><dd>{formatCurrencyVnd(Number(booking.discountAmount))}</dd></div>}
         </dl>

@@ -4,8 +4,12 @@ import { useSearchParams } from 'react-router-dom';
 import { isScheduleDate, parsePublicId, todayInVietnam } from '../../../shared/utils/publicSchedule';
 import { fetchCinemaShowtimes, fetchScheduleCinemas } from '../services/showtimesService';
 
-/** Đọc rạp và ngày từ URL, đồng bộ khi chọn hoặc dùng Back/Forward. */
-export function useCinemaSchedule() {
+/**
+ * Đọc rạp và ngày từ URL, đồng bộ khi chọn hoặc dùng Back/Forward.
+ *
+ * @param onlyCinemaId Giới hạn ở một rạp, dùng cho nhân viên bán vé tại quầy
+ */
+export function useCinemaSchedule(onlyCinemaId?: number) {
   // URL là trạng thái đã áp dụng, không sao chép thành useState.
   const [params, setParams] = useSearchParams();
   // Danh mục dùng chung giữa các lần tra, độc lập với bộ lọc ngày.
@@ -15,7 +19,9 @@ export function useCinemaSchedule() {
   const date = isScheduleDate(requestedDate) ? requestedDate : todayInVietnam();
   // Không tra lịch cho ID không có mặt trong danh sách rạp hoạt động.
   const requestedCinemaId = parsePublicId(params.get('cinemaId'));
-  const cinema = cinemas.data?.find((item) => item.id === requestedCinemaId) ?? cinemas.data?.[0];
+  // Nhân viên chỉ thấy rạp của mình dù địa chỉ trang ghi rạp khác.
+  const options = onlyCinemaId === undefined ? cinemas.data : cinemas.data?.filter((item) => item.id === onlyCinemaId);
+  const cinema = options?.find((item) => item.id === requestedCinemaId) ?? options?.[0];
   const cinemaId = cinema?.id;
   // Query bị hủy khi đổi rạp/ngày để dữ liệu cũ không nhảy vào màn hình.
   const schedule = useQuery({
@@ -46,5 +52,5 @@ export function useCinemaSchedule() {
   }
 
   // Trả dữ liệu theo query, bộ lọc chuẩn hóa và hành động điều hướng.
-  return { cinema, cinemas, date, schedule, selectSchedule };
+  return { cinema, cinemas, options, date, schedule, selectSchedule };
 }

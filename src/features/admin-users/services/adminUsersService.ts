@@ -1,6 +1,7 @@
 import { httpClient, unwrapApiData } from '../../../core/api/httpClient';
 import { AppApiError, type IApiResponse } from '../../../core/types/api.types';
 import { EUserRole, EUserStatus } from '../../../core/types/auth.types';
+import type { CreateStaffValues } from '../types/createStaffSchema';
 import type {
   AdminUserRecord,
   UserListQuery,
@@ -110,6 +111,18 @@ export async function updateAdminUserRole(
     { role },
   );
   // Trả về bản ghi tài khoản mới nhất sau khi đổi vai trò.
+  return unwrapApiData(response.data);
+}
+
+/** Tạo tài khoản nhân viên kèm rạp phụ trách qua POST /users/staff (chỉ ADMIN). */
+export async function createStaff(values: CreateStaffValues): Promise<{ user: AdminUserRecord; isInviteSent: boolean }> {
+  const response = await httpClient.post<IApiResponse<{ user: AdminUserRecord; isInviteSent: boolean }>>('/users/staff', {
+    fullName: values.fullName,
+    email: values.email,
+    // Bỏ số điện thoại trống thay vì gửi chuỗi rỗng.
+    phone: values.phone || undefined,
+    cinemaId: Number(values.cinemaId),
+  });
   return unwrapApiData(response.data);
 }
 

@@ -2,6 +2,8 @@ import { skipToken, useMutation, useQuery, useQueryClient } from '@tanstack/reac
 import { useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { ADMIN_STATISTICS_QUERY_KEY } from '../../admin-dashboard/hooks/useAdminDashboard';
+import { fetchShowtimeCinemaOptions } from '../../admin-showtimes/services/adminShowtimesService';
+import type { BookingListQuery } from '../types/adminBookings.types';
 import {
   cancelAdminPendingBooking,
   fetchAdminBookingDetail,
@@ -41,6 +43,13 @@ export function useAdminBookings() {
         : skipToken,
   });
 
+  // Tên rạp cho ô lọc.
+  const cinemasQuery = useQuery({
+    queryKey: ['admin-booking-cinemas'],
+    queryFn: ({ signal }) => fetchShowtimeCinemaOptions(signal),
+    staleTime: 60_000,
+  });
+
   const pagination = listQuery.data?.pagination;
   const isCorrectingPage = Boolean(
     pagination && pagination.totalPages > 0 && query.page > pagination.totalPages,
@@ -72,6 +81,14 @@ export function useAdminBookings() {
     setSearchParams(serializeBookingQuery({ ...query, page: nextPage }, searchParams));
   };
 
+  // Đổi điều kiện lọc luôn quay về trang đầu.
+  const setFilters = (patch: Partial<BookingListQuery>) => {
+    setSearchParams(serializeBookingQuery({ ...query, ...patch, page: 1 }, searchParams));
+  };
+
+  // Bỏ toàn bộ điều kiện lọc.
+  const clearFilters = () => setFilters({ search: '', status: '', date: '', cinemaId: null });
+
   const openDetail = (bookingId: number) => {
     cancelMutation.reset();
     setSelectedBookingId(bookingId);
@@ -84,6 +101,10 @@ export function useAdminBookings() {
   };
 
   return {
+    query,
+    cinemas: cinemasQuery.data ?? [],
+    setFilters,
+    clearFilters,
     listQuery,
     detailQuery,
     selectedBookingId,

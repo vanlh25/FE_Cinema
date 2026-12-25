@@ -138,7 +138,7 @@ export function AdminBookingDetailModal({
                 <p className="mt-1 text-xs text-app-secondary">
                   Ghế:{' '}
                   <strong className="font-mono text-app-text">
-                    {seatLabels.length > 0 ? seatLabels.join(', ') : '—'}
+                    {booking.seatLabels ?? (seatLabels.length > 0 ? seatLabels.join(', ') : '—')}
                   </strong>
                 </p>
               </div>

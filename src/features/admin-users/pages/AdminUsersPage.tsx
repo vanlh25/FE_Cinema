@@ -1,5 +1,7 @@
-import { CheckCircle2, X } from 'lucide-react';
+import { CheckCircle2, UserPlus, X } from 'lucide-react';
 import { useAuth } from '../../../core/auth/useAuth';
+import { Button } from '../../../shared/components/Button';
+import { CreateStaffModal } from '../components/CreateStaffModal';
 import { AdminUserFilters } from '../components/AdminUserFilters';
 import { AdminUserRoleModal } from '../components/AdminUserRoleModal';
 import { AdminUserStatusModal } from '../components/AdminUserStatusModal';
@@ -13,6 +15,10 @@ import { useAdminUsers } from '../hooks/useAdminUsers';
 export default function AdminUsersPage() {
   const { user: currentAdmin } = useAuth();
   const {
+    isCreatingStaff,
+    createStaffMutation,
+    openCreateStaff,
+    closeCreateStaff,
     query,
     listQuery,
     isCorrectingPage,
@@ -41,7 +47,8 @@ export default function AdminUsersPage() {
 
   return (
     <div className="space-y-5">
-      <div>
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div className="min-w-0 flex-1">
         <h1 className="text-2xl font-bold tracking-tight text-app-text">
           Quản lý người dùng &amp; quyền
         </h1>
@@ -49,6 +56,8 @@ export default function AdminUsersPage() {
           Tra cứu tài khoản, chuyển đổi vai trò giữa Khách hàng và Nhân viên rạp, kiểm soát trạng
           thái hoạt động và thu hồi phiên đăng nhập khi cần thiết.
         </p>
+        </div>
+        <Button leftIcon={<UserPlus className="h-4 w-4" strokeWidth={1.75} />} onClick={openCreateStaff}>Thêm nhân viên</Button>
       </div>
 
       {feedbackMessage && (
@@ -101,6 +110,17 @@ export default function AdminUsersPage() {
         onRequestRoleChange={openRoleModal}
         onClearFilters={clearFilters}
       />
+
+      {/* Chỉ dựng khi mở để form luôn trống */}
+      {isCreatingStaff && (
+        <CreateStaffModal
+          cinemas={cinemas}
+          isSubmitting={createStaffMutation.isPending}
+          error={createStaffMutation.error}
+          onClose={closeCreateStaff}
+          onSubmit={(values) => createStaffMutation.mutate(values)}
+        />
+      )}
 
       <AdminUserStatusModal
         user={targetUser}

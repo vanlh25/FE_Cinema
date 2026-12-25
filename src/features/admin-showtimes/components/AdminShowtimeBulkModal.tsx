@@ -71,6 +71,7 @@ function buildDefaultBulkValues(defaults: {
     preShowMinutes: String(DEFAULT_PRE_SHOW_MINUTES),
     postMovieBufferMinutes: String(DEFAULT_POST_BUFFER_MINUTES),
     status: 'SCHEDULED',
+    isEarlyScreening: false,
   };
 }
 
@@ -158,6 +159,7 @@ export function AdminShowtimeBulkModal({
       postMovieBufferMinutes: Number(values.postMovieBufferMinutes),
       format: values.format,
       status: values.status,
+      isEarlyScreening: values.isEarlyScreening,
     };
     if (values.primaryRoomId) {
       payload.primaryRoomId = Number(values.primaryRoomId);
@@ -209,6 +211,12 @@ export function AdminShowtimeBulkModal({
             setValue={setValue}
             errors={errors}
           />
+
+          {/* Phải chọn rõ để không xếp nhầm ngày */}
+          <label className="flex items-start gap-2 text-sm text-app-text">
+            <input type="checkbox" className="mt-0.5 h-4 w-4 accent-brand" {...register('isEarlyScreening')} />
+            <span>Chiếu sớm <span className="block text-xs text-app-secondary">Cho phép xếp suất trước ngày khởi chiếu. Khách sẽ thấy nhãn "Chiếu sớm".</span></span>
+          </label>
 
           {/* Bộ nhập danh sách khung giờ HH:mm */}
           <BulkTimeSlotsField

@@ -213,7 +213,7 @@ export function TicketPriceMatrixCard({
                       <p className="mt-1 font-mono text-xs text-app-muted font-tabular">
                         {existing
                           ? `Đang áp dụng: ${formatCurrencyVnd(existing.price)}`
-                          : 'Đang dùng giá mặc định 75.000 ₫'}
+                          : 'Chưa cài giá, chưa bán vé được'}
                       </p>
                     </td>
                   );

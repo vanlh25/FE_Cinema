@@ -21,6 +21,8 @@ export interface PublicShowtime {
   publicStartTime: string;
   // Một suất có đúng một định dạng do server quản lý.
   format: keyof typeof FORMAT_LABELS;
+  // Suất bán trước ngày khởi chiếu của phim.
+  isEarlyScreening?: boolean;
   // Chỉ endpoint theo rạp trả thông tin phim.
   movie?: { id: number; title: string } | null;
   // Chỉ endpoint theo phim nạp room.cinema.

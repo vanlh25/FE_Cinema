@@ -9,6 +9,8 @@ import {
   type IAuthContextValue,
 } from '../../../core/auth/authContextInstance';
 import { EUserRole, EUserStatus, type IAuthUser } from '../../../core/types/auth.types';
+import { httpClient } from '../../../core/api/httpClient';
+import type { AdminUserRecord } from '../types/adminUsers.types';
 import * as usersService from '../services/adminUsersService';
 
 vi.mock('../services/adminUsersService', async (importOriginal) => {
@@ -18,6 +20,7 @@ vi.mock('../services/adminUsersService', async (importOriginal) => {
     fetchAdminUsers: vi.fn(),
     updateAdminUserStatus: vi.fn(),
     updateAdminUserRole: vi.fn(),
+    createStaff: vi.fn(),
   };
 });
 
@@ -149,6 +152,27 @@ describe('AdminUsersPage (P6.11)', () => {
     expect(
       await screen.findByText(/Đã khóa tài khoản "Trần Minh Nhân Viên"/),
     ).toBeInTheDocument();
+  });
+
+  it('thêm nhân viên phải chọn rạp và báo rõ khi email mời chưa gửi được', async () => {
+    vi.spyOn(httpClient, 'get').mockResolvedValue({ data: { success: true, data: [{ id: 4, name: 'Rạp A', status: 'ACTIVE' }] } });
+    vi.mocked(usersService.createStaff).mockResolvedValue({
+      user: { id: 9, fullName: 'Nhân Viên Mới' } as AdminUserRecord,
+      isInviteSent: false,
+    });
+    const { user } = renderPage();
+    await user.click(await screen.findByRole('button', { name: 'Thêm nhân viên' }));
+    await user.type(screen.getByLabelText('Họ và tên'), 'Nhân Viên Mới');
+    await user.type(screen.getByLabelText('Email'), 'nv@example.test');
+    await user.click(screen.getByRole('button', { name: 'Tạo tài khoản' }));
+    expect(await screen.findByText('Chọn rạp phụ trách.')).toBeInTheDocument();
+    expect(usersService.createStaff).not.toHaveBeenCalled();
+    // Bảng phía sau cũng có ô chọn rạp nên chỉ tìm trong hộp thoại.
+    await within(screen.getByRole('dialog')).findByRole('option', { name: 'Rạp A' });
+    await user.selectOptions(screen.getByLabelText('Rạp phụ trách'), '4');
+    await user.click(screen.getByRole('button', { name: 'Tạo tài khoản' }));
+    expect(await screen.findByText(/chưa gửi được email/)).toBeInTheDocument();
+    expect(vi.mocked(usersService.createStaff).mock.calls[0]?.[0]).toMatchObject({ email: 'nv@example.test', cinemaId: '4' });
   });
 
   it('cho phép ADMIN chuyển vai trò STAFF về CUSTOMER qua modal xác nhận và không hiện nút đổi vai trò cho ADMIN', async () => {

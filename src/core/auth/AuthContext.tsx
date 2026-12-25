@@ -15,6 +15,9 @@ import {
   subscribeSessionExpired,
 } from './tokenStore';
 
+// Khoảng nghỉ giữa hai lần thử khôi phục phiên khi máy chủ chưa phản hồi
+const RECONNECT_DELAY_MS = 3_000;
+
 // Kiểu props cho component bọc AuthProvider
 interface IAuthProviderProps {
   // Toàn bộ cây ứng dụng con cần truy cập thông tin người dùng
@@ -36,6 +39,9 @@ export function AuthProvider({ children }: IAuthProviderProps) {
   const [isInitializing, setIsInitializing] = useState<boolean>(() =>
     hasSessionHint(),
   );
+
+  // Bật khi máy chủ chưa phản hồi để màn chờ nói rõ lý do
+  const [isReconnecting, setIsReconnecting] = useState(false);
 
   // Hàm ghi nhận phiên mới vào RAM và cập nhật state người dùng
   const setSession = useCallback((payload: IAuthSessionPayload) => {
@@ -108,15 +114,28 @@ export function AuthProvider({ children }: IAuthProviderProps) {
 
     // Cờ bảo vệ tránh gọi setState nếu component bị hủy giữa chừng (React StrictMode)
     let isCancelled = false;
+    // Hẹn giờ của lần thử lại kế tiếp, cần hủy khi rời trang
+    let retryTimer: number | undefined;
 
     // Hàm bất đồng bộ khôi phục phiên trong im lặng
     const bootstrapSession = async (): Promise<void> => {
       // Gọi /auth/refresh — nếu 401 sẽ tự xóa hasSessionHint im lặng không báo lỗi đỏ
-      const session = await requestRefreshSession();
+      let session: IAuthSessionPayload | null = null;
+      try {
+        session = await requestRefreshSession();
+      } catch {
+        // Chưa kết nối được máy chủ: giữ phiên và tự thử lại, không đẩy về trang đăng nhập
+        if (isCancelled) return;
+        setIsReconnecting(true);
+        retryTimer = window.setTimeout(() => void bootstrapSession(), RECONNECT_DELAY_MS);
+        return;
+      }
       // Dừng cập nhật nếu effect đã được cleanup
       if (isCancelled) {
         return;
       }
+      // Máy chủ đã trả lời nên không còn ở trạng thái thử lại
+      setIsReconnecting(false);
       // Gán thông tin người dùng nếu khôi phục thành công, ngược lại giữ nguyên khách vãng lai
       setUser(session?.user ?? null);
       // Tắt trạng thái đang khởi tạo để router render màn hình chính
@@ -129,6 +148,7 @@ export function AuthProvider({ children }: IAuthProviderProps) {
     // Đánh dấu hủy nếu component unmount trước khi API hoàn tất
     return () => {
       isCancelled = true;
+      window.clearTimeout(retryTimer);
     };
   }, []);
 
@@ -141,6 +161,8 @@ export function AuthProvider({ children }: IAuthProviderProps) {
       isAuthenticated: user !== null,
       // Trạng thái đang kiểm tra phiên lúc mở trang
       isInitializing,
+      // Đang chờ máy chủ hoạt động lại
+      isReconnecting,
       // Các hàm thao tác phiên ổn định tham chiếu
       setSession,
       updateProfileIdentity,
@@ -148,7 +170,7 @@ export function AuthProvider({ children }: IAuthProviderProps) {
       logout,
       refreshSession,
     }),
-    [user, isInitializing, setSession, updateProfileIdentity, clearSession, logout, refreshSession],
+    [user, isInitializing, isReconnecting, setSession, updateProfileIdentity, clearSession, logout, refreshSession],
   );
 
   // Truyền giá trị AuthContext xuống toàn bộ cây ứng dụng con

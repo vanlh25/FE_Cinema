@@ -76,6 +76,8 @@ export interface AdminShowtimeRecord {
   movie?: ShowtimeMovieOption;
   // Thông tin phòng và rạp đi kèm từ relation room.
   room?: ShowtimeRoomSummary;
+  // Suất bán trước ngày khởi chiếu của phim.
+  isEarlyScreening?: boolean;
 }
 
 // Tham số lọc và phân trang đồng bộ URL khớp chính xác GetShowtimesQueryDto của BE_Cinema.
@@ -127,6 +129,8 @@ export interface ShowtimeFormValues {
   postMovieBufferMinutes: string;
   // Trạng thái của suất chiếu.
   status: AdminShowtimeStatus;
+  // Suất bán trước ngày khởi chiếu của phim.
+  isEarlyScreening: boolean;
 }
 
 // Payload gửi lên POST /showtimes khớp CreateShowtimeDto.
@@ -145,6 +149,10 @@ export interface CreateShowtimePayload {
   format: AdminMovieFormat;
   // Trạng thái suất chiếu.
   status?: AdminShowtimeStatus;
+  // Suất bán trước ngày khởi chiếu của phim.
+  isEarlyScreening?: boolean;
+  // Quản lý đồng ý mở lại phim đã ngừng chiếu.
+  isConfirmed?: boolean;
 }
 
 // Payload gửi lên PUT /showtimes/:id khớp UpdateShowtimeDto (không đổi movieId/roomId).
@@ -161,6 +169,8 @@ export interface UpdateShowtimePayload {
   status?: AdminShowtimeStatus;
   // Quản lý đã xem số vé bị ảnh hưởng và đồng ý.
   isConfirmed?: boolean;
+  // Suất bán trước ngày khởi chiếu của phim.
+  isEarlyScreening?: boolean;
 }
 
 // Payload gửi lên POST /showtimes/bulk khớp BulkCreateShowtimeDto (P6.06).
@@ -185,6 +195,10 @@ export interface BulkCreateShowtimePayload {
   format: AdminMovieFormat;
   // Trạng thái ban đầu của các suất chiếu.
   status?: AdminShowtimeStatus;
+  // Suất bán trước ngày khởi chiếu của phim.
+  isEarlyScreening?: boolean;
+  // Quản lý đồng ý mở lại phim đã ngừng chiếu.
+  isConfirmed?: boolean;
 }
 
 // Mục khung giờ bị bỏ qua do kẹt phòng hoặc quá hạn chiếu trong phản hồi bulkCreate.

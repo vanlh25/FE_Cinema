@@ -1,4 +1,6 @@
 import { useSearchParams } from 'react-router-dom';
+import { useAuth } from '../../core/auth/useAuth';
+import { EUserRole } from '../../core/types/auth.types';
 import { useCinemaSchedule } from '../showtimes/hooks/useCinemaSchedule';
 import {
   isScheduleDate,
@@ -8,11 +10,16 @@ import { formatVietnamTime } from '../../core/utils/formatters';
 
 /** Chọn lịch từ dữ liệu công khai; ID suất được giữ trên URL. */
 export function PosSchedule() {
-  const { cinema, cinemas, date, schedule, selectSchedule } =
-    useCinemaSchedule();
+  // Nhân viên chỉ bán vé cho rạp mình phụ trách, quản lý bán được mọi rạp.
+  const { user } = useAuth();
+  const isStaff = user?.role === EUserRole.STAFF;
+  const { cinema, cinemas, options, date, schedule, selectSchedule } =
+    useCinemaSchedule(isStaff ? (user.cinemaId ?? 0) : undefined);
   const [params, setParams] = useSearchParams();
   const shows = Object.values(schedule.data ?? {}).flat();
 
+  if (isStaff && !user.cinemaId)
+    return <p role="alert">Bạn chưa được phân công rạp, vui lòng liên hệ quản lý.</p>;
   if (cinemas.isPending) return <p role="status">Đang tải danh sách rạp…</p>;
   if (cinemas.isError)
     return (
@@ -35,7 +42,7 @@ export function PosSchedule() {
               selectSchedule(Number(event.target.value), date)
             }
           >
-            {cinemas.data?.map((item) => (
+            {options?.map((item) => (
               <option key={item.id} value={item.id}>
                 {item.name}
               </option>

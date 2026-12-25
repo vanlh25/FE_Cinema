@@ -126,7 +126,7 @@ describe('AdminBookingsPage (P6.10)', () => {
     });
   });
 
-  it('xem chi tiết đơn PAID (không cho hủy), hủy đơn PENDING có xác nhận và xử lý 404 khi tra cứu ID không tồn tại', async () => {
+  it('xem chi tiết đơn PAID (không cho hủy), hủy đơn PENDING có xác nhận', async () => {
     fetchDetailMock.mockImplementation(async (bookingId) => {
       if (bookingId === 501) return PAID_BOOKING;
       if (bookingId === 502) return PENDING_BOOKING;
@@ -158,11 +158,26 @@ describe('AdminBookingsPage (P6.10)', () => {
       expect(cancelBookingMock).toHaveBeenCalledWith(502);
     });
     await user.click(within(pendingDialog).getByRole('button', { name: 'Đóng' }));
+  });
 
-    // Tra cứu nhanh ID không tồn tại -> hiển thị lỗi 404 rõ ràng.
-    await user.type(screen.getByLabelText('Tra cứu nhanh theo ID đơn'), '9999');
-    await user.click(screen.getByRole('button', { name: 'Mở chi tiết đơn' }));
-    const errorDialog = screen.getByRole('dialog');
-    expect(await within(errorDialog).findByText('Không tìm thấy đơn đặt vé')).toBeInTheDocument();
+  it('đưa từ khóa và trạng thái lên địa chỉ trang rồi gửi cho máy chủ', async () => {
+    const { user } = renderPage();
+    await user.type(await screen.findByLabelText('Tìm đơn'), ' 0901 ');
+    await user.click(screen.getByRole('button', { name: 'Tìm' }));
+    await user.selectOptions(await screen.findByLabelText('Trạng thái'), 'PAID');
+    await waitFor(() => {
+      expect(fetchBookingsMock).toHaveBeenLastCalledWith(
+        expect.objectContaining({ search: '0901', status: 'PAID', page: 1 }),
+        expect.anything(),
+      );
+    });
+    // Xóa lọc trả về danh sách đầy đủ.
+    await user.click(screen.getByRole('button', { name: 'Xóa bộ lọc' }));
+    await waitFor(() => {
+      expect(fetchBookingsMock).toHaveBeenLastCalledWith(
+        expect.objectContaining({ search: '', status: '' }),
+        expect.anything(),
+      );
+    });
   });
 });

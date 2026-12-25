@@ -61,6 +61,8 @@ export const createShowtimeFormSchema = z.object({
   postMovieBufferMinutes: nonNegativeMinutesField,
   // Trạng thái ban đầu của suất chiếu.
   status: z.enum(['SCHEDULED', 'ACTIVE', 'COMPLETED', 'CANCELLED']),
+  // Cho phép xếp suất trước ngày khởi chiếu.
+  isEarlyScreening: z.boolean(),
 });
 
 // Schema kiểm tra dữ liệu chỉnh sửa suất chiếu đơn lẻ (P6.05 - không đổi phim/phòng).
@@ -85,6 +87,8 @@ export const updateShowtimeFormSchema = z.object({
   postMovieBufferMinutes: nonNegativeMinutesField,
   // Trạng thái suất chiếu.
   status: z.enum(['SCHEDULED', 'ACTIVE', 'COMPLETED', 'CANCELLED']),
+  // Cho phép xếp suất trước ngày khởi chiếu.
+  isEarlyScreening: z.boolean(),
 });
 
 // Schema kiểm tra dữ liệu tạo suất chiếu hàng loạt khớp BulkCreateShowtimeDto (P6.06).
@@ -124,6 +128,8 @@ export const bulkShowtimeFormSchema = z
     postMovieBufferMinutes: nonNegativeMinutesField,
     // Trạng thái mặc định của các suất được tạo.
     status: z.enum(['SCHEDULED', 'ACTIVE', 'COMPLETED', 'CANCELLED']),
+    // Cho phép xếp suất trước ngày khởi chiếu.
+    isEarlyScreening: z.boolean(),
   })
   .superRefine((data, ctx) => {
     // Tính tổng số ngày bao gồm hai đầu mút để kiểm tra giới hạn 31 ngày của BE.

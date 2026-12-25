@@ -152,9 +152,10 @@ const refreshHttpClient: AxiosInstance = axios.create({
 
 /**
  * Gọi POST /auth/refresh theo cơ chế single-flight (gộp các yêu cầu đồng thời vào 1 request duy nhất).
- * Nếu bị 401 hoặc lỗi, tự động xóa token RAM + cờ hasSessionHint trong im lặng và trả về null.
+ * Chỉ khi máy chủ khẳng định phiên không còn hợp lệ (401/403) mới xóa phiên và trả về null.
  *
- * @returns Payload phiên mới gồm accessToken + user, hoặc null nếu không thể làm mới
+ * @returns Payload phiên mới gồm accessToken + user, hoặc null nếu phiên đã kết thúc
+ * @throws AppApiError Khi mất mạng hoặc máy chủ lỗi, lúc này chưa biết phiên còn hay hết nên phải giữ nguyên
  */
 export async function requestRefreshSession(): Promise<IAuthSessionPayload | null> {
   // Nếu đã có một lệnh refresh đang chạy thì dùng chung kết quả promise đó
@@ -184,8 +185,12 @@ export async function requestRefreshSession(): Promise<IAuthSessionPayload | nul
       setAccessToken(sessionData.accessToken);
       // Trả về dữ liệu phiên mới cho nơi gọi sử dụng
       return sessionData;
-    } catch {
-      // Khi nhận 401 hoặc hết hạn refresh cookie: xóa sạch token RAM & hasSessionHint trong im lặng
+    } catch (error) {
+      // Đọc mã lỗi theo một dạng thống nhất
+      const apiError = normalizeApiError(error);
+      // Mất mạng, máy chủ khởi động lại hoặc quá tải không có nghĩa là đã đăng xuất
+      if (apiError.status !== 401 && apiError.status !== 403) throw apiError;
+      // Phiên thật sự kết thúc: xóa token và cờ gợi ý trong im lặng
       clearAccessToken();
       return null;
     } finally {
@@ -258,7 +263,13 @@ httpClient.interceptors.response.use(
       // Đánh dấu đã thử retry để tránh lặp vô hạn nếu request mới vẫn trả 401
       originalConfig._hasRetried = true;
       // Chờ kết quả làm mới phiên theo cơ chế single-flight
-      const refreshedSession = await requestRefreshSession();
+      let refreshedSession: IAuthSessionPayload | null;
+      try {
+        refreshedSession = await requestRefreshSession();
+      } catch (refreshError) {
+        // Chưa kết nối được máy chủ: báo lỗi mạng cho màn hình, không coi là đăng xuất
+        return Promise.reject(normalizeApiError(refreshError));
+      }
 
       // Nếu lấy được Access Token mới thì gắn lại header và chạy lại request cũ
       if (refreshedSession?.accessToken) {

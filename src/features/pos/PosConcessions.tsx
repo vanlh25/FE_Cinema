@@ -19,7 +19,8 @@ interface PosConcessionsProps {
 
 /** Chọn bắp nước tại quầy theo tồn kho của rạp. */
 export function PosConcessions({ catalog, cart, isDisabled, onChange }: PosConcessionsProps) {
-  const products = catalog.data ?? [];
+  // Món hết hàng xuống cuối để thu ngân chọn nhanh; thứ tự còn lại giữ nguyên.
+  const products = [...(catalog.data ?? [])].sort((a, b) => Number(a.stockQuantity === 0) - Number(b.stockQuantity === 0));
 
   function changeQuantity(productId: number, quantity: number) {
     // Số lượng 0 thì bỏ hẳn dòng đó khỏi giỏ.

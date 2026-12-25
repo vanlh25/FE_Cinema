@@ -21,6 +21,8 @@ export function PosPayment({ bookingId, onDone }: { bookingId: number; onDone: (
   });
   const [message, setMessage] = useState('');
   const [isWorking, setIsWorking] = useState(false);
+  // Thu ngân cần nhìn số tiền thối ngay sau khi bấm xác nhận.
+  const [change, setChange] = useState(0);
   // Bấm hủy phải xác nhận thêm một lần vì ghế sẽ được nhả ngay.
   const [isConfirmingCancel, setIsConfirmingCancel] = useState(false);
   const paymentKey = 'staff-pos-payment:' + bookingId;
@@ -95,11 +97,14 @@ export function PosPayment({ bookingId, onDone }: { bookingId: number; onDone: (
         {Number(booking.discountAmount) > 0 && <p>Đã giảm: {formatCurrencyVnd(Number(booking.discountAmount))}</p>}
         <p className="text-base">Thành tiền: <strong className="font-mono text-xl font-tabular">{formatCurrencyVnd(total)}</strong></p>
       </div>
-      {booking.status === 'PAID' && <PosPaidOrder booking={booking} onReload={() => void order.refetch()} onDone={finish} />}
+      {booking.status === 'PAID' && <PosPaidOrder booking={booking} change={change} onReload={() => void order.refetch()} onDone={finish} />}
       {booking.status === 'PENDING' && (
         <div className="space-y-4">
           <BookingClock expiredAt={booking.expiredAt} label="Thu tiền trong" />
-          <PosCollect total={total} isWorking={isWorking} isLocked={isUncertain || cancel.isPending} onCollect={(method, code) => void collect(method, code)} />
+          <PosCollect total={total} isWorking={isWorking} isLocked={isUncertain || cancel.isPending} onCollect={(method, code, cashChange = 0) => {
+            setChange(cashChange);
+            void collect(method, code);
+          }} />
           {(message || cancel.isError) && <p role="alert" className="text-sm text-surface-danger-text">{message || cancel.error?.message}</p>}
           {isUncertain && <p className="text-sm">Kiểm tra lại trạng thái trước khi thao tác tiếp.</p>}
           <div className="flex flex-wrap items-center gap-3 border-t border-app-border pt-4">

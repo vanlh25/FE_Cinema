@@ -26,7 +26,8 @@ interface PosCollectProps {
   isWorking: boolean;
   // Lần gửi trước chưa rõ kết quả nên tạm khóa nút.
   isLocked: boolean;
-  onCollect: (method: CounterMethod, referenceCode?: string) => void;
+  // Tiền thối đi kèm để vẫn hiện sau khi đơn đã thu xong.
+  onCollect: (method: CounterMethod, referenceCode?: string, change?: number) => void;
 }
 
 /** Thu tiền tại quầy: tính tiền thối hoặc nhập mã giao dịch để đối chiếu cuối ca. */
@@ -51,7 +52,8 @@ export function PosCollect({ total, isWorking, isLocked, onCollect }: PosCollect
       onSubmit={(event) => {
         event.preventDefault();
         if (!canCollect || isWorking || isLocked) return;
-        onCollect(method, method === 'CASH' ? undefined : referenceCode.trim());
+        if (method === 'CASH') onCollect(method, undefined, change ?? 0);
+        else onCollect(method, referenceCode.trim());
       }}
     >
       <fieldset disabled={isWorking || isLocked}>

@@ -159,3 +159,13 @@ it('hủy đơn phải xác nhận rồi mới bán tiếp', async () => {
   expect(cancelCustomerBooking).toHaveBeenCalledWith(10);
   expect(onDone).toHaveBeenCalled();
 });
+
+it('vẫn hiện tiền thối sau khi thu xong', async () => {
+  vi.mocked(readStaffOrder).mockResolvedValueOnce(pendingOrder).mockResolvedValue({ ...pendingOrder, status: 'PAID', tickets: [] });
+  vi.mocked(collectPayment).mockResolvedValue({ bookingId: 10, paymentRequired: false });
+  openPayment();
+  fireEvent.change(await screen.findByLabelText('Khách đưa (đ)'), { target: { value: '200000' } });
+  fireEvent.click(screen.getByRole('button', { name: 'Xác nhận đã thu tiền' }));
+  await screen.findByText('Đã thanh toán. Vé đã sẵn sàng.');
+  expect(screen.getByText('Tiền thối')).toHaveTextContent('70.000');
+});

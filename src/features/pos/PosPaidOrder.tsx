@@ -1,3 +1,4 @@
+import { formatCurrencyVnd } from '../../core/utils/formatters';
 import { Button } from '../../shared/components/Button';
 import { TicketQr } from '../account/components/TicketQr';
 import { discountedAudience, seatLabel } from '../account/services/ticketHistoryApi';
@@ -8,17 +9,24 @@ import type { PosOrder } from './posApi';
 
 interface PosPaidOrderProps {
   booking: PosOrder;
+  // Tiền thối của lần thu vừa rồi, 0 khi không phải thối.
+  change: number;
   onReload: () => void;
   onDone: () => void;
 }
 
 /** Đơn đã thu tiền: in vé, giao bắp nước rồi bán tiếp. */
-export function PosPaidOrder({ booking, onReload, onDone }: PosPaidOrderProps) {
+export function PosPaidOrder({ booking, change, onReload, onDone }: PosPaidOrderProps) {
   const tickets = booking.tickets ?? [];
   const foods = (booking.bookingConcessions ?? []).map((item) => ({ name: item.product?.name ?? 'Bắp nước', quantity: item.quantity }));
   return (
     <div className="space-y-5">
       <p role="status" className="print:hidden">Đã thanh toán. Vé đã sẵn sàng.</p>
+      {change > 0 && (
+        <p className="flex max-w-xl items-baseline justify-between gap-3 rounded-lg bg-surface-success-bg px-4 py-3 text-surface-success-text print:hidden">
+          Tiền thối <strong className="font-mono text-xl font-tabular">{formatCurrencyVnd(change)}</strong>
+        </p>
+      )}
       {tickets.length === 0 && <p>Chưa tải được vé. Hãy kiểm tra lại đơn.</p>}
       <div className="grid gap-3 sm:grid-cols-2">
         {tickets.map((ticket) =>

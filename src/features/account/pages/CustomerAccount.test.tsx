@@ -88,7 +88,13 @@ describe('Hồ sơ, vé và thông báo của khách hàng', () => {
     vi.mocked(useNotificationSocket).mockClear();
     get = spyGet().mockImplementation(async (path, config) => {
       if (path === '/users/profile') return ok(profile);
-      if (path === '/users/loyalty-info') return ok({ loyaltyPoints: null, pointValue: 1, earnRate: 0.1, maxDiscountRate: 0.2 });
+      if (path === '/loyalty/me') {
+        return ok({
+          loyaltyPoints: null, pointValue: 1, earnRate: 0.1, maxDiscountRate: 0.2, tier: 'MEMBER', yearlySpend: 500_000,
+          nextTier: { tier: 'SILVER', minSpend: 2_000_000, earnRate: 0.12 },
+          tiers: [{ tier: 'MEMBER', minSpend: 0, earnRate: 0.1 }, { tier: 'SILVER', minSpend: 2_000_000, earnRate: 0.12 }],
+        });
+      }
       if (path === '/tickets/my-tickets') {
         const params: unknown = config?.params;
         const page = typeof params === 'object' && params !== null && 'page' in params && typeof params.page === 'number' ? params.page : 1;

@@ -1,4 +1,4 @@
-import { Bell, CalendarDays, Ticket, User } from 'lucide-react';
+import { Bell, CalendarDays, Coins, Heart, Ticket, User } from 'lucide-react';
 import { NavLink, Outlet } from 'react-router-dom';
 import { cn } from '../../../core/utils/formatters';
 
@@ -7,6 +7,8 @@ const sections = [
   { path: '/account/profile', label: 'Hồ sơ', icon: User },
   { path: '/account/tickets', label: 'Vé điện tử', icon: Ticket },
   { path: '/account/bookings', label: 'Lịch sử đặt vé', icon: CalendarDays },
+  { path: '/account/points', label: 'Lịch sử điểm', icon: Coins },
+  { path: '/account/favorites', label: 'Phim yêu thích', icon: Heart },
   { path: '/account/notifications', label: 'Thông báo', icon: Bell },
 ];
 

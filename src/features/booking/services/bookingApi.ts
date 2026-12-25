@@ -16,7 +16,7 @@ export async function getBookingData<T>(path: string, signal?: AbortSignal) {
 export const getSeatMap = (id: number, signal: AbortSignal) => getBookingData<BookingShowtime>('/showtimes/' + id, signal);
 export const getAvailability = (id: number, signal: AbortSignal) => getBookingData<SeatAvailability>('/bookings/showtime/' + id + '/seats', signal);
 export const getMyHold = (id: number, signal: AbortSignal) => getBookingData<SeatReservation>('/bookings/showtime/' + id + '/my-hold', signal);
-export const getLoyalty = (signal: AbortSignal) => getBookingData<LoyaltyInfo>('/users/loyalty-info', signal);
+export const getLoyalty = (signal: AbortSignal) => getBookingData<LoyaltyInfo>('/loyalty/me', signal);
 export const getBookingReceipt = (id: number, signal: AbortSignal) => getBookingData<BookingReceipt>('/payments/prepare/' + id, signal);
 
 /** Đọc hết trang bắp nước với tồn kho của đúng rạp, gồm cả hàng hết tồn để kiểm tra giỏ cũ. */

@@ -83,7 +83,7 @@ describe('Luồng đặt vé trước thanh toán', () => {
       if (url.endsWith('/my-hold')) return ok(hold);
       if (url.endsWith('/seats')) return ok({ heldSeatIds: hold.seatIds, bookedSeatIds: [] });
       if (url === '/concessions') return ok(products.map((product) => ({ ...product, stockQuantity: stock })));
-      if (url === '/users/loyalty-info') return ok({ loyaltyPoints: 100_000, pointValue: 1, maxDiscountRate: 0.2 });
+      if (url === '/loyalty/me') return ok({ loyaltyPoints: 100_000, pointValue: 1, maxDiscountRate: 0.2 });
       if (url === '/payments/prepare/95') return ok(receipt);
       if (url.startsWith('/bookings/my-bookings')) return ok(latestBooking);
       throw new Error('Request test không khớp ' + url);

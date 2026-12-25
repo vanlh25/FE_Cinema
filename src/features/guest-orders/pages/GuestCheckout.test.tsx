@@ -68,7 +68,7 @@ describe('Mua vé không cần tài khoản', () => {
       if (url === '/bookings/guest-pending') return ok(null);
       if (url === '/guest-orders/BK-95') return ok(paidOrder);
       if (url.startsWith('/payments/status-by-code/')) return ok({ bookingId: 95, bookingCode: 'BK-95', status: 'PAID' });
-      if (url === '/users/loyalty-info') return ok({ loyaltyPoints: 0, pointValue: 1, maxDiscountRate: 0.2 });
+      if (url === '/loyalty/me') return ok({ loyaltyPoints: 0, pointValue: 1, maxDiscountRate: 0.2 });
       return ok([]);
     });
     post = spyPost().mockImplementation(async (url) => {
@@ -96,7 +96,7 @@ describe('Mua vé không cần tài khoản', () => {
     const user = open('/booking/review?showtimeId=17');
     expect(await screen.findByRole('heading', { name: 'Thông tin nhận vé' })).toBeInTheDocument();
     expect(screen.queryByLabelText('Mã ưu đãi')).not.toBeInTheDocument();
-    expect(get).not.toHaveBeenCalledWith('/users/loyalty-info', expect.anything());
+    expect(get).not.toHaveBeenCalledWith('/loyalty/me', expect.anything());
     await waitFor(() => expect(screen.getByRole('button', { name: 'Tạo đơn đặt vé' })).toBeEnabled());
     await user.click(screen.getByRole('button', { name: 'Tạo đơn đặt vé' }));
     expect(await screen.findByText('Vui lòng nhập họ và tên.')).toBeInTheDocument();

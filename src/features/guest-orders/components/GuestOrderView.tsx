@@ -4,6 +4,8 @@ import { Badge, type BadgeVariant } from '../../../shared/components/Badge';
 import { TicketQr } from '../../account/components/TicketQr';
 import { discountedAudience } from '../../account/services/ticketHistoryApi';
 import { RefundList } from '../../booking/components/RefundList';
+import { ResendTicketsButton } from '../../booking/components/ResendTicketsButton';
+import type { ResendResult } from '../../booking/types/booking.types';
 import type { GuestOrder, GuestTicket } from '../services/guestOrdersApi';
 
 // Nhãn trạng thái đơn bằng lời dễ hiểu.
@@ -21,7 +23,7 @@ function closedTicketText(ticket: GuestTicket) {
 }
 
 /** Đơn của khách không tài khoản: thông tin suất, từng mã QR và tình trạng hoàn tiền. */
-export function GuestOrderView({ order, children }: { order: GuestOrder; children?: ReactNode }) {
+export function GuestOrderView({ order, onResend, children }: { order: GuestOrder; onResend: () => Promise<ResendResult>; children?: ReactNode }) {
   const status = STATUS_META[order.status];
   return (
     <div className="space-y-5">
@@ -52,10 +54,12 @@ export function GuestOrderView({ order, children }: { order: GuestOrder; childre
           <div><dt className="text-app-secondary">Giờ chiếu</dt><dd className="font-semibold">{formatVietnamDateTime(order.publicStartTime)}</dd></div>
           <div><dt className="text-app-secondary">Rạp</dt><dd>{order.cinemaName} · {order.roomName}<span className="block text-xs text-app-secondary">{order.cinemaAddress}</span></dd></div>
           <div><dt className="text-app-secondary">Ghế</dt><dd className="font-semibold">{order.seatLabels ?? 'Đang cập nhật'}</dd></div>
-          {order.concessions.length > 0 && <div><dt className="text-app-secondary">Bắp nước</dt><dd>{order.concessions.map((item) => item.name + ' × ' + item.quantity).join(', ')}</dd></div>}
+          {order.concessions.length > 0 && <div><dt className="text-app-secondary">Bắp nước</dt><dd>{order.concessions.map((item) => item.name + ' × ' + item.quantity).join(', ')}{order.status === 'PAID' && <span className="block text-xs text-app-secondary">{order.concessionsDeliveredAt ? 'Đã nhận lúc ' + formatVietnamDateTime(order.concessionsDeliveredAt) : 'Đưa mã đơn tại quầy để nhận'}</span>}</dd></div>}
           <div><dt className="text-app-secondary">Tổng tiền</dt><dd className="font-semibold">{formatCurrencyVnd(order.totalAmount)}</dd></div>
         </dl>
         <RefundList refunds={order.refunds} />
+        {/* Chỉ gửi lại khi còn vé dùng được. */}
+        {order.tickets.some((ticket) => ticket.qrCode) && <ResendTicketsButton onSend={onResend} />}
         {/* Chỗ cho lựa chọn khi suất chiếu đổi giờ */}
         {children}
       </section>

@@ -69,7 +69,7 @@ function BookingContent({ userId, showtimeId, step }: { userId: BuyerId; showtim
       {/* Báo sớm từ lúc chọn ghế, không đợi tới khi tạo đơn mới bị từ chối. */}
       {step !== 'concessions' && !pending && <PendingOrderNotice state={pendingOrder} />}
       {step === 'seats' && <SeatSelection showtime={showtime} seatState={seatState} isGuest={isGuest} />}
-      {step === 'concessions' && <ConcessionSelection key={holdKey} scope={scope} holdKey={holdKey} showtimeId={showtimeId} />}
+      {step === 'concessions' && <ConcessionSelection key={holdKey} scope={scope} holdKey={holdKey} showtimeId={showtimeId} cinemaId={showtime.room.cinemaId} />}
       {step === 'review' && <BookingReview buyerId={userId} showtime={showtime} hold={hold} scope={scope} holdKey={holdKey} onRefreshHold={() => {
         // Đơn bị từ chối có thể do ghế hết hạn hoặc do còn đơn chờ, nên kiểm tra cả hai.
         seatState.resync();

@@ -13,10 +13,10 @@ import { bookingHref } from '../services/bookingRoutes';
 import { MAX_CONCESSION_LINES, MAX_CONCESSION_QUANTITY, type ConcessionLine, type ConcessionProduct } from '../types/booking.types';
 
 /** Chọn số lượng và lưu giỏ tạm; không tạo đơn hoặc giữ hàng ở bước này. */
-export function ConcessionSelection({ scope, holdKey, showtimeId }: { scope: string; holdKey: string; showtimeId: number }) {
+export function ConcessionSelection({ scope, holdKey, showtimeId, cinemaId }: { scope: string; holdKey: string; showtimeId: number; cinemaId: number }) {
   const navigate = useNavigate();
   const [cart, setCart] = useState(() => readCart(scope, holdKey));
-  const catalog = useQuery({ queryKey: ['booking-concessions'], queryFn: ({ signal }) => getConcessions(signal), staleTime: 0 });
+  const catalog = useQuery({ queryKey: ['booking-concessions', cinemaId], queryFn: ({ signal }) => getConcessions(cinemaId, signal), staleTime: 0 });
   // Không cho tiếp tục với giỏ cũ chưa kiểm tra được tồn.
   const products = catalog.data ?? [];
   const isCartAvailable = areConcessionsAvailable(cart, products);

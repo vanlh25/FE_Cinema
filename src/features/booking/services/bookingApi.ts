@@ -3,7 +3,7 @@ import type { IApiResponse } from '../../../core/types/api.types';
 import { GUEST_BUYER, type BuyerId } from './buyer';
 import type {
   BookingQuote, BookingReceipt, BookingShowtime, CheckedPromotion, ConcessionProduct,
-  CreateBookingRequest, CreatedBooking, LoyaltyInfo, SeatAvailability, SeatReservation,
+  CreateBookingRequest, CreatedBooking, LoyaltyInfo, ResendResult, SeatAvailability, SeatReservation,
 } from '../types/booking.types';
 
 /** Tất cả request đặt vé đi qua HTTP client dùng chung. */
@@ -19,15 +19,15 @@ export const getMyHold = (id: number, signal: AbortSignal) => getBookingData<Sea
 export const getLoyalty = (signal: AbortSignal) => getBookingData<LoyaltyInfo>('/users/loyalty-info', signal);
 export const getBookingReceipt = (id: number, signal: AbortSignal) => getBookingData<BookingReceipt>('/payments/prepare/' + id, signal);
 
-/** Đọc hết trang bắp nước công khai, gồm cả hàng hết tồn để kiểm tra giỏ cũ. */
-export async function getConcessions(signal: AbortSignal) {
+/** Đọc hết trang bắp nước với tồn kho của đúng rạp, gồm cả hàng hết tồn để kiểm tra giỏ cũ. */
+export async function getConcessions(cinemaId: number, signal: AbortSignal) {
   // Map loại mục trùng nếu catalog thay đổi giữa hai trang.
   const items = new Map<number, ConcessionProduct>();
   let lastPage = 1;
   for (let page = 1; page <= lastPage; page += 1) {
     // Trần phân trang theo DTO backend.
     const { data } = await httpClient.get<IApiResponse<ConcessionProduct[]>>('/concessions', {
-      params: { page, pageSize: 100 },
+      params: { cinemaId, page, pageSize: 100 },
       signal,
     });
     // API mặc định chỉ nạp hàng đang bán.
@@ -71,6 +71,12 @@ export async function checkBookingPromotion(check: PromotionCheck) {
 /** Hỏi số tiền phải trả, máy chủ không lưu lại gì. */
 export async function getBookingQuote(request: CreateBookingRequest, signal: AbortSignal) {
   const { data } = await httpClient.post<IApiResponse<BookingQuote>>('/bookings/quote', request, { signal });
+  return unwrapApiData(data);
+}
+
+/** Gửi lại email vé cho đơn của mình, hoặc đơn trong rạp khi là nhân viên. */
+export async function resendTickets(bookingId: number) {
+  const { data } = await httpClient.post<IApiResponse<ResendResult>>(`/payments/bookings/${bookingId}/resend-tickets`);
   return unwrapApiData(data);
 }
 

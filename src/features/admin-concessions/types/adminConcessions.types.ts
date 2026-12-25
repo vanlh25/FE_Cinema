@@ -8,10 +8,18 @@ export interface AdminConcessionProduct {
   description: string | null;
   imageUrl: string | null;
   price: number;
+  // Tồn của rạp đang lọc, hoặc tổng mọi rạp.
   stockQuantity: number;
   isActive: boolean;
   createdAt?: string;
   updatedAt?: string;
+}
+
+// Số lượng còn lại của một sản phẩm ở một rạp.
+export interface CinemaStock {
+  cinemaId: number;
+  cinemaName: string;
+  quantity: number;
 }
 
 // Tham số lọc và phân trang đồng bộ URL khớp GetConcessionsQueryDto.
@@ -19,13 +27,14 @@ export interface ConcessionListQuery {
   search: string;
   inStockOnly: boolean;
   includeInactive: boolean;
+  cinemaId: number | null;
   page: number;
   pageSize: number;
 }
 
 // Dữ liệu cập nhật một phần cho bộ lọc bắp nước.
 export type ConcessionFilterPatch = Partial<
-  Pick<ConcessionListQuery, 'search' | 'inStockOnly' | 'includeInactive'>
+  Pick<ConcessionListQuery, 'search' | 'inStockOnly' | 'includeInactive' | 'cinemaId'>
 >;
 
 // Kết quả phân trang từ GET /concessions.

@@ -48,7 +48,7 @@ export function OrderTotals({ quote, seatCount, requestedPoints, isCurrent, erro
       {isCurrent && requestedPoints > quote.pointsUsed && (
         <div className="text-app-secondary">
           <dt className="sr-only">Ghi chú điểm</dt>
-          <dd>Đơn này chỉ dùng được {quote.pointsUsed.toLocaleString('vi-VN')} điểm, số còn lại vẫn ở trong tài khoản của bạn.</dd>
+          <dd>Đơn này chỉ dùng được {quote.pointsUsed.toLocaleString('vi-VN')} điểm, số còn lại vẫn ở trong tài khoản.</dd>
         </div>
       )}
     </dl>

@@ -1,9 +1,11 @@
-import { useSearchParams } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { useEffect, useRef, useState } from 'react';
 import { useAuth } from '../../core/auth/useAuth';
 import { parsePublicId } from '../../shared/utils/publicSchedule';
 import { useBookingSeats } from '../booking/hooks/useBookingSeats';
 import type { SeatReservation } from '../booking/types/booking.types';
+import { OpenShiftForm } from '../shifts/components/OpenShiftForm';
+import { useCurrentShift } from '../shifts/hooks/useCurrentShift';
 import { PosOrderForm } from './PosOrderForm';
 import { PosPayment } from './PosPayment';
 import { PosRecovery } from './PosRecovery';
@@ -148,22 +150,51 @@ function PosSession({
   );
 }
 
-export default function PosPage() {
+/** Chỉ cho bán khi đã mở ca, vì mọi khoản thu phải thuộc về một ca. */
+function PosWorkspace() {
   const { user } = useAuth();
   const [params] = useSearchParams();
   const showtimeId = parsePublicId(params.get('showtimeId'));
+  const shift = useCurrentShift();
+  if (shift.isPending) return <p role="status">Đang kiểm tra ca bán vé…</p>;
+  // Đang bán dở mà mất mạng thì giữ màn hình, chỉ chặn khi chưa từng đọc được ca.
+  if (shift.data === undefined)
+    return (
+      <p role="alert">
+        Không kiểm tra được ca bán vé.{' '}
+        <button onClick={() => void shift.refetch()}>Thử lại</button>
+      </p>
+    );
+  if (!user || !shift.data) return <OpenShiftForm />;
   return (
-    <div className="space-y-6">
-      <h1 className="text-2xl font-bold">Bán vé tại quầy</h1>
-      {user && showtimeId ? (
+    <>
+      <p className="text-sm text-app-secondary print:hidden">
+        Ca tại {shift.data.cinemaName}.{' '}
+        <Link
+          to="/staff/shifts"
+          className="font-semibold text-brand-text-light hover:underline focus-visible:outline-brand"
+        >
+          Xem ca hoặc chốt ca
+        </Link>
+      </p>
+      {showtimeId ? (
         <PosSession
           key={user.id + ':' + showtimeId}
           userId={user.id}
           showtimeId={showtimeId}
         />
       ) : (
-        <PosSchedule />
+        <PosSchedule cinemaId={shift.data.cinemaId} />
       )}
+    </>
+  );
+}
+
+export default function PosPage() {
+  return (
+    <div className="space-y-6">
+      <h1 className="text-2xl font-bold print:hidden">Bán vé tại quầy</h1>
+      <PosWorkspace />
     </div>
   );
 }

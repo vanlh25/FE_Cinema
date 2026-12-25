@@ -43,7 +43,7 @@ function toConcessionFormValues(product?: AdminConcessionProduct | null): Conces
   };
 }
 
-/** Hộp thoại thêm mới hoặc chỉnh sửa bắp nước, combo và số lượng tồn kho. */
+/** Hộp thoại thêm mới hoặc chỉnh sửa bắp nước, combo. */
 export function AdminConcessionFormModal({
   isOpen,
   editingProduct,
@@ -73,7 +73,7 @@ export function AdminConcessionFormModal({
     <Modal isOpen={isOpen} onClose={onClose} size="md">
       <Modal.Header
         title={isEditMode ? `Chỉnh sửa "${editingProduct.name}"` : 'Thêm sản phẩm bắp nước'}
-        description="Thiết lập đơn giá (VND), tồn kho hiện có và trạng thái mở bán cho khách hàng."
+        description="Đặt giá bán và trạng thái mở bán. Số lượng từng rạp sửa ở nút Nhập kho."
       />
 
       <form onSubmit={handleSubmit(onSubmit)} noValidate>
@@ -104,15 +104,17 @@ export function AdminConcessionFormModal({
               error={errors.price?.message}
               {...register('price')}
             />
-            <Input
-              type="number"
-              min={0}
-              step={1}
-              label="Số lượng tồn kho"
-              helperText="Nhập 0 để đánh dấu tạm hết hàng."
-              error={errors.stockQuantity?.message}
-              {...register('stockQuantity')}
-            />
+            {/* Sau khi tạo, mỗi rạp có số riêng nên không sửa chung ở đây nữa. */}
+            {!isEditMode && (
+              <Input
+                type="number"
+                min={0}
+                step={1}
+                label="Số lượng ban đầu mỗi rạp"
+                error={errors.stockQuantity?.message}
+                {...register('stockQuantity')}
+              />
+            )}
           </div>
 
           <Input

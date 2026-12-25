@@ -1,4 +1,5 @@
 import {
+  Boxes,
   ChevronLeft,
   ChevronRight,
   Pencil,
@@ -26,10 +27,13 @@ interface AdminConcessionTableProps {
   isError: boolean;
   errorMessage?: string;
   hasActiveFilters: boolean;
+  // Đang xem kho của một rạp hay tổng mọi rạp.
+  isSingleCinema: boolean;
   togglingProductId: number | null;
   onRetry: () => void;
   onPageChange: (page: number) => void;
   onEdit: (product: AdminConcessionProduct) => void;
+  onStock: (product: AdminConcessionProduct) => void;
   onToggleActive: (product: AdminConcessionProduct) => void;
   onDelete: (product: AdminConcessionProduct) => void;
   onCreate: () => void;
@@ -44,10 +48,12 @@ export function AdminConcessionTable({
   isError,
   errorMessage,
   hasActiveFilters,
+  isSingleCinema,
   togglingProductId,
   onRetry,
   onPageChange,
   onEdit,
+  onStock,
   onToggleActive,
   onDelete,
   onCreate,
@@ -114,7 +120,7 @@ export function AdminConcessionTable({
             <tr className="border-b border-app-border bg-app-subtle text-xs font-semibold text-app-secondary">
               <th className="px-4 py-3">Sản phẩm / Combo</th>
               <th className="px-4 py-3">Giá bán (VND)</th>
-              <th className="px-4 py-3">Tồn kho</th>
+              <th className="px-4 py-3">{isSingleCinema ? 'Tồn kho tại rạp' : 'Tổng tồn các rạp'}</th>
               <th className="px-4 py-3">Kinh doanh</th>
               <th className="px-4 py-3 text-right">Thao tác</th>
             </tr>
@@ -154,6 +160,18 @@ export function AdminConcessionTable({
                         <Badge variant="warning">Sắp hết</Badge>
                       ) : null}
                     </div>
+                    {/* Nhập kho nằm ngay dưới số tồn để không làm chật cột thao tác. */}
+                    <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        className="mt-1.5"
+                        aria-label={`Nhập kho ${product.name}`}
+                        leftIcon={<Boxes className="h-3.5 w-3.5" strokeWidth={1.75} />}
+                        onClick={() => onStock(product)}
+                      >
+                        Nhập kho
+                      </Button>
                   </td>
 
                   <td className="px-4 py-3">

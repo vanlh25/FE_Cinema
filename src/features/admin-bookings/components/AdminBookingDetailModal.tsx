@@ -7,6 +7,8 @@ import { Button } from '../../../shared/components/Button';
 import { ErrorState } from '../../../shared/components/ErrorState';
 import { Modal } from '../../../shared/components/Modal';
 import { SkeletonBlock } from '../../../shared/components/Skeleton';
+import { ResendTicketsButton } from '../../booking/components/ResendTicketsButton';
+import { resendTickets } from '../../booking/services/bookingApi';
 import { RefundList } from '../../booking/components/RefundList';
 import { REFUND_METHOD_LABELS } from '../../booking/services/refund';
 import { ScheduleChoicePanel } from '../../booking/components/ScheduleChoicePanel';
@@ -195,6 +197,11 @@ export function AdminBookingDetailModal({
                     </li>
                   ))}
                 </ul>
+                {booking.status === 'PAID' && (
+                  <p className="mt-2 text-xs text-app-secondary">
+                    {booking.concessionsDeliveredAt ? `Đã giao lúc ${formatVietnamDateTime(booking.concessionsDeliveredAt)}` : 'Chưa giao cho khách'}
+                  </p>
+                )}
               </div>
             )}
 
@@ -226,6 +233,10 @@ export function AdminBookingDetailModal({
                     </div>
                   ))}
                 </div>
+                {/* Đơn vãng lai không có email nên không có nút gửi lại. */}
+                {booking.status === 'PAID' && (booking.user || booking.guestEmail) && booking.tickets.some((ticket) => ticket.status === 'ACTIVE') && (
+                  <div className="mt-3"><ResendTicketsButton onSend={() => resendTickets(booking.id)} /></div>
+                )}
               </div>
             )}
 

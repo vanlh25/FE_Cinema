@@ -2,6 +2,7 @@ import { useQuery } from '@tanstack/react-query';
 import { Link } from 'react-router-dom';
 import { ErrorState } from '../../../shared/components/ErrorState';
 import { PageLoader } from '../../../shared/components/PageLoader';
+import { resendTickets } from '../../booking/services/bookingApi';
 import { fetchOwnGuestOrder } from '../services/guestOrdersApi';
 import { GuestOrderView } from './GuestOrderView';
 
@@ -22,7 +23,8 @@ export function GuestPaidTickets({ bookingCode }: { bookingCode: string }) {
           <Link to="/register" className="font-semibold text-brand-text-light hover:underline focus-visible:outline-brand">Tạo tài khoản</Link> bằng cùng email thì vé này tự có trong tài khoản của bạn.
         </p>
       </div>
-      <GuestOrderView order={order.data} />
+      {/* Trình duyệt vừa mua đã có phiên của đơn nên không phải nhập lại email. */}
+      <GuestOrderView order={order.data} onResend={() => resendTickets(order.data.bookingId)} />
     </div>
   );
 }

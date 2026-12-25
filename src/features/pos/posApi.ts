@@ -2,8 +2,8 @@ import { httpClient, unwrapApiData } from '../../core/api/httpClient';
 import type { IApiResponse } from '../../core/types/api.types';
 import type { AccountTicket } from '../account/services/ticketHistoryApi';
 import type {
-  ConcessionLine,
-  SeatAudience,
+  BookingQuote,
+  CreateBookingRequest,
   CreatedBooking,
   SeatReservation,
 } from '../booking/types/booking.types';
@@ -18,9 +18,20 @@ export interface PosCustomer {
   loyaltyPoints: number;
 }
 
+// Cách trả nhân viên tự kiểm tra trên ngăn kéo, app ngân hàng hoặc máy quẹt thẻ.
+export type CounterMethod = 'CASH' | 'BANK_TRANSFER' | 'CARD';
+
+// Đơn tại quầy có thể gắn tài khoản khách để dùng ưu đãi và tích điểm.
+export interface StaffOrderRequest extends CreateBookingRequest {
+  customerId?: number;
+}
+
 export interface PosOrder extends CreatedBooking {
   source: 'ONLINE' | 'OFFLINE';
   staffId: number | null;
+  // Chỉ đơn gắn tài khoản khách mới có nơi nhận email.
+  userId?: number | null;
+  concessionsDeliveredAt?: string | null;
   createdAt: string;
   tickets?: AccountTicket[];
   showtime?: {
@@ -58,16 +69,23 @@ export async function searchCustomers(keyword: string) {
   );
 }
 
-export async function createStaffOrder(
-  showtimeId: number,
-  seatIds: number[],
-  concessions: ConcessionLine[],
-  customerId?: number,
-  audiences?: SeatAudience[],
+/** Hỏi tổng tiền trước khi tạo đơn, máy chủ không lưu gì. */
+export async function getStaffQuote(
+  request: StaffOrderRequest,
+  signal: AbortSignal,
 ) {
+  const { data } = await httpClient.post<IApiResponse<BookingQuote>>(
+    '/bookings/staff/quote',
+    request,
+    { signal },
+  );
+  return unwrapApiData(data);
+}
+
+export async function createStaffOrder(request: StaffOrderRequest) {
   const { data } = await httpClient.post<IApiResponse<CreatedBooking>>(
     '/bookings/staff',
-    { showtimeId, seatIds, audiences, concessions, ...(customerId ? { customerId } : {}) },
+    request,
   );
   return unwrapApiData(data);
 }
@@ -88,9 +106,14 @@ export async function getRecentStaffOrders() {
   return unwrapApiData(data);
 }
 
-export async function payCash(bookingId: number) {
+/** Ghi nhận đã thu tiền; chuyển khoản và thẻ phải kèm mã giao dịch. */
+export async function collectPayment(input: {
+  bookingId: number;
+  method: CounterMethod;
+  referenceCode?: string;
+}) {
   const { data } = await httpClient.post<
     IApiResponse<{ bookingId: number; paymentRequired: boolean }>
-  >('/payments/checkout', { bookingId, method: 'CASH' });
+  >('/payments/checkout', input);
   return unwrapApiData(data);
 }

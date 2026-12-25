@@ -3,6 +3,7 @@ import { Button } from '../../../shared/components/Button';
 import { AdminConcessionDeleteModal } from '../components/AdminConcessionDeleteModal';
 import { AdminConcessionFilters } from '../components/AdminConcessionFilters';
 import { AdminConcessionFormModal } from '../components/AdminConcessionFormModal';
+import { AdminConcessionStockModal } from '../components/AdminConcessionStockModal';
 import { AdminConcessionTable } from '../components/AdminConcessionTable';
 import { useAdminConcessions } from '../hooks/useAdminConcessions';
 
@@ -17,6 +18,9 @@ export default function AdminConcessionsPage() {
     isFormOpen,
     editingProduct,
     deletingProduct,
+    stockProduct,
+    setStockProduct,
+    finishStock,
     feedbackMessage,
     setFeedbackMessage,
     upsertMutation,
@@ -33,7 +37,7 @@ export default function AdminConcessionsPage() {
   } = useAdminConcessions();
 
   const hasActiveFilters = Boolean(
-    query.search || query.inStockOnly || !query.includeInactive,
+    query.search || query.inStockOnly || !query.includeInactive || query.cinemaId,
   );
   const upsertErrorMessage =
     upsertMutation.error instanceof Error ? upsertMutation.error.message : null;
@@ -51,7 +55,7 @@ export default function AdminConcessionsPage() {
             Quản lý bắp nước &amp; combo
           </h1>
           <p className="mt-1 text-sm text-app-secondary">
-            Quản lý danh mục đồ ăn thức uống, tồn kho theo thời gian thực và trạng thái mở bán.
+            Quản lý món bán, giá và tồn kho của từng rạp.
           </p>
         </div>
         <Button
@@ -97,10 +101,12 @@ export default function AdminConcessionsPage() {
         isError={listQuery.isError}
         errorMessage={listQuery.error instanceof Error ? listQuery.error.message : undefined}
         hasActiveFilters={hasActiveFilters}
+        isSingleCinema={query.cinemaId !== null}
         togglingProductId={togglingProductId}
         onRetry={() => void listQuery.refetch()}
         onPageChange={setPage}
         onEdit={openEditModal}
+        onStock={setStockProduct}
         onToggleActive={(product) => toggleActiveMutation.mutate(product)}
         onDelete={openDeleteModal}
         onCreate={openCreateModal}
@@ -120,6 +126,14 @@ export default function AdminConcessionsPage() {
           })
         }
       />
+
+      {stockProduct && (
+        <AdminConcessionStockModal
+          product={stockProduct}
+          onClose={() => setStockProduct(null)}
+          onSaved={() => void finishStock()}
+        />
+      )}
 
       <AdminConcessionDeleteModal
         product={deletingProduct}

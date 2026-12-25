@@ -9,6 +9,13 @@ export interface TicketLookup {
   bookingCode: string;
   bookingStatus: string | null;
   tickets: AccountTicket[];
+  bookingId?: number | null;
+  // Số vé còn soát được của cả đơn, kể cả khi chỉ quét một vé.
+  pendingTicketCount?: number;
+  concessions?: { name: string; quantity: number }[];
+  concessionsDeliveredAt?: string | null;
+  // Đơn có email thì gửi lại vé được.
+  hasEmail?: boolean;
   // Các đơn của một số điện thoại để nhân viên chọn.
   orders?: PhoneOrder[];
 }
@@ -46,6 +53,24 @@ export async function checkInTicket({
     { cinemaId, isIdChecked },
   );
   return unwrapApiData(response.data);
+}
+
+// Soát các vé được chọn của một đơn, máy chủ chỉ nhận khi tất cả đều hợp lệ.
+export async function checkInOrder({ bookingCode, ticketIds, isIdChecked }: {
+  bookingCode: string;
+  ticketIds: number[];
+  isIdChecked: boolean;
+}): Promise<AccountTicket[]> {
+  const response = await httpClient.post<IApiResponse<AccountTicket[]>>(
+    `/tickets/orders/${encodeURIComponent(bookingCode)}/checkin`,
+    { ticketIds, isIdChecked },
+  );
+  return unwrapApiData(response.data);
+}
+
+// Ghi nhận đã giao toàn bộ bắp nước của đơn, chỉ thành công một lần.
+export async function deliverConcessions(bookingId: number): Promise<void> {
+  await httpClient.post<IApiResponse<unknown>>(`/bookings/${bookingId}/deliver-concessions`);
 }
 
 // Mọi suất trong ngày của rạp, kể cả suất đã chiếu, để tra lại lịch sử.

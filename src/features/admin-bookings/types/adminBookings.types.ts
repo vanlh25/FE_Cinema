@@ -108,6 +108,8 @@ export interface AdminBookingRecord {
   }>;
   tickets?: AdminBookingTicket[];
   bookingConcessions?: AdminBookingConcession[];
+  // Trống khi quầy chưa giao bắp nước.
+  concessionsDeliveredAt?: string | null;
   payment?: AdminBookingPayment | null;
   // Từng khoản tiền qua cổng cần hoàn, chỉ có ở chi tiết đơn.
   refunds?: BookingRefund[];

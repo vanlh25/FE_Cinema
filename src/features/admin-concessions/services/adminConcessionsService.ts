@@ -1,7 +1,9 @@
 import { httpClient, unwrapApiData } from '../../../core/api/httpClient';
 import { AppApiError, type IApiResponse } from '../../../core/types/api.types';
+import { parsePublicId } from '../../../shared/utils/publicSchedule';
 import type {
   AdminConcessionProduct,
+  CinemaStock,
   ConcessionFormValues,
   ConcessionListQuery,
   ConcessionListResult,
@@ -30,6 +32,7 @@ export function parseConcessionQuery(params: URLSearchParams): ConcessionListQue
     inStockOnly: params.get('inStockOnly') === 'true',
     // Mặc định true để Admin thấy cả món ngừng kinh doanh; chỉ false khi URL đặt rõ 'false'.
     includeInactive: params.get('includeInactive') !== 'false',
+    cinemaId: parsePublicId(params.get('cinemaId')),
     page,
     pageSize,
   };
@@ -41,12 +44,13 @@ export function serializeConcessionQuery(
   params = new URLSearchParams(),
 ): URLSearchParams {
   const next = new URLSearchParams(params);
-  for (const key of ['search', 'inStockOnly', 'includeInactive', 'page', 'pageSize']) {
+  for (const key of ['search', 'inStockOnly', 'includeInactive', 'cinemaId', 'page', 'pageSize']) {
     next.delete(key);
   }
   if (query.search) next.set('search', query.search);
   if (query.inStockOnly) next.set('inStockOnly', 'true');
   if (!query.includeInactive) next.set('includeInactive', 'false');
+  if (query.cinemaId) next.set('cinemaId', String(query.cinemaId));
   if (query.page !== FIRST_PAGE) next.set('page', String(query.page));
   if (query.pageSize !== DEFAULT_PAGE_SIZE) next.set('pageSize', String(query.pageSize));
   return next;
@@ -61,7 +65,6 @@ function buildConcessionPayload(values: ConcessionFormValues) {
     description: description || null,
     imageUrl: imageUrl || null,
     price: Number(values.price),
-    stockQuantity: Number(values.stockQuantity),
     isActive: values.isActive,
   };
 }
@@ -78,6 +81,7 @@ export async function fetchAdminConcessions(
       search: query.search || undefined,
       inStockOnly: query.inStockOnly ? 'true' : undefined,
       includeInactive: query.includeInactive ? 'true' : undefined,
+      cinemaId: query.cinemaId ?? undefined,
     },
     signal,
   });
@@ -98,7 +102,8 @@ export async function createAdminConcession(
 ): Promise<AdminConcessionProduct> {
   const response = await httpClient.post<IApiResponse<AdminConcessionProduct>>(
     '/concessions',
-    buildConcessionPayload(values),
+    // Số lượng ban đầu áp dụng cho mỗi rạp; về sau nhập kho theo từng rạp.
+    { ...buildConcessionPayload(values), stockQuantity: Number(values.stockQuantity) },
   );
   return unwrapApiData(response.data);
 }
@@ -111,7 +116,6 @@ export async function updateAdminConcession(
     description: string | null;
     imageUrl: string | null;
     price: number;
-    stockQuantity: number;
     isActive: boolean;
   }>,
 ): Promise<AdminConcessionProduct> {
@@ -137,4 +141,19 @@ export async function updateAdminConcessionFromForm(
 export async function deleteAdminConcession(productId: number): Promise<string> {
   const response = await httpClient.delete<IApiResponse<null>>(`/concessions/${productId}`);
   return response.data.message || 'Đã xử lý xóa sản phẩm.';
+}
+
+/** Tồn kho của một sản phẩm ở mọi rạp. */
+export async function fetchConcessionStocks(productId: number, signal: AbortSignal): Promise<CinemaStock[]> {
+  const response = await httpClient.get<IApiResponse<CinemaStock[]>>(`/concessions/${productId}/stocks`, { signal });
+  return unwrapApiData(response.data);
+}
+
+/** Cộng hoặc trừ kho của các rạp; gửi phần thay đổi để không ghi đè số vừa bán. */
+export async function adjustConcessionStocks(
+  productId: number,
+  changes: { cinemaId: number; change: number }[],
+): Promise<CinemaStock[]> {
+  const response = await httpClient.post<IApiResponse<CinemaStock[]>>(`/concessions/${productId}/stocks`, { changes });
+  return unwrapApiData(response.data);
 }

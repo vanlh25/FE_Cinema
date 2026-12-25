@@ -7,7 +7,7 @@ export type RefundReason = 'DUPLICATE_PAYMENT' | 'LATE_PAYMENT' | 'AMOUNT_MISMAT
 // Khoản đang chờ chuyển tiền hoặc đã chuyển xong
 export type RefundStatus = 'PENDING' | 'REFUNDED';
 // Cách khách đã trả tiền ban đầu
-export type RefundMethod = 'CASH' | 'MOMO' | 'VNPAY' | 'PAYPAL';
+export type RefundMethod = 'CASH' | 'MOMO' | 'VNPAY' | 'PAYPAL' | 'STRIPE';
 
 // Một khoản hoàn đi kèm chi tiết đơn, khách và quản trị đều xem được
 export interface BookingRefund {
@@ -50,6 +50,7 @@ export const REFUND_METHOD_LABELS: Record<RefundMethod, string> = {
   MOMO: 'MoMo',
   VNPAY: 'VNPay',
   PAYPAL: 'PayPal',
+  STRIPE: 'Thẻ quốc tế (Stripe)',
 };
 
 /** Gửi lựa chọn giữ vé hoặc hoàn tiền sau khi suất chiếu đổi giờ. */

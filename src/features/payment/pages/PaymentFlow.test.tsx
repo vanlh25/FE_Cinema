@@ -96,7 +96,7 @@ describe('Thanh toán khách hàng', () => {
     const { user } = openPayment(resultPath);
     expect(await screen.findByRole('heading', { name: 'Thanh toán chưa thành công' })).toBeInTheDocument();
     await user.click(screen.getByRole('link', { name: 'Chọn cách thanh toán khác' }));
-    expect(await screen.findByRole('radio', { name: /^VNPay/ })).toBeEnabled();
+    expect(await screen.findByRole('radio', { name: /^Thẻ quốc tế/ })).toBeEnabled();
     expect(screen.getByText(/Ghế vẫn được giữ/)).toBeInTheDocument();
   });
 
@@ -112,7 +112,7 @@ describe('Thanh toán khách hàng', () => {
       return ok({ bookingId: 42, payUrl: '', paymentRequired: false });
     });
     const { user } = openPayment(checkoutPath);
-    await user.click(await screen.findByRole('radio', { name: /^VNPay/ }));
+    await user.click(await screen.findByRole('radio', { name: /^Thẻ quốc tế/ }));
     await user.click(screen.getByRole('button', { name: 'Tiếp tục thanh toán' }));
     expect(await screen.findByText('Thanh toán thành công')).toBeInTheDocument();
     expect(gateway).not.toHaveBeenCalled();
@@ -146,7 +146,7 @@ describe('Thanh toán khách hàng', () => {
 
   it.each([
     ['MOMO', /^MoMo/, 'https://test-payment.momo.vn/pay/token'],
-    ['VNPAY', /^VNPay/, 'https://sandbox.vnpayment.vn/paymentv2/vpcpay.html?vnp_Amount=17400000'],
+    ['STRIPE', /^Thẻ quốc tế/, 'https://checkout.stripe.com/c/pay/cs_test_a1#fid'],
     ['PAYPAL', /^PayPal/, 'https://www.sandbox.paypal.com/checkoutnow?token=sandbox-order'],
   ] as const)('mở link %s trả từ backend, không gửi số tiền và không gửi lặp', async (method, label, payUrl) => {
     post.mockResolvedValue(ok({ bookingId: 42, payUrl, paymentRequired: true }));
@@ -164,6 +164,23 @@ describe('Thanh toán khách hàng', () => {
     openPayment(checkoutPath);
     expect(await screen.findByRole('radio', { name: /^PayPal/ })).toBeChecked();
     expect(post).not.toHaveBeenCalled();
+  });
+
+  it('không cho chọn VNPay kể cả khi đơn cũ từng mở cổng này', async () => {
+    serverStatus = { ...status, paymentMethod: 'VNPAY' };
+    openPayment(checkoutPath);
+    expect(await screen.findByRole('radio', { name: /^Thẻ quốc tế/ })).toBeEnabled();
+    expect(screen.queryByRole('radio', { name: /VNPay/ })).not.toBeInTheDocument();
+    // Cổng cũ bị ẩn thì chưa chọn gì, khách phải tự chọn cổng khác.
+    expect(screen.getByRole('button', { name: 'Tiếp tục thanh toán' })).toBeDisabled();
+  });
+
+  it('nói rõ khi số tiền quá nhỏ để trả bằng thẻ', async () => {
+    post.mockRejectedValueOnce(new AppApiError('Số tiền quá nhỏ để trả bằng thẻ', 400, 'PAYMENT_AMOUNT_TOO_SMALL'));
+    const { user } = openPayment(checkoutPath);
+    await user.click(await screen.findByRole('radio', { name: /^Thẻ quốc tế/ }));
+    await user.click(screen.getByRole('button', { name: 'Tiếp tục thanh toán' }));
+    expect(await screen.findByRole('alert')).toHaveTextContent('quá nhỏ');
   });
 
   it('xác nhận đơn 0 đồng rồi vẫn đọc kết quả từ server, không mở cổng', async () => {
@@ -190,6 +207,7 @@ describe('Thanh toán khách hàng', () => {
     expect(gateway).not.toHaveBeenCalled();
     expect(parseGatewayUrl('javascript:alert(1)', 'PAYPAL')).toBeNull();
     expect(parseGatewayUrl('https://sandbox.vnpayment.vn/pay', 'MOMO')).toBeNull();
+    expect(parseGatewayUrl('https://stripe.com.example.test/pay', 'STRIPE')).toBeNull();
   });
 
   it('khi mạng lỗi không tự gửi lại và đọc lại trạng thái để phục hồi', async () => {

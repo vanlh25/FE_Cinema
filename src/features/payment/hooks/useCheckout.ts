@@ -7,10 +7,10 @@ import { getBookingReceipt } from '../../booking/services/bookingApi';
 import { readPaymentById, startCheckout } from '../services/paymentApi';
 import { openPaymentGateway, parseGatewayUrl } from '../services/paymentRedirect';
 import { paymentResultHref } from '../services/paymentRoutes';
-import { readCustomerPaymentMethod, type CustomerPaymentMethod } from '../types/payment.types';
+import { readSelectableMethod, type CustomerPaymentMethod } from '../types/payment.types';
 
-// Các lỗi máy chủ đã giải thích rõ và khách tự xử lý được bằng cách thử lại.
-const RETRYABLE_ERROR_CODES = ['PAYMENT_IN_PROGRESS', 'BOOKING_CHANGED'];
+// Các lỗi máy chủ đã giải thích rõ và khách tự xử lý được bằng cách thử lại hoặc đổi cổng.
+const RETRYABLE_ERROR_CODES = ['PAYMENT_IN_PROGRESS', 'BOOKING_CHANGED', 'PAYMENT_AMOUNT_TOO_SMALL'];
 
 // Backend yêu cầu enum method kể cả khi tổng tiền là 0; không mở cổng trong nhánh đó.
 const FREE_ORDER_METHOD: CustomerPaymentMethod = 'MOMO';
@@ -35,7 +35,7 @@ export function useCheckout(userId: BuyerId, bookingId: number) {
   });
   // Người dùng có thể chọn lại khi quay về, ưu tiên phương thức đã gắn với đơn.
   const [selection, setSelection] = useState<CustomerPaymentMethod>();
-  const selected = selection ?? readCustomerPaymentMethod(status.data?.paymentMethod)?.value;
+  const selected = selection ?? readSelectableMethod(status.data?.paymentMethod)?.value;
   const [message, setMessage] = useState('');
   const [gatewayUrl, setGatewayUrl] = useState<string>();
   const [isSending, setIsSending] = useState(false);

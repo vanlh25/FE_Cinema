@@ -3,7 +3,7 @@ export function checkoutHref(bookingId: number) {
   return '/booking/payment?bookingId=' + bookingId;
 }
 
-/** Cùng đích với redirect của MoMo, VNPay và PayPal trên backend. */
+/** Cùng đích với redirect của các cổng thanh toán trên backend. */
 export function paymentResultHref(bookingCode: string) {
   return '/booking/payment-result?bookingCode=' + encodeURIComponent(bookingCode);
 }

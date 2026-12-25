@@ -5,6 +5,7 @@ const gatewayDomains: Record<CustomerPaymentMethod, readonly string[]> = {
   MOMO: ['momo.vn'],
   VNPAY: ['vnpayment.vn', 'vnpay.vn'],
   PAYPAL: ['paypal.com'],
+  STRIPE: ['checkout.stripe.com'],
 };
 
 /** Xác minh URL HTTPS và ranh giới tên miền; không ghép lại query của cổng. */

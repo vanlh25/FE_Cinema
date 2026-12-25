@@ -116,7 +116,7 @@ export const INFO_PAGES = {
       {
         title: 'Thanh toán',
         paragraphs: [
-          'Bạn nhập thông tin thanh toán trên trang của MoMo, VNPay hoặc PayPal. CinePulse không nhận và không lưu số thẻ hay mật khẩu ví của bạn.',
+          'Bạn nhập thông tin thanh toán trên trang của Stripe, MoMo hoặc PayPal. CinePulse không nhận và không lưu số thẻ hay mật khẩu ví của bạn.',
         ],
       },
       {

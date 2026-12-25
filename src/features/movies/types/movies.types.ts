@@ -60,6 +60,8 @@ export interface MovieListItem {
   ageRating: AgeRating;
   // Trạng thái phim do server quản lý.
   status: MovieStatus;
+  // Điểm khán giả chấm, null khi chưa có đánh giá.
+  ratingAverage?: number | null;
 }
 
 // Giữ metadata cạnh danh sách, không tự suy luận tổng số trang từ trang hiện tại.
@@ -95,6 +97,9 @@ export interface MovieDetail {
   releaseDate: string | null;
   language: string | null;
   ageRating: AgeRating;
+  // Điểm khán giả chấm và số bài đánh giá.
+  ratingAverage?: number | null;
+  ratingCount?: number;
 }
 
 // Danh mục thể loại máy chủ chấp nhận khi quản lý nhập phim.

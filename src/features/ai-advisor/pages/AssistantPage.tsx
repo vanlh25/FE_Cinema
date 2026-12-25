@@ -1,10 +1,10 @@
-import { Button } from '../../../shared/components/Button';
+import { useAuth } from '../../../core/auth/useAuth';
 import AdvisorChatView from '../components/AdvisorChatView';
-import { useAdvisorChat } from '../hooks/advisorChatContext';
+import { ClearChatButton } from '../components/ClearChatButton';
 
 /** Trang trợ lý phim toàn màn hình. */
 export default function AssistantPage() {
-  const { messages, reset } = useAdvisorChat();
+  const { user } = useAuth();
 
   return (
     <div className="mx-auto flex h-[calc(100dvh-68px)] min-h-[28rem] w-full max-w-3xl flex-col px-4 py-4">
@@ -12,10 +12,10 @@ export default function AssistantPage() {
         <div>
           <h1 className="text-xl font-bold text-app-text">Trợ lý phim</h1>
           <p className="text-sm text-app-muted">Gợi ý phim và suất chiếu đang mở bán. Câu trả lời có thể chưa chính xác hoàn toàn.</p>
+          {/* Chỉ tài khoản mới được lưu, khách tải lại trang là mất. */}
+          {user && <p className="mt-0.5 text-sm text-app-muted">Cuộc trò chuyện được lưu 24 giờ kể từ câu hỏi đầu tiên.</p>}
         </div>
-        {messages.length > 0 && (
-          <Button variant="outline" size="sm" onClick={reset}>Cuộc trò chuyện mới</Button>
-        )}
+        <ClearChatButton />
       </div>
       <div className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-xl border border-app-border bg-app-bg">
         <AdvisorChatView />

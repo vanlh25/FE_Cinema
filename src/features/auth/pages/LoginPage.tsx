@@ -11,6 +11,7 @@ import { loginSchema } from '../authSchemas';
 import { AuthFeedback } from '../components/AuthFeedback';
 import { AuthLink } from '../components/AuthLink';
 import { AuthPanel } from '../components/AuthPanel';
+import { GoogleSignIn } from '../components/GoogleSignIn';
 import { authService } from '../services/authService';
 import { EPasswordNotice, type LoginRequest } from '../types/auth.types';
 
@@ -92,6 +93,7 @@ export default function LoginPage() {
           {isSubmitting ? 'Đang đăng nhập…' : 'Đăng nhập'}
         </Button>
       </form>
+      <GoogleSignIn />
     </AuthPanel>
   );
 }

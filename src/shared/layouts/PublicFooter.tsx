@@ -10,6 +10,7 @@ const FOOTER_GROUPS = [
       { to: '/showtimes', label: 'Lịch chiếu' },
       { to: '/cinemas', label: 'Hệ thống rạp' },
       { to: '/promotions', label: 'Ưu đãi' },
+      { to: '/news', label: 'Tin tức' },
     ],
   },
   {

@@ -7,6 +7,7 @@ import { Button } from '../../../shared/components/Button';
 import { EmptyState } from '../../../shared/components/EmptyState';
 import { ErrorState } from '../../../shared/components/ErrorState';
 import { SkeletonBlock } from '../../../shared/components/Skeleton';
+import { PersonalPromotions } from '../components/PersonalPromotions';
 import { PromotionOfferCard } from '../components/PromotionOfferCard';
 import {
   fetchPublicPromotions,
@@ -56,6 +57,9 @@ export default function PromotionsPage() {
           để nhận ưu đãi tức thì.
         </p>
       </header>
+
+      {/* Khách có quà riêng thì thấy ngay trước danh sách chung. */}
+      <PersonalPromotions />
 
       {promotionsQuery.isPending ? (
         <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3" aria-label="Đang tải ưu đãi">

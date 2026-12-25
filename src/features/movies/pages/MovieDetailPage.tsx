@@ -6,9 +6,12 @@ import { Badge } from '../../../shared/components/Badge';
 import { EmptyState } from '../../../shared/components/EmptyState';
 import { ErrorState } from '../../../shared/components/ErrorState';
 import { MoviePoster } from '../../../shared/components/MoviePoster';
+import { RatingStars } from '../../../shared/components/RatingStars';
 import { PageLoader } from '../../../shared/components/PageLoader';
 import { labelScheduleDate, parsePublicId } from '../../../shared/utils/publicSchedule';
 import { AGE_RATINGS } from '../../../shared/utils/ageRating';
+import { FavoriteButton } from '../../favorites/components/FavoriteButton';
+import { MovieReviewsSection } from '../../reviews/components/MovieReviewsSection';
 import { MovieSchedule } from '../components/MovieSchedule';
 import { MovieTrailer } from '../components/MovieTrailer';
 import { useMovieDetail } from '../hooks/useMovieDetail';
@@ -70,6 +73,13 @@ function MovieDetailContent({ movieId }: { movieId: number }) {
             <Badge variant={film.status === 'COMING_SOON' ? 'info' : 'neutral'}>{MOVIE_STATUS_LABELS[film.status]}</Badge>
             {subtitle && <p className="text-sm text-app-secondary">{subtitle}</p>}
           </div>
+          {film.ratingAverage != null && (
+            <a href="#movie-reviews" className="mt-3 inline-flex min-h-10 items-center gap-2 rounded-sm text-sm hover:underline focus-visible:outline-brand">
+              <RatingStars rating={film.ratingAverage} />
+              <strong>{film.ratingAverage.toLocaleString('vi-VN', { minimumFractionDigits: 1 })}</strong>
+              <span className="text-app-secondary">{film.ratingCount} đánh giá</span>
+            </a>
+          )}
           {/* Giải thích nhãn tuổi bằng chữ, không bắt khách tự nhớ ký hiệu. */}
           <p className="mt-3 text-sm text-app-secondary"><strong className="text-app-text">{film.ageRating}</strong>: {AGE_RATINGS[film.ageRating].description}</p>
           {film.description?.trim() && <p className="mt-4 max-w-3xl whitespace-pre-line break-words text-sm leading-relaxed text-app-secondary">{film.description}</p>}
@@ -83,6 +93,7 @@ function MovieDetailContent({ movieId }: { movieId: number }) {
               ))}
             </dl>
           )}
+          <div className="mt-5"><FavoriteButton movieId={film.id} title={film.title} hasLabel /></div>
           {/* Trailer không có hoặc URL sai sẽ không tạo nút. */}
           <MovieTrailer title={film.title} trailerUrl={film.trailerUrl} />
         </div>
@@ -92,6 +103,7 @@ function MovieDetailContent({ movieId }: { movieId: number }) {
         <h2 id="movie-showtimes" className="text-xl font-semibold">Lịch chiếu</h2>
         <MovieSchedule days={schedule.data} isPending={schedule.isPending} error={schedule.error} onRetry={() => void schedule.refetch()} />
       </section>
+      <MovieReviewsSection key={movieId} movieId={movieId} />
     </>
   );
 }

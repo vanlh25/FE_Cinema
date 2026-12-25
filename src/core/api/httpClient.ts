@@ -23,6 +23,7 @@ const HTTP_TIMEOUT_MS = 15_000;
 // Danh sách endpoint auth không được kích hoạt tự động làm mới token khi trả 401
 const AUTH_NON_REFRESHABLE_PATHS = [
   '/auth/login',
+  '/auth/google',
   '/auth/register',
   '/auth/refresh',
   '/auth/send-otp',

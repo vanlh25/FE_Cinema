@@ -6,6 +6,7 @@ import { EmptyState } from '../../../shared/components/EmptyState';
 import { ErrorState } from '../../../shared/components/ErrorState';
 import { MovieCard } from '../../../shared/components/MovieCard';
 import { PosterCardSkeleton } from '../../../shared/components/Skeleton';
+import { FavoriteButton } from '../../favorites/components/FavoriteButton';
 import { MovieFilters } from '../components/MovieFilters';
 import { MoviePagination } from '../components/MoviePagination';
 import { useMovieSearchParams } from '../hooks/useMovieSearchParams';
@@ -80,7 +81,9 @@ export default function MoviesPage() {
                     durationMinutes: movie.durationMinutes,
                     ageRating: movie.ageRating,
                     status: movie.status,
+                    ratingAverage: movie.ratingAverage,
                   }}
+                  posterAction={<FavoriteButton movieId={movie.id} title={movie.name} />}
                 >
                   {/* Phim đang chiếu đã có nút đặt vé, chỉ phim sắp chiếu cần nhãn. */}
                   {movie.status === 'COMING_SOON' && <Badge variant="info" size="sm">{MOVIE_STATUS_LABELS.COMING_SOON}</Badge>}

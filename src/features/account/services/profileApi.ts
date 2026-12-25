@@ -13,13 +13,6 @@ export interface Profile extends IAuthUser {
   createdAt: string;
 }
 
-export interface LoyaltyProfile {
-  loyaltyPoints: number | null;
-  pointValue: number;
-  earnRate: number;
-  maxDiscountRate: number;
-}
-
 export interface ProfileUpdate {
   fullName: string;
   phone: string | null;
@@ -30,7 +23,6 @@ export interface ProfileUpdate {
 // Cache theo tài khoản để tên và dữ liệu cũ không hiện sang một phiên khác.
 export const profileKey = (userId: number) => ['customer-profile', userId];
 export const loadProfile = (signal: AbortSignal) => readAccountData<Profile>('/users/profile', signal);
-export const loadLoyaltyProfile = (signal: AbortSignal) => readAccountData<LoyaltyProfile>('/users/loyalty-info', signal);
 
 /** Chỉ gửi các trường chỉnh sửa mà UpdateProfileDto chấp nhận. */
 export async function saveProfile(profile: ProfileUpdate) {

@@ -3,6 +3,7 @@ import { useAuth } from '../../../core/auth/useAuth';
 import { EUserRole } from '../../../core/types/auth.types';
 import { cn } from '../../../core/utils/formatters';
 import { ErrorState } from '../../../shared/components/ErrorState';
+import { PageLoader } from '../../../shared/components/PageLoader';
 import { useAdvisorChat } from '../hooks/advisorChatContext';
 import { ChatComposer } from './ChatComposer';
 import { SuggestionCard } from './SuggestionCard';
@@ -17,7 +18,9 @@ const SAMPLE_QUESTIONS = [
 /** Nội dung chat dùng chung cho khung nổi và trang toàn màn hình. */
 export default function AdvisorChatView() {
   const { user } = useAuth();
-  const { messages, pendingQuestion, isSending, errorMessage, send, retry } = useAdvisorChat();
+  const { messages, pendingQuestion, isSending, errorMessage, send, retry, isLoadingChat, loadError, reloadChat, open } = useAdvisorChat();
+  // Chỉ tải cuộc trò chuyện đã lưu khi khách thật sự mở khung chat
+  useEffect(() => open(), [open]);
   // Khung tin nhắn để tự cuộn khi có nội dung mới
   const listRef = useRef<HTMLDivElement>(null);
   // Khách vãng lai vẫn thấy link chọn ghế, route đặt vé sẽ tự đưa sang đăng nhập
@@ -33,6 +36,10 @@ export default function AdvisorChatView() {
   }, [messages.length, isSending, errorMessage]);
 
   const isEmpty = messages.length === 0 && pendingQuestion === null;
+
+  // Chưa biết có tin nhắn cũ hay không thì chưa cho hỏi, tránh mất phần đã lưu trên màn hình
+  if (isLoadingChat) return <PageLoader label="Đang tải cuộc trò chuyện…" />;
+  if (loadError) return <div className="p-3"><ErrorState title="Chưa tải được cuộc trò chuyện" message={loadError} onRetry={reloadChat} /></div>;
 
   return (
     <div className="flex min-h-0 flex-1 flex-col">

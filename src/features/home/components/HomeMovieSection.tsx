@@ -2,6 +2,7 @@ import { ArrowRight } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { EmptyState } from '../../../shared/components/EmptyState';
 import { MovieCard } from '../../../shared/components/MovieCard';
+import { FavoriteButton } from '../../favorites/components/FavoriteButton';
 import type { IHomeMovie } from '../types/home.types';
 
 interface IHomeMovieSectionProps {
@@ -43,7 +44,7 @@ export function HomeMovieSection({
       ) : (
         <div className="grid grid-cols-2 gap-x-4 gap-y-8 sm:grid-cols-3 sm:gap-x-5 lg:grid-cols-4 xl:grid-cols-5">
           {/* Dùng cùng thẻ poster với trang danh sách phim và cho bấm vào để xem chi tiết. */}
-          {movies.map((movie) => <MovieCard key={movie.id} movie={movie} />)}
+          {movies.map((movie) => <MovieCard key={movie.id} movie={movie} posterAction={<FavoriteButton movieId={movie.id} title={movie.title} />} />)}
         </div>
       )}
     </section>

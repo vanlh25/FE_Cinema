@@ -51,7 +51,7 @@ export function ProfileForm({ profile }: { profile: Profile }) {
     },
     onError: (error) => {
       // Lỗi nghiệp vụ có trường rõ ràng được gắn đúng ô nhập.
-      if (error instanceof AppApiError && error.code === 'INVALID_DATE_OF_BIRTH') {
+      if (error instanceof AppApiError && ['INVALID_DATE_OF_BIRTH', 'DATE_OF_BIRTH_LOCKED'].includes(error.code)) {
         setError('dateOfBirth', { message: error.message });
       }
     },
@@ -71,7 +71,17 @@ export function ProfileForm({ profile }: { profile: Profile }) {
         <Input label="Họ và tên" autoComplete="name" required maxLength={120} disabled={save.isPending} error={errors.fullName?.message} {...register('fullName')} />
         <Input label="Email" type="email" value={profile.email} readOnly />
         <Input label="Số điện thoại" type="tel" autoComplete="tel" maxLength={15} disabled={save.isPending} error={errors.phone?.message} {...register('phone')} />
-        <Input label="Ngày sinh" type="date" max={todayInVietnam()} disabled={save.isPending} error={errors.dateOfBirth?.message} {...register('dateOfBirth')} />
+        {/* Quà sinh nhật tính theo ngày này nên chỉ khai được một lần. */}
+        <Input
+          label="Ngày sinh"
+          type="date"
+          max={todayInVietnam()}
+          disabled={save.isPending}
+          readOnly={Boolean(profile.dateOfBirth)}
+          helperText={profile.dateOfBirth ? 'Liên hệ rạp nếu cần sửa ngày sinh.' : 'Bạn nhận mã giảm giá trong tháng sinh. Lưu rồi sẽ không tự đổi được.'}
+          error={errors.dateOfBirth?.message}
+          {...register('dateOfBirth')}
+        />
         <label className="flex min-w-0 flex-col gap-1.5 text-sm font-medium">
           Giới tính
           <select disabled={save.isPending} {...register('gender')} className="h-11 w-full rounded-lg border border-app-border-strong bg-app-surface px-3 text-sm focus-visible:outline-brand">

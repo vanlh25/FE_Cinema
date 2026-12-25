@@ -42,6 +42,27 @@ export interface PublicPromotionsResult {
 const FIRST_PAGE = 1;
 const PROMOTIONS_PAGE_SIZE = 9;
 
+// Mã tặng riêng cho một khách, ví dụ quà sinh nhật.
+export interface PersonalPromotion {
+  id: number;
+  code: string;
+  description: string | null;
+  discountType: PublicDiscountType;
+  discountValue: number;
+  maxDiscountAmount: number | null;
+  startDate: string;
+  endDate: string;
+}
+
+// Khóa cache riêng từng tài khoản.
+export const personalPromotionsKey = (userId: number | undefined) => ['personal-promotions', userId];
+
+/** Mã riêng còn dùng được của khách đang đăng nhập. */
+export async function fetchPersonalPromotions(signal: AbortSignal): Promise<PersonalPromotion[]> {
+  const response = await httpClient.get<IApiResponse<PersonalPromotion[]>>('/promotions/mine', { signal });
+  return unwrapApiData(response.data);
+}
+
 /** Đọc số trang hợp lệ từ URLSearchParams. */
 export function parsePromotionsPage(params: URLSearchParams): number {
   const raw = params.get('page');

@@ -7,6 +7,7 @@ import { EmptyState } from '../../../shared/components/EmptyState';
 import { ErrorState } from '../../../shared/components/ErrorState';
 import { PageLoader } from '../../../shared/components/PageLoader';
 import { loadNewsPost } from '../services/newsApi';
+import { resizeImage } from '../../../shared/utils/imageUrl';
 
 /** Trang đọc một bài tin. */
 export default function NewsPostPage() {
@@ -27,7 +28,7 @@ export default function NewsPostPage() {
         <article className="mt-3">
           <h1 className="break-words text-3xl font-bold leading-tight tracking-tight sm:text-4xl">{post.data.title}</h1>
           <time dateTime={post.data.publishedAt} className="mt-3 block text-sm text-app-muted">{formatVietnamDateTime(post.data.publishedAt)}</time>
-          {post.data.coverUrl && <img src={post.data.coverUrl} alt="" className="mt-6 aspect-video w-full rounded-xl object-cover" />}
+          {post.data.coverUrl && <img src={resizeImage(post.data.coverUrl, 1600)} alt="" className="mt-6 aspect-video w-full rounded-xl object-cover" />}
           <p className="mt-6 break-words text-lg font-medium leading-relaxed">{post.data.summary}</p>
           {/* Chữ thuần: React tự thoát ký tự HTML, xuống dòng giữ nguyên như lúc soạn. */}
           <div className="mt-5 whitespace-pre-line break-words leading-relaxed text-app-secondary">{post.data.content}</div>

@@ -2,6 +2,7 @@ import { Newspaper } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { formatVietnamDateTime } from '../../../core/utils/formatters';
 import type { NewsListItem } from '../services/newsApi';
+import { resizeImage } from '../../../shared/utils/imageUrl';
 
 /** Thẻ một bài tin, bấm tiêu đề để đọc. */
 export function NewsCard({ post }: { post: NewsListItem }) {
@@ -9,7 +10,7 @@ export function NewsCard({ post }: { post: NewsListItem }) {
     <article className="flex h-full min-w-0 flex-col">
       <div className="aspect-video overflow-hidden rounded-lg bg-app-subtle">
         {post.coverUrl ? (
-          <img src={post.coverUrl} alt="" loading="lazy" className="h-full w-full object-cover" />
+          <img src={resizeImage(post.coverUrl, 800)} alt="" loading="lazy" className="h-full w-full object-cover" />
         ) : (
           // Bài không có ảnh bìa vẫn giữ khung để lưới thẳng hàng.
           <div className="flex h-full items-center justify-center text-app-muted"><Newspaper className="h-8 w-8" strokeWidth={1.75} aria-hidden="true" /></div>

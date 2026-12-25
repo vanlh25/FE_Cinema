@@ -2,6 +2,7 @@ import { ImageOff } from 'lucide-react';
 import { useState } from 'react';
 import { AGE_RATINGS, type AgeRating } from '../utils/ageRating';
 import { Badge } from './Badge';
+import { resizeImage } from '../utils/imageUrl';
 
 // Thông tin đủ để hiển thị poster, không phụ thuộc nguồn API.
 interface MoviePosterProps {
@@ -20,7 +21,7 @@ export function MoviePoster({ title, posterUrl, ageRating }: MoviePosterProps) {
     <div className="relative aspect-[2/3] overflow-hidden rounded-lg border border-app-border bg-app-subtle">
       {src && src !== failedUrl ? (
         <img
-          src={src}
+          src={resizeImage(src, 480)}
           alt={'Poster phim ' + title}
           loading="lazy"
           className="h-full w-full object-cover motion-safe:transition-transform motion-safe:duration-200 motion-safe:hover:scale-[1.03]"

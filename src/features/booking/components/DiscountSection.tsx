@@ -1,7 +1,10 @@
+import { useQuery } from '@tanstack/react-query';
 import type { UseFormReturn } from 'react-hook-form';
+import { useAuth } from '../../../core/auth/useAuth';
 import { formatCurrencyVnd } from '../../../core/utils/formatters';
 import { Button } from '../../../shared/components/Button';
 import { Input } from '../../../shared/components/Input';
+import { fetchPersonalPromotions, personalPromotionsKey } from '../../promotions/services/publicPromotionsService';
 import type { ReviewValues } from '../services/reviewSchema';
 import type { ConcessionProduct, LoyaltyInfo } from '../types/booking.types';
 
@@ -23,7 +26,14 @@ interface DiscountSectionProps {
 export function DiscountSection({
   form, isDisabled, products, loyalty, isLoyaltyError, onReloadLoyalty, appliedCode, isCheckingVoucher, onApplyVoucher,
 }: DiscountSectionProps) {
-  const { register, watch, formState: { errors } } = form;
+  const { register, watch, setValue, formState: { errors } } = form;
+  const { user } = useAuth();
+  // Không tải được mã riêng thì khách vẫn gõ mã như thường
+  const personal = useQuery({
+    queryKey: personalPromotionsKey(user?.id),
+    queryFn: ({ signal }) => fetchPersonalPromotions(signal),
+    enabled: Boolean(user),
+  });
   const pointBalance = loyalty?.loyaltyPoints ?? 0;
   return (
     <section className="space-y-4 rounded-xl border border-app-border bg-app-surface p-5">
@@ -32,6 +42,19 @@ export function DiscountSection({
         <Input label="Mã ưu đãi" maxLength={50} disabled={isDisabled} error={errors.voucher?.message} {...register('voucher')} />
         <Button variant="outline" disabled={isDisabled} isLoading={isCheckingVoucher} onClick={onApplyVoucher}>Áp dụng</Button>
       </div>
+      {/* Bấm mã riêng để điền sẵn, khách vẫn tự bấm Áp dụng. */}
+      {personal.data && personal.data.length > 0 && (
+        <div className="space-y-2">
+          <p className="text-sm text-app-secondary">Mã của riêng bạn</p>
+          <div className="flex flex-wrap gap-2">
+            {personal.data.map((item) => (
+              <Button key={item.id} variant="outline" size="sm" disabled={isDisabled} onClick={() => setValue('voucher', item.code, { shouldDirty: true, shouldValidate: true })}>
+                {item.code} · giảm {item.discountType === 'PERCENTAGE' ? item.discountValue + '%' : formatCurrencyVnd(item.discountValue)}
+              </Button>
+            ))}
+          </div>
+        </div>
+      )}
       {appliedCode && <p role="status" className="text-sm text-surface-success-text">Đã áp dụng mã {appliedCode}.</p>}
       <div className="space-y-3 border-t border-app-border pt-4">
         <p className="text-sm text-app-secondary">{loyalty ? 'Điểm hiện có: ' + pointBalance.toLocaleString('vi-VN') : 'Chưa xác minh được số dư điểm.'}</p>

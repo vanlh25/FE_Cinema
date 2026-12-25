@@ -40,6 +40,8 @@ const NotificationsPage = lazy(() => import('../features/notifications/pages/Not
 const AssistantPage = lazy(() => import('../features/ai-advisor/pages/AssistantPage'));
 const StaffCheckinPage = lazy(() => import('../features/staff/CheckinPage'));
 const StaffCheckinHistoryPage = lazy(() => import('../features/staff/CheckinHistoryPage'));
+// Trang ca bán vé dùng chung: nhân viên quản lý ca của mình, quản lý xem mọi ca.
+const ShiftsPage = lazy(() => import('../features/shifts/pages/ShiftsPage'));
 const StaffPosPage = lazy(() => import('../features/pos/PosPage'));
 // Tải tách biệt khu vực quản trị để không làm nặng bundle khách hàng.
 const AdminDashboardPage = lazy(() => import('../features/admin-dashboard/pages/AdminDashboardPage'));
@@ -211,6 +213,12 @@ export function AppRouter() {
             }
           />
           <Route
+            path="shifts"
+            element={
+              <Suspense fallback={<PageLoader />}><ShiftsPage /></Suspense>
+            }
+          />
+          <Route
             path="history"
             element={
               <Suspense fallback={<PageLoader />}><StaffCheckinHistoryPage /></Suspense>
@@ -231,6 +239,14 @@ export function AppRouter() {
             element={
               <Suspense fallback={<PageLoader label="Đang tải thống kê…" />}>
                 <AdminDashboardPage />
+              </Suspense>
+            }
+          />
+          <Route
+            path="shifts"
+            element={
+              <Suspense fallback={<PageLoader label="Đang tải ca bán vé…" />}>
+                <ShiftsPage isOverview />
               </Suspense>
             }
           />

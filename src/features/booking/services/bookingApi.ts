@@ -1,5 +1,6 @@
 import { httpClient, unwrapApiData } from '../../../core/api/httpClient';
 import type { IApiResponse } from '../../../core/types/api.types';
+import { GUEST_BUYER, type BuyerId } from './buyer';
 import type {
   BookingQuote, BookingReceipt, BookingShowtime, CheckedPromotion, ConcessionProduct,
   CreateBookingRequest, CreatedBooking, LoyaltyInfo, SeatAvailability, SeatReservation,
@@ -47,6 +48,12 @@ export async function releaseBookingSeats(showtimeId: number, seatIds: number[])
   await httpClient.post('/bookings/release-seats', { showtimeId, seatIds });
 }
 
+/** Chuyển ghế đã giữ khi chưa đăng nhập sang tài khoản hiện tại. */
+export async function claimGuestHold(showtimeId: number) {
+  const { data } = await httpClient.post<IApiResponse<SeatReservation>>('/bookings/claim-guest-hold', { showtimeId });
+  return unwrapApiData(data);
+}
+
 /** Kiểm tra mã cho đúng phim trước khi tạo đơn. */
 export async function checkBookingPromotion(code: string, movieId: number) {
   const { data } = await httpClient.post<IApiResponse<CheckedPromotion>>('/promotions/check-promotion', { code, movieId });
@@ -71,16 +78,20 @@ export async function cancelCustomerBooking(bookingId: number): Promise<void> {
   await httpClient.post<IApiResponse<null>>(`/bookings/${bookingId}/cancel`);
 }
 
-/** Đọc các đơn mới nhất của tài khoản đang đăng nhập. */
-function readRecentOrders(signal?: AbortSignal) {
+/** Đọc các đơn gần nhất của người mua; khách không tài khoản chỉ có thể có một đơn đang chờ. */
+async function readRecentOrders(buyerId: BuyerId, signal?: AbortSignal) {
+  if (buyerId === GUEST_BUYER) {
+    const order = await getBookingData<CreatedBooking | null>('/bookings/guest-pending', signal);
+    return order ? [order] : [];
+  }
   // Đơn chờ chỉ sống vài phút nên luôn nằm ở trang đầu.
   return getBookingData<CreatedBooking[]>('/bookings/my-bookings?page=1&pageSize=20', signal);
 }
 
 /** Đơn khách tự đặt còn hạn mà chưa trả tiền; mỗi khách chỉ được có một đơn như vậy. */
-export async function findPendingOrder(signal: AbortSignal) {
+export async function findPendingOrder(buyerId: BuyerId, signal: AbortSignal) {
   // Lấy lịch sử gần nhất rồi lọc, không cần API riêng.
-  const orders = await readRecentOrders(signal);
+  const orders = await readRecentOrders(buyerId, signal);
   // Trả null thay vì undefined vì TanStack Query không nhận undefined.
   return orders.find((order) => order.status === 'PENDING'
     && order.source !== 'OFFLINE'
@@ -88,9 +99,9 @@ export async function findPendingOrder(signal: AbortSignal) {
 }
 
 /** Tìm đơn đang chờ có đúng suất và nhóm ghế, dùng khi phản hồi tạo đơn bị gián đoạn. */
-export async function recoverPendingBooking(showtimeId: number, seatIds: number[]) {
-  // Chỉ đọc lịch sử của tài khoản hiện tại, các đơn mới nhất ở trang đầu.
-  const orders = await readRecentOrders();
+export async function recoverPendingBooking(buyerId: BuyerId, showtimeId: number, seatIds: number[]) {
+  // Chỉ đọc đơn của người mua hiện tại, các đơn mới nhất ở trang đầu.
+  const orders = await readRecentOrders(buyerId);
   // Dùng cùng tập ghế, không so sánh thứ tự từ server.
   const expected = new Set(seatIds);
   return orders.find((order) => order.showtimeId === showtimeId

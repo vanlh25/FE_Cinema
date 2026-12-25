@@ -2,6 +2,7 @@ import { useMutation, useQuery } from '@tanstack/react-query';
 import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { AppApiError } from '../../../core/types/api.types';
+import type { BuyerId } from '../../booking/services/buyer';
 import { getBookingReceipt } from '../../booking/services/bookingApi';
 import { readPaymentById, startCheckout } from '../services/paymentApi';
 import { openPaymentGateway, parseGatewayUrl } from '../services/paymentRedirect';
@@ -15,7 +16,7 @@ const RETRYABLE_ERROR_CODES = ['PAYMENT_IN_PROGRESS', 'BOOKING_CHANGED'];
 const FREE_ORDER_METHOD: CustomerPaymentMethod = 'MOMO';
 
 /** Điều phối việc kiểm tra đơn, khóa gửi và chuyển hướng đến cổng. */
-export function useCheckout(userId: number, bookingId: number) {
+export function useCheckout(userId: BuyerId, bookingId: number) {
   const navigate = useNavigate();
   // Tách cache theo tài khoản và đơn; giá luôn lấy từ endpoint prepare.
   const receipt = useQuery({

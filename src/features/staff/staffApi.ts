@@ -5,10 +5,21 @@ import type { AccountTicket } from "../account/services/ticketHistoryApi";
 
 // Dữ liệu tra cứu có thể chứa một vé hoặc tất cả vé trong một đơn.
 export interface TicketLookup {
-  lookupType: "BOOKING" | "TICKET";
+  lookupType: "BOOKING" | "TICKET" | "PHONE";
   bookingCode: string;
-  bookingStatus: string;
+  bookingStatus: string | null;
   tickets: AccountTicket[];
+  // Các đơn của một số điện thoại để nhân viên chọn.
+  orders?: PhoneOrder[];
+}
+
+// Thông tin đủ để nhân viên nhận ra đúng đơn của khách.
+export interface PhoneOrder {
+  bookingCode: string;
+  customerName: string;
+  movieTitle: string;
+  publicStartTime: string;
+  seatLabels: string | null;
 }
 
 // Đọc thông tin vé mà không thay đổi trạng thái soát.

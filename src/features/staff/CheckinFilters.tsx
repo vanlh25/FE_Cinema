@@ -61,7 +61,7 @@ export function CheckinFilters({ params, onChange }: CheckinFiltersProps) {
         </select>
       </label>
       <label>
-        Mã đơn
+        Mã đơn hoặc số điện thoại
         <input value={params.get('bookingCode') ?? ''} onChange={(event) => onChange({ bookingCode: event.target.value })} maxLength={50} className={fieldClass} />
       </label>
       <label>

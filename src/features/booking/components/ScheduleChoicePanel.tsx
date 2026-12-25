@@ -11,17 +11,19 @@ interface ScheduleChoicePanelProps {
   change: ScheduleChange | null | undefined;
   // Chỉ đơn đã trả tiền mới được chọn
   isPaid: boolean;
+  // Cách gửi lựa chọn khác, dùng cho khách không tài khoản
+  submitChoice?: (action: 'KEEP' | 'REFUND') => Promise<void>;
 }
 
 /** Báo giờ chiếu mới và cho chọn giữ vé hoặc hoàn tiền trước hạn. */
-export function ScheduleChoicePanel({ bookingId, change, isPaid }: ScheduleChoicePanelProps) {
+export function ScheduleChoicePanel({ bookingId, change, isPaid, submitChoice }: ScheduleChoicePanelProps) {
   // Dùng để tải lại đơn, vé và điểm sau khi chọn
   const client = useQueryClient();
   // Hoàn tiền không lấy lại được vé nên hỏi thêm một bước
   const [isConfirming, setIsConfirming] = useState(false);
   // Gửi lựa chọn lên máy chủ
   const choice = useMutation({
-    mutationFn: (action: 'KEEP' | 'REFUND') => chooseSchedule(bookingId, action),
+    mutationFn: (action: 'KEEP' | 'REFUND') => (submitChoice ? submitChoice(action) : chooseSchedule(bookingId, action)),
     // Tải lại cả khi lỗi, vì có thể hạn vừa hết hoặc suất vừa bị hủy
     onSettled: () => Promise.all([
       client.invalidateQueries({ queryKey: ['customer-booking'] }),

@@ -10,6 +10,9 @@ export interface AdminRefund extends BookingRefund {
   note: string | null;
   booking: {
     bookingCode: string;
+    // Người mua không có tài khoản.
+    guestName?: string | null;
+    guestPhone?: string | null;
     user: { fullName: string; email: string; phone: string | null } | null;
     showtime: { publicStartTime: string; movie: { title: string } } | null;
   };

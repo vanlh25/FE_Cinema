@@ -44,8 +44,8 @@ export function RefundTable({ refunds, pagination, onPageChange, onSelect }: Ref
                 </td>
                 <td className="px-4 py-3">
                   {/* Đơn bán tại quầy có thể không gắn tài khoản */}
-                  <p>{refund.booking.user?.fullName ?? 'Khách mua tại quầy'}</p>
-                  <p className="mt-0.5 break-all text-xs text-app-secondary">{refund.booking.user?.phone ?? refund.booking.user?.email}</p>
+                  <p>{refund.booking.user?.fullName ?? refund.booking.guestName ?? 'Khách mua tại quầy'}</p>
+                  <p className="mt-0.5 break-all text-xs text-app-secondary">{refund.booking.user?.phone ?? refund.booking.user?.email ?? refund.booking.guestPhone}</p>
                 </td>
                 <td className="px-4 py-3">
                   <p>{REFUND_REASON_LABELS[refund.reason]}</p>

@@ -6,6 +6,7 @@ import { EmptyState } from '../../../shared/components/EmptyState';
 import { ErrorState } from '../../../shared/components/ErrorState';
 import type { BookingSeatsState } from '../hooks/useBookingSeats';
 import { releaseBookingSeats, reserveSeats } from '../services/bookingApi';
+import { markGuestHold } from '../services/bookingDraft';
 import { bookingHref } from '../services/bookingRoutes';
 import { MAX_BOOKING_SEATS, type BookingShowtime } from '../types/booking.types';
 import { AGE_RATINGS } from '../../../shared/utils/ageRating';
@@ -13,7 +14,7 @@ import { AgeConfirmModal } from './AgeConfirmModal';
 import { SeatMap } from './SeatMap';
 
 /** Khách chọn bản nháp, sau đó giữ một lần trước khi chuyển bước. */
-export function SeatSelection({ showtime, seatState }: { showtime: BookingShowtime; seatState: BookingSeatsState }) {
+export function SeatSelection({ showtime, seatState, isGuest }: { showtime: BookingShowtime; seatState: BookingSeatsState; isGuest: boolean }) {
   const navigate = useNavigate();
   const [selection, setSelection] = useState<number[]>([]);
   const [message, setMessage] = useState('');
@@ -54,6 +55,8 @@ export function SeatSelection({ showtime, seatState }: { showtime: BookingShowti
         // Không gia hạn lại phiên khi chỉ chuyển tiếp một nhóm đã giữ.
         if (!ownSeats.length) {
           const hold = await reserveSeats(showtime.id, selected);
+          // Nhớ lại để chuyển ghế sang tài khoản nếu khách đăng nhập giữa chừng
+          if (isGuest) markGuestHold(showtime.id);
           await seatState.setReservation(hold);
         }
         navigate(bookingHref('concessions', showtime.id));

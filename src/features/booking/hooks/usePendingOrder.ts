@@ -1,11 +1,12 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import type { BuyerId } from '../services/buyer';
 import { cancelCustomerBooking, findPendingOrder } from '../services/bookingApi';
 
 // Đơn chờ tự hết hạn sau vài phút nên kiểm tra lại định kỳ để thông báo tự biến mất
 const PENDING_ORDER_REFRESH_MS = 30_000;
 
 /** Tìm đơn khách chưa trả tiền và cho phép hủy đơn đó để đặt đơn mới. */
-export function usePendingOrder(userId: number, onCancelled: () => void) {
+export function usePendingOrder(userId: BuyerId, onCancelled: () => void) {
   // Dùng chung bộ nhớ đệm để làm mới các màn hình liên quan sau khi hủy
   const client = useQueryClient();
   // Khóa theo tài khoản để không hiện nhầm đơn của người khác
@@ -13,7 +14,7 @@ export function usePendingOrder(userId: number, onCancelled: () => void) {
   // Trả null khi khách không có đơn nào đang chờ
   const order = useQuery({
     queryKey,
-    queryFn: ({ signal }) => findPendingOrder(signal),
+    queryFn: ({ signal }) => findPendingOrder(userId, signal),
     staleTime: 0,
     // Chỉ hỏi lại khi đang có đơn chờ, không gọi API vô ích
     refetchInterval: ({ state }) => (state.data ? PENDING_ORDER_REFRESH_MS : false),

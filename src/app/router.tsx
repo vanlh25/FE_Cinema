@@ -1,6 +1,6 @@
 import { lazy, Suspense } from 'react';
 import { Outlet, Route, Routes } from 'react-router-dom';
-import { GuestOnlyRoute, ProtectedRoute } from '../core/auth/RouteGuards';
+import { BuyerRoute, GuestOnlyRoute, ProtectedRoute } from '../core/auth/RouteGuards';
 import { EUserRole } from '../core/types/auth.types';
 import { PageLoader } from '../shared/components/PageLoader';
 import { AdminLayout } from '../shared/layouts/AdminLayout';
@@ -38,7 +38,6 @@ const TicketDetailPage = lazy(() => import('../features/account/pages/TicketDeta
 const BookingHistoryDetailPage = lazy(() => import('../features/account/pages/BookingHistoryDetailPage'));
 const NotificationsPage = lazy(() => import('../features/notifications/pages/NotificationsPage'));
 const AssistantPage = lazy(() => import('../features/ai-advisor/pages/AssistantPage'));
-const CUSTOMER_ROLES = [EUserRole.CUSTOMER] as const;
 const StaffCheckinPage = lazy(() => import('../features/staff/CheckinPage'));
 const StaffCheckinHistoryPage = lazy(() => import('../features/staff/CheckinHistoryPage'));
 const StaffPosPage = lazy(() => import('../features/pos/PosPage'));
@@ -61,6 +60,7 @@ const LoginPage = lazy(() => import('../features/auth/pages/LoginPage'));
 const InfoPage = lazy(() => import('../features/info/pages/InfoPage'));
 const FaqPage = lazy(() => import('../features/info/pages/FaqPage'));
 const ContactPage = lazy(() => import('../features/info/pages/ContactPage'));
+const TicketLookupPage = lazy(() => import('../features/guest-orders/pages/TicketLookupPage'));
 // Chỉ tải trang đăng ký khi người dùng mở đường dẫn tương ứng.
 const RegisterPage = lazy(() => import('../features/auth/pages/RegisterPage'));
 // Hai thao tác mật khẩu vẫn có URL riêng và có thể tải độc lập.
@@ -98,6 +98,7 @@ export function AppRouter() {
           <Route path="/privacy" element={<InfoPage page="privacy" />} />
           <Route path="/faq" element={<FaqPage />} />
           <Route path="/contact" element={<ContactPage />} />
+          <Route path="/ticket-lookup" element={<TicketLookupPage />} />
         </Route>
         <Route
           path="/movies"
@@ -164,8 +165,8 @@ export function AppRouter() {
           </Route>
         </Route>
 
-        {/* Giữ query showtimeId qua đăng nhập và không đi vào luồng POS. */}
-        <Route element={<ProtectedRoute allowedRoles={CUSTOMER_ROLES} />}>
+        {/* Khách không cần đăng nhập vẫn đặt được vé; nhân viên không đi vào luồng này. */}
+        <Route element={<BuyerRoute />}>
           <Route path="/booking/seats" element={<Suspense fallback={<PageLoader />}><BookingPage step="seats" /></Suspense>} />
           <Route path="/booking/concessions" element={<Suspense fallback={<PageLoader />}><BookingPage step="concessions" /></Suspense>} />
           <Route path="/booking/review" element={<Suspense fallback={<PageLoader />}><BookingPage step="review" /></Suspense>} />

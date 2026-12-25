@@ -147,10 +147,10 @@ export function AdminBookingDetailModal({
               <div className="rounded-lg border border-app-border p-3">
                 <p className="text-xs font-semibold text-app-muted">Khách hàng &amp; Mốc thời gian</p>
                 <p className="mt-1 font-semibold text-app-text">
-                  {booking.user?.fullName ?? 'Khách vãng lai'}
+                  {booking.user?.fullName ?? booking.guestName ?? 'Khách vãng lai'}
                 </p>
                 <p className="text-xs text-app-secondary">
-                  {booking.user?.email ?? 'Không gắn tài khoản thành viên'}
+                  {booking.user?.email ?? booking.guestEmail ?? 'Không gắn tài khoản thành viên'}
                 </p>
                 <p className="mt-1 font-mono text-xs text-app-muted font-tabular">
                   Tạo đơn: {formatVietnamDateTime(booking.createdAt)}

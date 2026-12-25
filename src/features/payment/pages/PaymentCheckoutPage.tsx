@@ -10,20 +10,21 @@ import { PageLoader } from '../../../shared/components/PageLoader';
 import { parsePublicId } from '../../../shared/utils/publicSchedule';
 import { BookingClock } from '../../booking/components/BookingClock';
 import { TicketPolicyNote } from '../../booking/components/TicketPolicyNote';
+import { toBuyerId, type BuyerId } from '../../booking/services/buyer';
 import { bookingReceiptHref } from '../../booking/services/bookingRoutes';
 import { useCheckout } from '../hooks/useCheckout';
 import { paymentResultHref } from '../services/paymentRoutes';
 import { customerPaymentMethods } from '../types/payment.types';
 
 /** Màn chọn cổng đọc tổng tiền từ đơn đang chờ thanh toán. */
-function CheckoutContent({ userId, bookingId }: { userId: number; bookingId: number }) {
+function CheckoutContent({ userId, bookingId }: { userId: BuyerId; bookingId: number }) {
   const form = useCheckout(userId, bookingId);
   const { status, receipt } = form;
   if (status.isPending) return <PageLoader label="Đang kiểm tra đơn đặt vé…" />;
   const rejected = [status.error, receipt.error].some((error) =>
-    error instanceof AppApiError && [403, 404].includes(error.status),
+    error instanceof AppApiError && [401, 403, 404].includes(error.status),
   );
-  if (rejected) return <EmptyState title="Không tìm thấy đơn trong tài khoản này" description="Hãy mở lại đơn đã đặt bằng tài khoản hiện tại." />;
+  if (rejected) return <EmptyState title="Không tìm thấy đơn đặt vé" description="Hãy mở lại đơn trên đúng trình duyệt hoặc tài khoản đã đặt." />;
   const booking = status.data;
   // Chỉ chuyển khi backend nói đơn không còn ở trạng thái chờ.
   if (!status.isError && booking && booking.status !== 'PENDING') {
@@ -108,11 +109,12 @@ function CheckoutContent({ userId, bookingId }: { userId: number; bookingId: num
   );
 }
 
-/** Route yêu cầu tài khoản khách hàng và ID đơn hợp lệ trước khi gọi API. */
+/** Mở cho khách và tài khoản khách hàng, ID đơn phải hợp lệ trước khi gọi API. */
 export default function PaymentCheckoutPage() {
   const [params] = useSearchParams();
   const { user } = useAuth();
   const bookingId = parsePublicId(params.get('bookingId'));
-  if (bookingId === null || !user) return <EmptyState title="Thiếu mã đơn cần thanh toán" action={<Link to="/showtimes" className="font-semibold text-brand-text-light">Về lịch chiếu</Link>} />;
-  return <CheckoutContent key={user.id + ':' + bookingId} userId={user.id} bookingId={bookingId} />;
+  const buyerId = toBuyerId(user);
+  if (bookingId === null) return <EmptyState title="Thiếu mã đơn cần thanh toán" action={<Link to="/showtimes" className="font-semibold text-brand-text-light">Về lịch chiếu</Link>} />;
+  return <CheckoutContent key={buyerId + ':' + bookingId} userId={buyerId} bookingId={bookingId} />;
 }

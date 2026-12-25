@@ -1,13 +1,14 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useEffect, useState } from 'react';
 import { useSeatSocket } from '../../../core/socket/useSeatSocket';
+import type { BuyerId } from '../services/buyer';
 import { getAvailability, getMyHold, getSeatMap } from '../services/bookingApi';
 
 // Bù sự kiện mất/chậm và khóa TTL tự hết mà không có broadcast ngay.
 const SNAPSHOT_REFRESH_MS = 15_000;
 
 /** Giữ Query cache theo suất và người dùng, đồng bộ socket với snapshot REST. */
-export function useBookingSeats(userId: number, showtimeId: number) {
+export function useBookingSeats(userId: BuyerId, showtimeId: number) {
   const client = useQueryClient();
   // Khóa ghế công khai tái dùng khi đổi bước; ghế cá nhân không dùng chéo người dùng.
   const availabilityKey = ['booking-availability', showtimeId];

@@ -100,6 +100,9 @@ export function PublicMobileDrawer({
           </>
         ) : (
           <div className="grid grid-cols-2 gap-2">
+            <Link to="/ticket-lookup" onClick={onClose} className="col-span-2 rounded-lg px-3 py-2.5 text-sm font-medium text-app-text hover:bg-app-subtle focus-visible:outline-brand">
+              Tra cứu vé
+            </Link>
             {/* Mỗi lối vào chỉ có một điểm focus để bấm bằng bàn phím hoặc cảm ứng. */}
             <Link
               to="/login"

@@ -38,14 +38,14 @@ export const INFO_PAGES = {
         title: 'Vé học sinh, sinh viên và trẻ em',
         paragraphs: [
           'Vé học sinh, sinh viên dành cho người có thẻ còn hạn. Vé trẻ em dành cho người dưới 13 tuổi và không bán cho phim T13, T16, T18. Ghế đôi chỉ có một giá cho hai người.',
-          'Nhân viên kiểm tra thẻ hoặc giấy tờ có ngày sinh khi soát vé. Nếu không có giấy tờ phù hợp, vé này không dùng để vào phòng chiếu được và không được hoàn tiền.',
+          'Nhân viên kiểm tra thẻ hoặc giấy tờ có ngày sinh khi soát vé. Nếu không có giấy tờ phù hợp, vé này không dùng để vào phòng chiếu được.',
         ],
       },
       {
         title: 'Độ tuổi xem phim',
         paragraphs: [
           'Phim được phân loại P, K, T13, T16 và T18. Người mua chịu trách nhiệm chọn phim phù hợp với độ tuổi của người xem.',
-          'Rạp có thể kiểm tra giấy tờ và từ chối người xem không đủ tuổi. Vé trong trường hợp này không được hoàn tiền.',
+          'Rạp có thể kiểm tra giấy tờ và từ chối người xem không đủ tuổi.',
         ],
       },
       {
@@ -54,7 +54,7 @@ export const INFO_PAGES = {
           'Mỗi mã ưu đãi dùng được một lần cho mỗi tài khoản và chỉ dùng được khi đăng nhập. Nếu đơn bị hủy hoặc hết hạn, bạn được dùng lại mã.',
           'Một số mã có điều kiện về đơn tối thiểu, mức giảm tối đa, ngày chiếu hoặc rạp. Đơn tối thiểu tính trên tổng tiền vé và bắp nước trước khi giảm.',
           'Bạn nhận điểm bằng 10% số tiền đã trả; hạng Bạc nhận 12% và hạng Vàng nhận 15%. Mỗi điểm trị giá 1 đồng và trả được tối đa 20% giá trị đơn. Nếu mã ưu đãi đã giảm gần hết đơn, hệ thống chỉ trừ số điểm đủ cho phần còn lại.',
-          'Hạng được xét theo số tiền vé đã trả trong 12 tháng gần nhất: Bạc từ 2.000.000 đồng, Vàng từ 5.000.000 đồng. Đơn được hoàn tiền không tính vào hạng, và điểm thưởng của đơn đó bị thu lại.',
+          'Hạng được xét theo số tiền vé đã trả trong 12 tháng gần nhất: Bạc từ 2.000.000 đồng, Vàng từ 5.000.000 đồng.',
           'Trong tháng sinh, khách đã khai ngày sinh nhận một mã giảm 20%, tối đa 50.000 đồng, dùng một lần trong tháng đó. Ngày sinh đã khai không tự đổi được; nếu khai nhầm, hãy liên hệ rạp.',
         ],
       },
@@ -67,32 +67,13 @@ export const INFO_PAGES = {
     ],
   },
   ticketPolicy: {
-    title: 'Chính sách vé và hoàn tiền',
-    intro: 'Vé đã thanh toán không hủy và không đổi được. Rạp chỉ hoàn tiền trong các trường hợp dưới đây.',
+    title: 'Chính sách vé',
+    intro: 'Vé đã thanh toán không hủy và không đổi được. Vui lòng kiểm tra kỹ phim, rạp, suất chiếu và ghế trước khi thanh toán.',
     sections: [
       {
-        title: 'Khi rạp hủy suất chiếu',
+        title: 'Khi rạp thay đổi hoặc hủy suất chiếu',
         paragraphs: [
-          'Bạn được hoàn toàn bộ số tiền đã trả cho đơn, gồm cả bắp nước. Rạp gửi email cho bạn; nếu có tài khoản, bạn nhận thêm thông báo trên trang.',
-        ],
-      },
-      {
-        title: 'Khi rạp đổi giờ chiếu',
-        paragraphs: [
-          'Bạn được chọn giữ vé hoặc hoàn tiền, trước giờ chiếu 2 tiếng. Nếu rạp đổi giờ quá sát, bạn được chọn tới lúc suất mới bắt đầu.',
-          'Nếu bạn không chọn, vé vẫn dùng được cho giờ mới.',
-        ],
-      },
-      {
-        title: 'Khi thanh toán bị trùng hoặc tới trễ',
-        paragraphs: [
-          'Nếu bạn trả hai lần cho một đơn, hoặc tiền tới sau khi đơn đã đóng, khoản thừa được ghi nhận để hoàn lại.',
-        ],
-      },
-      {
-        title: 'Nhận lại tiền',
-        paragraphs: [
-          'Nhân viên rạp xử lý từng khoản hoàn. Bạn xem tình trạng hoàn tiền trong chi tiết đơn hoặc trang Tra cứu vé, và nhận email khi rạp đã hoàn xong.',
+          'Rạp sẽ gửi thông báo trên trang tới tài khoản của bạn nếu suất chiếu có thay đổi giờ hoặc bị hủy. Vui lòng liên hệ quầy rạp khi cần hỗ trợ.',
         ],
       },
       {
@@ -119,7 +100,7 @@ export const INFO_PAGES = {
       {
         title: 'Mục đích sử dụng',
         paragraphs: [
-          'Để đặt vé, soát vé, hoàn tiền và gửi thông báo về đơn của bạn. Nhân viên rạp có thể tìm đơn theo mã đơn, email hoặc số điện thoại để hỗ trợ bạn.',
+          'Để đặt vé, soát vé và gửi thông báo về đơn của bạn. Nhân viên rạp có thể tìm đơn theo mã đơn, email hoặc số điện thoại để hỗ trợ bạn.',
         ],
       },
       {
@@ -152,7 +133,7 @@ export type InfoPageKey = keyof typeof INFO_PAGES;
 export const FAQ_ITEMS = [
   { question: 'Tôi có cần tài khoản để mua vé không?', answer: 'Không. Bạn nhập họ tên, số điện thoại và email khi đặt, vé được gửi qua email. Mã ưu đãi và điểm chỉ dùng được khi đăng nhập.' },
   { question: 'Tôi mua không đăng nhập thì xem lại vé ở đâu?', answer: 'Ở trang Tra cứu vé. Bạn nhập mã đơn cùng email hoặc số điện thoại đã đặt.' },
-  { question: 'Tôi có hủy hoặc đổi vé được không?', answer: 'Không. Vé đã thanh toán không hủy và không đổi được. Bạn chỉ được hoàn tiền khi rạp hủy hoặc đổi giờ suất chiếu.' },
+  { question: 'Tôi có hủy hoặc đổi vé được không?', answer: 'Không. Vé đã thanh toán không hủy và không đổi được. Vui lòng kiểm tra kỹ thông tin trước khi thanh toán.' },
   { question: 'Tôi thanh toán bị lỗi thì có mất ghế không?', answer: 'Không mất ngay. Ghế được giữ tới hết hạn của đơn. Bạn mở lại đơn và thử lại hoặc chọn cách thanh toán khác.' },
   { question: 'Tôi đã trả tiền nhưng chưa thấy vé?', answer: 'Hãy mở lại đơn trong tài khoản hoặc trang Tra cứu vé. Hệ thống tự hỏi lại cổng thanh toán và cập nhật vé khi cổng xác nhận đã nhận tiền.' },
   { question: 'Vé của tôi nằm ở đâu?', answer: 'Trong mục Vé của tôi nếu bạn có tài khoản, và trong email vé. Mỗi ghế có một mã QR, bạn đưa mã này cho nhân viên khi vào rạp.' },

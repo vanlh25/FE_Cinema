@@ -25,7 +25,7 @@ export default function AdminDashboardPage() {
   } = useAdminDashboard();
 
   return (
-    <div className="mx-auto max-w-7xl space-y-6">
+    <div className="w-full space-y-6">
       {/* Tiêu đề chính ngắn gọn định hướng khu vực thống kê */}
       <div>
         <h1 className="text-2xl font-bold tracking-tight text-app-text">

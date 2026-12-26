@@ -58,7 +58,6 @@ const AdminTicketPricesPage = lazy(() => import('../features/admin-ticket-prices
 const AdminConcessionsPage = lazy(() => import('../features/admin-concessions/pages/AdminConcessionsPage'));
 const AdminPromotionsPage = lazy(() => import('../features/admin-promotions/pages/AdminPromotionsPage'));
 const AdminBookingsPage = lazy(() => import('../features/admin-bookings/pages/AdminBookingsPage'));
-const AdminRefundsPage = lazy(() => import('../features/admin-refunds/pages/AdminRefundsPage'));
 const AdminReportsPage = lazy(() => import('../features/admin-reports/pages/AdminReportsPage'));
 const AdminAuditPage = lazy(() => import('../features/admin-audit/pages/AdminAuditPage'));
 const AdminReviewsPage = lazy(() => import('../features/admin-reviews/pages/AdminReviewsPage'));
@@ -272,14 +271,6 @@ export function AppRouter() {
             <Route path="banners" element={<AdminBannersPage />} />
             <Route path="news" element={<AdminNewsPage />} />
           </Route>
-          <Route
-            path="refunds"
-            element={
-              <Suspense fallback={<PageLoader label="Đang tải hoàn tiền…" />}>
-                <AdminRefundsPage />
-              </Suspense>
-            }
-          />
           <Route
             path="movies"
             element={

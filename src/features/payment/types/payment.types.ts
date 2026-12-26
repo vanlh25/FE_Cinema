@@ -23,8 +23,6 @@ export interface PaymentStatus {
   status: PaymentState;
   // Lần trả vừa rồi không thành công nhưng đơn vẫn còn hạn.
   isLastAttemptFailed?: boolean;
-  // Có khoản tiền đã nhận sẽ được hoàn lại.
-  hasPendingRefund?: boolean;
   expiredAt?: string;
   paymentMethod?: string;
   transactionCode?: string;

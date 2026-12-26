@@ -32,7 +32,7 @@ export default function AdminReviewsPage() {
   return (
     <div className="space-y-5">
       <h1 className="text-2xl font-bold tracking-tight">Đánh giá phim</h1>
-      <div className="grid gap-3 rounded-xl border border-app-border bg-app-surface p-4 text-sm sm:grid-cols-2 lg:max-w-xl">
+      <div className="grid gap-3 rounded-xl border border-app-border bg-app-surface p-4 text-sm sm:grid-cols-2">
         <label>
           Số sao
           <select value={rating ?? ''} onChange={(event) => setFilter({ rating: event.target.value })} className={fieldClass}>

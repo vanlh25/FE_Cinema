@@ -42,7 +42,7 @@ export default function AdminMoviesPage() {
   );
 
   return (
-    <div className="mx-auto max-w-7xl space-y-5">
+    <div className="w-full space-y-5">
       {/* Tiêu đề trang và nút mở hộp thoại thêm phim mới */}
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>

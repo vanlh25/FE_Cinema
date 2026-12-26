@@ -137,7 +137,7 @@ describe('AdminBookingsPage (P6.10)', () => {
     const { user } = renderPage();
     expect(await screen.findByText('BK-PAID-501')).toBeInTheDocument();
 
-    // Xem đơn PAID -> hiển thị mã vé, không có nút hủy hay hoàn tiền giả.
+    // Xem đơn PAID -> hiển thị mã vé, không có nút hủy.
     const viewButtons = screen.getAllByRole('button', { name: 'Xem đơn' });
     await user.click(viewButtons[0]!);
     const paidDialog = screen.getByRole('dialog');

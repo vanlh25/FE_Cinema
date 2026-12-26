@@ -1,7 +1,20 @@
 import type { AudienceType } from '../../../core/types/seat.types';
 import type { IPaginationMeta } from '../../../core/types/api.types';
-import type { BookingRefund, ScheduleChange, RefundMethod } from '../../booking/services/refund';
 import type { BadgeVariant } from '../../../shared/components/Badge';
+
+// Phương thức thanh toán khớp enum EPaymentMethod của BE_Cinema.
+export type AdminPaymentMethod = 'CASH' | 'MOMO' | 'VNPAY' | 'PAYPAL' | 'STRIPE' | 'BANK_TRANSFER' | 'CARD';
+
+// Tên cách thanh toán hiển thị trong chi tiết đơn quản trị.
+export const ADMIN_PAYMENT_METHOD_LABELS: Record<AdminPaymentMethod, string> = {
+  CASH: 'Tiền mặt',
+  MOMO: 'MoMo',
+  VNPAY: 'VNPay',
+  PAYPAL: 'PayPal',
+  STRIPE: 'Thẻ quốc tế (Stripe)',
+  BANK_TRANSFER: 'Chuyển khoản tại quầy',
+  CARD: 'Quẹt thẻ tại quầy',
+};
 
 // Trạng thái đơn đặt vé khớp enum EBookingStatus của BE_Cinema.
 export type AdminBookingStatus = 'PENDING' | 'PAID' | 'CANCELLED' | 'EXPIRED';
@@ -45,7 +58,7 @@ export interface AdminBookingConcession {
 // Giao dịch thanh toán gắn với đơn đặt vé.
 export interface AdminBookingPayment {
   id: number;
-  method?: RefundMethod | null;
+  method?: AdminPaymentMethod | null;
   status?: string | null;
   amount?: number | null;
   paymentDate?: string | null;
@@ -111,10 +124,6 @@ export interface AdminBookingRecord {
   // Trống khi quầy chưa giao bắp nước.
   concessionsDeliveredAt?: string | null;
   payment?: AdminBookingPayment | null;
-  // Từng khoản tiền qua cổng cần hoàn, chỉ có ở chi tiết đơn.
-  refunds?: BookingRefund[];
-  // Có khi suất chiếu của đơn từng đổi giờ.
-  scheduleChange?: ScheduleChange | null;
   promotion?: {
     id: number;
     code: string;

@@ -1,8 +1,8 @@
 /* Định nghĩa toàn bộ biến màu và font gốc của Design System CinePulse — Gu A: Light-First Sáng sạch & Đỏ Thuần Điện Ảnh */
 :root {
-  /* Bộ font chữ tiếng Việt tự host (Be Vietnam Pro) và font monospace (JetBrains Mono) */
+  /* Dùng chung duy nhất 1 bộ font chữ tiếng Việt tự host (Be Vietnam Pro) cho toàn bộ giao diện và số liệu */
   --font-sans: 'Be Vietnam Pro', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
-  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+  --font-mono: var(--font-sans);
 
   /* Nhóm màu nền & chữ chính Light-First dùng thống nhất cho cả Khách hàng & Staff/Admin */
   --app-bg: #f6f7f9;

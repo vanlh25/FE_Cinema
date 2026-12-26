@@ -33,7 +33,7 @@ export const POINT_CHANGE_LABELS: Record<PointChange, string> = {
   EARNED: 'Tích điểm khi mua vé',
   USED: 'Dùng điểm',
   RETURNED: 'Trả lại điểm đã dùng',
-  REVOKED: 'Thu lại điểm thưởng do hoàn tiền',
+  REVOKED: 'Thu lại điểm thưởng',
 };
 
 export interface PointHistoryItem {

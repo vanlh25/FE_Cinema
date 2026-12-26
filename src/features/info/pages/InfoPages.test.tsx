@@ -18,7 +18,7 @@ describe('Trang thông tin', () => {
 
   it.each([
     ['/terms', 'Điều khoản sử dụng'],
-    ['/ticket-policy', 'Chính sách vé và hoàn tiền'],
+    ['/ticket-policy', 'Chính sách vé'],
     ['/privacy', 'Chính sách bảo mật'],
     ['/faq', 'Câu hỏi thường gặp'],
   ])('%s mở được và chân trang dẫn tới đủ các trang', async (path, title) => {

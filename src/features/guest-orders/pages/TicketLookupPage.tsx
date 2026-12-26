@@ -6,9 +6,8 @@ import { Link, useSearchParams } from 'react-router-dom';
 import { z } from 'zod';
 import { Button } from '../../../shared/components/Button';
 import { Input } from '../../../shared/components/Input';
-import { ScheduleChoicePanel } from '../../booking/components/ScheduleChoicePanel';
 import { GuestOrderView } from '../components/GuestOrderView';
-import { chooseGuestSchedule, lookupGuestOrder, resendGuestTickets, type GuestOrderCredentials } from '../services/guestOrdersApi';
+import { lookupGuestOrder, resendGuestTickets, type GuestOrderCredentials } from '../services/guestOrdersApi';
 
 // Phải có cả hai thông tin mới gửi yêu cầu.
 const lookupSchema = z.object({
@@ -20,7 +19,7 @@ const lookupSchema = z.object({
 export default function TicketLookupPage() {
   // Đường dẫn trong email chỉ mang mã đơn, khách vẫn phải tự nhập email hoặc số điện thoại
   const [params] = useSearchParams();
-  // Nhớ thông tin vừa mở được để chọn giữ vé hay hoàn tiền, chỉ trong bộ nhớ của trang
+  // Nhớ thông tin vừa mở được để gửi lại email vé, chỉ trong bộ nhớ của trang
   const [credentials, setCredentials] = useState<GuestOrderCredentials>();
   const { register, handleSubmit, formState: { errors } } = useForm<GuestOrderCredentials>({
     resolver: zodResolver(lookupSchema),
@@ -48,18 +47,7 @@ export default function TicketLookupPage() {
         </div>
       </form>
       {order && credentials && !lookup.isError && (
-        <GuestOrderView key={order.bookingCode} order={order} onResend={() => resendGuestTickets(credentials)}>
-          <ScheduleChoicePanel
-            bookingId={order.bookingId}
-            change={order.scheduleChange}
-            isPaid={order.status === 'PAID'}
-            submitChoice={async (action) => {
-              await chooseGuestSchedule(credentials, action);
-              // Đọc lại đơn để hiện đúng vé và khoản hoàn sau khi chọn
-              await lookup.mutateAsync(credentials);
-            }}
-          />
-        </GuestOrderView>
+        <GuestOrderView key={order.bookingCode} order={order} onResend={() => resendGuestTickets(credentials)} />
       )}
     </div>
   );

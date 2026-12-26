@@ -10,8 +10,6 @@ import { ErrorState } from '../../../shared/components/ErrorState';
 import { PageLoader } from '../../../shared/components/PageLoader';
 import { parsePublicId } from '../../../shared/utils/publicSchedule';
 import { CancelPendingBookingModal } from '../../booking/components/CancelPendingBookingModal';
-import { RefundList } from '../../booking/components/RefundList';
-import { ScheduleChoicePanel } from '../../booking/components/ScheduleChoicePanel';
 import { ResendTicketsButton } from '../../booking/components/ResendTicketsButton';
 import { cancelCustomerBooking, resendTickets } from '../../booking/services/bookingApi';
 import { checkoutHref, paymentResultHref } from '../../payment/services/paymentRoutes';
@@ -74,10 +72,6 @@ function BookingDetail({ bookingId, userId }: { bookingId: number; userId: numbe
           <div><dt className="text-app-secondary">Tổng tiền</dt><dd className="font-semibold">{formatCurrencyVnd(Number(booking.totalAmount))}</dd></div>
           {Number(booking.discountAmount) > 0 && <div><dt className="text-app-secondary">Đã giảm</dt><dd>{formatCurrencyVnd(Number(booking.discountAmount))}</dd></div>}
         </dl>
-        {/* Cho khách thấy tình trạng khoản tiền được trả lại. */}
-        <RefundList refunds={booking.refunds} />
-        {/* Suất đổi giờ thì khách được chọn giữ vé hoặc hoàn tiền. */}
-        <ScheduleChoicePanel bookingId={booking.id} change={booking.scheduleChange} isPaid={booking.status === 'PAID'} />
         {cancelNotice && (
           <div
             role="status"
@@ -88,12 +82,9 @@ function BookingDetail({ bookingId, userId }: { bookingId: number; userId: numbe
           </div>
         )}
         <div className="flex flex-wrap items-center gap-3">
-          {/* Đơn được hoàn tiền đã có tình trạng ở trên, trang kết quả thanh toán không còn đúng nghĩa. */}
-          {!booking.refunds?.length && (
-            <Link to={canPay ? checkoutHref(booking.id) : paymentResultHref(booking.bookingCode)} className="inline-flex min-h-11 items-center rounded-lg border border-app-border-strong px-4 text-sm font-semibold text-brand-text-light hover:bg-app-subtle focus-visible:outline-brand">
-              {canPay ? 'Tiếp tục thanh toán' : 'Xem kết quả thanh toán'}
-            </Link>
-          )}
+          <Link to={canPay ? checkoutHref(booking.id) : paymentResultHref(booking.bookingCode)} className="inline-flex min-h-11 items-center rounded-lg border border-app-border-strong px-4 text-sm font-semibold text-brand-text-light hover:bg-app-subtle focus-visible:outline-brand">
+            {canPay ? 'Tiếp tục thanh toán' : 'Xem kết quả thanh toán'}
+          </Link>
           {canPay && (
             <Button
               type="button"

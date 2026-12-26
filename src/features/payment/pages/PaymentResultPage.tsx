@@ -68,12 +68,6 @@ function PaymentResult({ bookingCode, userId }: { bookingCode: string; userId: B
         <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">{display.title}</h1>
         <p className="text-sm leading-relaxed text-app-secondary">{display.detail}</p>
       </div>
-      {/* Tiền đã nhận nhưng không dùng cho đơn: báo ngay để khách không trả thêm lần nữa. */}
-      {payment.hasPendingRefund && (
-        <p role="status" className="rounded-lg bg-surface-warning-bg p-3 text-sm text-surface-warning-text">
-          Có một khoản tiền của đơn này đang chờ hoàn lại cho bạn. {userId === GUEST_BUYER ? 'Xem tình trạng ở trang Tra cứu vé.' : 'Xem chi tiết trong lịch sử đặt vé.'}
-        </p>
-      )}
       {/* Chỉ hiển thị mã và dữ liệu giao dịch sau khi backend đã xác minh quyền. */}
       <dl className="divide-y divide-app-border rounded-lg border border-app-border bg-app-subtle px-4 text-sm">
         <div className="flex flex-wrap justify-between gap-2 py-3"><dt>Mã đơn</dt><dd className="break-all font-mono font-semibold">{payment.bookingCode}</dd></div>

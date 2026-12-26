@@ -18,7 +18,7 @@ const FOOTER_GROUPS = [
     links: [
       { to: '/ticket-lookup', label: 'Tra cứu vé' },
       { to: '/faq', label: 'Câu hỏi thường gặp' },
-      { to: '/ticket-policy', label: 'Chính sách vé và hoàn tiền' },
+      { to: '/ticket-policy', label: 'Chính sách vé' },
       { to: '/contact', label: 'Liên hệ' },
     ],
   },

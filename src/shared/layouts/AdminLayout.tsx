@@ -16,7 +16,6 @@ import {
   ReceiptText,
   Tag,
   TicketPercent,
-  Undo2,
   Users,
   Wallet,
   X,
@@ -68,7 +67,6 @@ const ADMIN_NAV_GROUPS: ReadonlyArray<{
       { to: '/admin/promotions', label: 'Khuyến mãi', icon: TicketPercent },
       { to: '/admin/bookings', label: 'Đơn đặt vé', icon: ReceiptText },
       { to: '/admin/shifts', label: 'Ca bán vé', icon: Wallet },
-      { to: '/admin/refunds', label: 'Hoàn tiền', icon: Undo2 },
       { to: '/admin/users', label: 'Người dùng', icon: Users },
     ],
   },
@@ -108,10 +106,10 @@ export function AdminLayout() {
       {ADMIN_NAV_GROUPS.map((group) => (
         <div key={group.groupLabel}>
           {/* Nhãn phân nhóm menu nhẹ nhàng giúp quản trị viên định vị nhanh */}
-          <p className="mb-1.5 px-2.5 text-xs font-medium text-app-muted">
+          <p className="mb-2 px-3 text-sm font-semibold text-app-muted">
             {group.groupLabel}
           </p>
-          <ul className="flex flex-col gap-0.5">
+          <ul className="flex flex-col gap-1">
             {group.items.map((item) => {
               // Lấy component icon từ cấu hình mục menu
               const Icon = item.icon;
@@ -123,7 +121,7 @@ export function AdminLayout() {
                     onClick={() => setIsSidebarOpen(false)}
                     className={({ isActive }) =>
                       cn(
-                        'flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-sm font-medium transition-colors duration-150',
+                        'flex items-center gap-3 rounded-lg px-3 py-2.5 text-base font-medium transition-colors duration-150',
                         'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand',
                         isActive
                           ? 'bg-brand-soft-light font-semibold text-brand-text-light'
@@ -132,7 +130,7 @@ export function AdminLayout() {
                     }
                   >
                     <Icon
-                      className="h-4 w-4 shrink-0"
+                      className="h-5 w-5 shrink-0"
                       strokeWidth={1.75}
                     />
                     <span className="truncate">{item.label}</span>
@@ -153,7 +151,7 @@ export function AdminLayout() {
       className="flex min-h-[100dvh] bg-app-bg text-app-text"
     >
       {/* Thanh bên trái cố định trên màn hình desktop (lg trở lên) */}
-      <aside className="hidden w-60 shrink-0 flex-col border-r border-app-border bg-app-subtle lg:flex">
+      <aside className="hidden w-[272px] shrink-0 flex-col border-r border-app-border bg-app-subtle lg:flex">
         {/* Khu vực logo thương hiệu trên đầu thanh bên */}
         <div className="flex h-14 items-center gap-2.5 border-b border-app-border px-4">
           <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-brand text-white">
@@ -166,11 +164,11 @@ export function AdminLayout() {
           <div className="min-w-0">
             <p
               translate="no"
-              className="truncate text-sm font-bold leading-tight text-app-text"
+              className="truncate text-base font-bold leading-tight text-app-text"
             >
               CinePulse
             </p>
-            <p className="text-[11px] text-app-muted">Bảng quản trị</p>
+            <p className="text-xs text-app-muted">Bảng quản trị</p>
           </div>
         </div>
 
@@ -181,11 +179,11 @@ export function AdminLayout() {
         <div className="border-t border-app-border p-3">
           <Link
             to="/"
-            className="flex items-center justify-between rounded-lg px-2.5 py-2 text-xs font-medium text-app-secondary transition-colors duration-150 hover:bg-app-surface hover:text-app-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
+            className="flex items-center justify-between rounded-lg px-3 py-2.5 text-sm font-medium text-app-secondary transition-colors duration-150 hover:bg-app-surface hover:text-app-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
           >
             <span>Xem trang khách hàng</span>
             <ExternalLink
-              className="h-3.5 w-3.5"
+              className="h-4 w-4"
               strokeWidth={1.75}
               aria-hidden="true"
             />
@@ -201,9 +199,9 @@ export function AdminLayout() {
             onClick={() => setIsSidebarOpen(false)}
             className="fixed inset-0 bg-theater-bg/50"
           />
-          <aside className="relative z-10 flex w-64 max-w-[80vw] flex-col border-r border-app-border bg-app-subtle">
+          <aside className="relative z-10 flex w-72 max-w-[85vw] flex-col border-r border-app-border bg-app-subtle">
             <div className="flex h-14 items-center justify-between border-b border-app-border px-4">
-              <span translate="no" className="text-sm font-bold text-app-text">
+              <span translate="no" className="text-base font-bold text-app-text">
                 CinePulse Admin
               </span>
               <button
@@ -258,7 +256,7 @@ export function AdminLayout() {
         </header>
 
         {/* Nội dung chính của từng trang quản trị */}
-        <main className="flex-1 p-4 sm:p-6 lg:p-8">
+        <main className="flex-1 p-4 sm:p-5 lg:p-6">
           <Outlet />
         </main>
       </div>

@@ -34,7 +34,7 @@ const FIELD_LABELS: Record<string, string> = {
   cinemaId: 'Rạp số', movieId: 'Phim số', roomId: 'Phòng số', bookingId: 'Đơn số', showtimeId: 'Suất số',
   price: 'Giá', method: 'Cách trả', referenceCode: 'Mã giao dịch', openingCash: 'Tiền đầu ca', countedCash: 'Tiền đếm được',
   note: 'Ghi chú', reason: 'Lý do', discountValue: 'Mức giảm', startDate: 'Từ ngày', endDate: 'Đến ngày', dateOfBirth: 'Ngày sinh',
-  isHidden: 'Ẩn', isActive: 'Hiển thị', isPublished: 'Đăng', choice: 'Lựa chọn', publicStartTime: 'Giờ chiếu',
+  isHidden: 'Ẩn', isActive: 'Hiển thị', isPublished: 'Đăng', publicStartTime: 'Giờ chiếu',
 };
 
 // Các giá trị máy chủ gửi dạng mã.
@@ -42,7 +42,7 @@ const VALUE_LABELS: Record<string, string> = {
   ACTIVE: 'hoạt động', BLOCKED: 'khóa', INACTIVE: 'ngừng hoạt động', MAINTENANCE: 'bảo trì', EMPTY: 'dùng được',
   CANCELLED: 'hủy', SCHEDULED: 'đã lên lịch', COMPLETED: 'đã chiếu', STOPPED: 'ngừng chiếu', NOW_SHOWING: 'đang chiếu', COMING_SOON: 'sắp chiếu',
   STAFF: 'nhân viên', CUSTOMER: 'khách hàng', ADMIN: 'quản lý',
-  CASH: 'tiền mặt', BANK_TRANSFER: 'chuyển khoản', CARD: 'thẻ', KEEP: 'giữ vé', REFUND: 'hoàn tiền',
+  CASH: 'tiền mặt', BANK_TRANSFER: 'chuyển khoản', CARD: 'thẻ',
 };
 
 /** Đổi chi tiết thao tác thành một dòng dễ đọc. */

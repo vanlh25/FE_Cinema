@@ -72,7 +72,7 @@ function AdminCinemaRoomsContent({ cinemaId }: { cinemaId: number }) {
 
   if (cinemaQuery.error instanceof AppApiError && cinemaQuery.error.status === 404) {
     return (
-      <div className="mx-auto max-w-3xl space-y-4">
+      <div className="w-full space-y-4">
         <BackToCinemasLink />
         <EmptyState
           title="Không tìm thấy rạp chiếu"
@@ -84,7 +84,7 @@ function AdminCinemaRoomsContent({ cinemaId }: { cinemaId: number }) {
 
   if (cinemaQuery.isError || !cinemaQuery.data) {
     return (
-      <div className="mx-auto max-w-3xl space-y-4">
+      <div className="w-full space-y-4">
         <BackToCinemasLink />
         <ErrorState
           title="Không thể tải thông tin rạp chiếu"
@@ -102,7 +102,7 @@ function AdminCinemaRoomsContent({ cinemaId }: { cinemaId: number }) {
   const cinema = cinemaQuery.data;
 
   return (
-    <div className="mx-auto max-w-7xl space-y-5">
+    <div className="w-full space-y-5">
       <BackToCinemasLink />
 
       {/* Đầu trang hiển thị tên rạp, địa chỉ, trạng thái và nút thêm phòng chiếu */}
@@ -247,7 +247,7 @@ export default function AdminCinemaRoomsPage() {
 
   if (cinemaId === null) {
     return (
-      <div className="mx-auto max-w-3xl space-y-4">
+      <div className="w-full space-y-4">
         <BackToCinemasLink />
         <EmptyState
           title="Mã rạp chiếu không hợp lệ"

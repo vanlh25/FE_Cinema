@@ -38,7 +38,7 @@ export default function AdminCinemasPage() {
   const hasFilters = Boolean(query.name || query.address || query.phone || query.email);
 
   return (
-    <div className="mx-auto max-w-7xl space-y-5">
+    <div className="w-full space-y-5">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <h1 className="text-2xl font-bold tracking-tight text-app-text">

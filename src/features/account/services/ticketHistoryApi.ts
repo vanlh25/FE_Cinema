@@ -1,5 +1,4 @@
 import { AUDIENCE_LABELS, type AudienceType } from '../../../core/types/seat.types';
-import type { BookingRefund, ScheduleChange } from '../../booking/services/refund';
 import { readAccountData, readAccountPage } from './accountApi';
 
 // Chỉ khai báo phần payload công khai dùng ở khu vực vé khách hàng.
@@ -43,9 +42,6 @@ export interface AccountBooking {
   seatLabels?: string | null;
   seatHolds?: { seatId: number; seat?: TicketSeat }[];
   tickets?: AccountTicket[];
-  // Chỉ có ở chi tiết đơn, danh sách không kèm hai phần này.
-  refunds?: BookingRefund[];
-  scheduleChange?: ScheduleChange | null;
   // Trống khi quầy chưa giao bắp nước.
   concessionsDeliveredAt?: string | null;
   bookingConcessions?: { productId: number; product?: { name: string }; quantity: number; subtotal: number | string }[];

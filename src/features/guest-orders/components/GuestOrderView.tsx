@@ -1,9 +1,7 @@
-import type { ReactNode } from 'react';
 import { formatCurrencyVnd, formatVietnamDateTime } from '../../../core/utils/formatters';
 import { Badge, type BadgeVariant } from '../../../shared/components/Badge';
 import { TicketQr } from '../../account/components/TicketQr';
 import { discountedAudience } from '../../account/services/ticketHistoryApi';
-import { RefundList } from '../../booking/components/RefundList';
 import { ResendTicketsButton } from '../../booking/components/ResendTicketsButton';
 import type { ResendResult } from '../../booking/types/booking.types';
 import type { GuestOrder, GuestTicket } from '../services/guestOrdersApi';
@@ -22,8 +20,8 @@ function closedTicketText(ticket: GuestTicket) {
   return ticket.status === 'CANCELLED' ? 'Vé đã hủy' : 'Vé chưa dùng được';
 }
 
-/** Đơn của khách không tài khoản: thông tin suất, từng mã QR và tình trạng hoàn tiền. */
-export function GuestOrderView({ order, onResend, children }: { order: GuestOrder; onResend: () => Promise<ResendResult>; children?: ReactNode }) {
+/** Đơn của khách không tài khoản: thông tin suất và từng mã QR. */
+export function GuestOrderView({ order, onResend }: { order: GuestOrder; onResend: () => Promise<ResendResult> }) {
   const status = STATUS_META[order.status];
   return (
     <div className="space-y-5">
@@ -57,11 +55,8 @@ export function GuestOrderView({ order, onResend, children }: { order: GuestOrde
           {order.concessions.length > 0 && <div><dt className="text-app-secondary">Bắp nước</dt><dd>{order.concessions.map((item) => item.name + ' × ' + item.quantity).join(', ')}{order.status === 'PAID' && <span className="block text-xs text-app-secondary">{order.concessionsDeliveredAt ? 'Đã nhận lúc ' + formatVietnamDateTime(order.concessionsDeliveredAt) : 'Đưa mã đơn tại quầy để nhận'}</span>}</dd></div>}
           <div><dt className="text-app-secondary">Tổng tiền</dt><dd className="font-semibold">{formatCurrencyVnd(order.totalAmount)}</dd></div>
         </dl>
-        <RefundList refunds={order.refunds} />
         {/* Chỉ gửi lại khi còn vé dùng được. */}
         {order.tickets.some((ticket) => ticket.qrCode) && <ResendTicketsButton onSend={onResend} />}
-        {/* Chỗ cho lựa chọn khi suất chiếu đổi giờ */}
-        {children}
       </section>
     </div>
   );

@@ -81,11 +81,11 @@ export default function AdminReportsPage() {
   const download = useMutation({ mutationFn: () => downloadSalesReport(query) });
 
   return (
-    <div className="mx-auto max-w-7xl space-y-5">
+    <div className="w-full space-y-5">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <h1 className="text-2xl font-bold tracking-tight">Báo cáo bán hàng</h1>
-          <p className="mt-1 text-sm text-app-secondary">Tính theo ngày khách trả tiền, không gồm đơn đã hoàn tiền.</p>
+          <p className="mt-1 text-sm text-app-secondary">Tính theo ngày khách trả tiền cho các đơn đã thanh toán.</p>
         </div>
         <Button variant="outline" disabled={!report.data} isLoading={download.isPending} onClick={() => download.mutate()} leftIcon={<Download className="h-4 w-4" strokeWidth={1.75} />}>Tải Excel</Button>
       </div>

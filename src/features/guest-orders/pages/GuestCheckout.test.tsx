@@ -23,7 +23,7 @@ const quote = { ticketTotal: 90_000, concessionTotal: 0, promotionDiscount: 0, p
 const paidOrder = {
   bookingId: 95, bookingCode: 'BK-95', status: 'PAID', customerName: 'Khách Lẻ', movieTitle: 'Đêm ở rạp', cinemaName: 'Rạp A',
   cinemaAddress: '1 Đường A', roomName: 'Phòng 2', publicStartTime: seatMap.publicStartTime, seatLabels: 'A1, A2', totalAmount: 180_000,
-  expiredAt: null, concessions: [], refunds: [], scheduleChange: null,
+  expiredAt: null, concessions: [],
   tickets: [
     { id: 1, seatLabel: 'A1', status: 'ACTIVE', isCheckedIn: false, qrCode: 'TKT-1' },
     { id: 2, seatLabel: 'A2', status: 'USED', isCheckedIn: true, qrCode: null },
@@ -172,16 +172,5 @@ describe('Mua vé không cần tài khoản', () => {
     expect(await screen.findByAltText('Mã QR vé ghế A1')).toBeInTheDocument();
     expect(post).toHaveBeenCalledWith('/guest-orders/lookup', { bookingCode: 'BK-95', contact: '0901234567' });
     expect(screen.getByLabelText('Vị trí')).not.toHaveTextContent('0901234567');
-  });
-
-  it('khách chọn hoàn tiền khi suất đổi giờ', async () => {
-    const scheduleChange = { oldStartTime: '2099-01-02T10:00:00Z', newStartTime: seatMap.publicStartTime, deadline: '2099-01-02T08:00:00Z', choice: 'PENDING' };
-    post.mockImplementation(async (url) => ok(url === '/guest-orders/lookup' ? { ...paidOrder, scheduleChange } : null));
-    const user = open('/ticket-lookup?code=BK-95');
-    await user.type(await screen.findByLabelText(/^Email hoặc số điện thoại/), 'khach@example.test');
-    await user.click(screen.getByRole('button', { name: 'Xem vé' }));
-    await user.click(await screen.findByRole('button', { name: 'Hoàn tiền' }));
-    await user.click(screen.getByRole('button', { name: 'Hủy vé và hoàn tiền' }));
-    await waitFor(() => expect(post).toHaveBeenCalledWith('/guest-orders/schedule-choice', { bookingCode: 'BK-95', contact: 'khach@example.test', action: 'REFUND' }));
   });
 });

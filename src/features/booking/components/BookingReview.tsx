@@ -1,13 +1,13 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useMutation, useQuery } from '@tanstack/react-query';
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { Link, useNavigate } from 'react-router-dom';
 import { AppApiError } from '../../../core/types/api.types';
 import { Button } from '../../../shared/components/Button';
 import { AGE_RATINGS } from '../../../shared/utils/ageRating';
 import { checkBookingPromotion, createBooking, getConcessions, getLoyalty, recoverPendingBooking } from '../services/bookingApi';
-import { areConcessionsAvailable, readCart, readPendingSeats, writeCart, writePendingSeats } from '../services/bookingDraft';
+import { areConcessionsAvailable, readCart, readPendingSeats, readReviewDraft, writeCart, writePendingSeats, writeReviewDraft } from '../services/bookingDraft';
 import { GUEST_BUYER, type BuyerId } from '../services/buyer';
 import { toSeatAudiences, type AudienceBySeat } from '../services/seatPricing';
 import { createReviewSchema, EMPTY_REVIEW, type ReviewValues } from '../services/reviewSchema';
@@ -38,8 +38,9 @@ export function BookingReview({ buyerId, showtime, hold, holdKey, scope, onRefre
   const [pending, setPending] = useState(() => readPendingSeats(scope));
   const [hasCheckedPending, setHasCheckedPending] = useState(false);
   const cart = readCart(scope, holdKey);
+  const [initialDraft] = useState(() => readReviewDraft(scope, holdKey));
   // Loại vé theo ghế, mặc định mọi ghế là vé người lớn.
-  const [audiences, setAudiences] = useState<AudienceBySeat>({});
+  const [audiences, setAudiences] = useState<AudienceBySeat>(() => initialDraft?.audiences ?? {});
   const [feedback, setFeedback] = useState('');
   const [isWorking, setIsWorking] = useState(false);
   const inFlight = useRef(false);
@@ -47,11 +48,16 @@ export function BookingReview({ buyerId, showtime, hold, holdKey, scope, onRefre
   const { ageRating } = showtime.movie;
   const form = useForm<ReviewValues>({
     resolver: zodResolver(createReviewSchema({ isGuest, needsAgeConfirm: AGE_RATINGS[ageRating].confirm !== null })),
-    defaultValues: EMPTY_REVIEW,
+    defaultValues: initialDraft?.values ?? EMPTY_REVIEW,
   });
   const { handleSubmit, getValues, setError, clearErrors, watch } = form;
-  // Máy chủ báo email đã có tài khoản thì mời đăng nhập ngay trong form
-  const [mustLogin, setMustLogin] = useState(false);
+  // Lưu nháp đồng bộ khi nhập để quay lại chỉnh bắp nước không bị mất thông tin nhận vé.
+  useEffect(() => {
+    const subscription = watch(() => {
+      writeReviewDraft(scope, holdKey, { values: getValues(), audiences });
+    });
+    return () => subscription.unsubscribe();
+  }, [watch, getValues, scope, holdKey, audiences]);
   const voucher = watch('voucher').trim().toUpperCase();
   const redeem = watch('redeem');
   const typedPoints = watch('points').trim();
@@ -87,6 +93,7 @@ export function BookingReview({ buyerId, showtime, hold, holdKey, scope, onRefre
   function showCreated(booking: CreatedBooking) {
     writePendingSeats(scope, null);
     writeCart(scope, holdKey, []);
+    writeReviewDraft(scope, holdKey, null);
     navigate(bookingReceiptHref(booking.id), { replace: true });
   }
 
@@ -155,9 +162,9 @@ export function BookingReview({ buyerId, showtime, hold, holdKey, scope, onRefre
       setPending(seatIds);
       writePendingSeats(scope, seatIds);
       try {
-        const { fullName, phone, email, isAgeConfirmed, isTermsAccepted } = values;
+        const { fullName, phone, email, isAgeConfirmed } = values;
         showCreated(await createBooking(isGuest
-          ? { ...order, guest: { fullName, phone, email, isAgeConfirmed, isTermsAccepted } }
+          ? { ...order, guest: { fullName, phone, email, isAgeConfirmed } }
           : order));
       } catch (error) {
         // Lỗi xác định (4xx) không commit; lỗi mạng/5xx có thể mất phản hồi sau commit.
@@ -165,7 +172,6 @@ export function BookingReview({ buyerId, showtime, hold, holdKey, scope, onRefre
           setPending(null);
           writePendingSeats(scope, null);
           setFeedback(error.message);
-          setMustLogin(error.code === 'ACCOUNT_EXISTS');
           onRefreshHold();
           void quote.refetch();
           if (error.code.includes('STOCK') || error.code.includes('CONCESSION')) void catalog.refetch();
@@ -220,11 +226,15 @@ export function BookingReview({ buyerId, showtime, hold, holdKey, scope, onRefre
           seatIds={seatIds}
           audiences={audiences}
           isDisabled={isWorking}
-          onChange={(seatId, audience) => setAudiences((current) => ({ ...current, [seatId]: audience }))}
+          onChange={(seatId, audience) => {
+            const next = { ...audiences, [seatId]: audience };
+            setAudiences(next);
+            writeReviewDraft(scope, holdKey, { values: getValues(), audiences: next });
+          }}
         />
         {/* Khách nhập thông tin nhận vé; mã ưu đãi và điểm chỉ dành cho tài khoản. */}
         {isGuest ? (
-          <GuestInfoSection form={form} ageRating={ageRating} isDisabled={isWorking} mustLogin={mustLogin} />
+          <GuestInfoSection form={form} ageRating={ageRating} isDisabled={isWorking} />
         ) : (
           <DiscountSection
             form={form}

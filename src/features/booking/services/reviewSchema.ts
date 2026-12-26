@@ -23,8 +23,6 @@ export const createReviewSchema = ({ isGuest, needsAgeConfirm }: ReviewRules) =>
   emailConfirm: z.string().trim().toLowerCase(),
   isAgeConfirmed: z.boolean()
     .refine((value) => !isGuest || !needsAgeConfirm || value, 'Vui lòng xác nhận độ tuổi của người xem.'),
-  isTermsAccepted: z.boolean()
-    .refine((value) => !isGuest || value, 'Bạn cần đồng ý với điều khoản để đặt vé.'),
 }).refine((values) => !isGuest || values.email === values.emailConfirm, {
   // Gõ sai email là mất vé nên phải nhập hai lần giống nhau
   path: ['emailConfirm'],
@@ -38,5 +36,5 @@ export type ReviewValues = z.infer<ReturnType<typeof createReviewSchema>>;
 export const EMPTY_REVIEW: ReviewValues = {
   voucher: '', points: '', redeem: '',
   fullName: '', phone: '', email: '', emailConfirm: '',
-  isAgeConfirmed: false, isTermsAccepted: false,
+  isAgeConfirmed: false,
 };

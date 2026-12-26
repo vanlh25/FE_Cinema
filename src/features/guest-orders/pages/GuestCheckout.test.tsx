@@ -88,7 +88,6 @@ describe('Mua vé không cần tài khoản', () => {
     await user.type(screen.getByLabelText(/^Email nhận vé/), 'Khach@example.test');
     await user.type(screen.getByLabelText(/^Nhập lại email/), emailConfirm);
     await user.click(screen.getByRole('checkbox', { name: 'Tất cả người xem đã đủ 16 tuổi.' }));
-    await user.click(screen.getByRole('checkbox', { name: /Tôi đồng ý với/ }));
     await waitFor(() => expect(screen.getByRole('button', { name: 'Tạo đơn đặt vé' })).toBeEnabled());
   }
 
@@ -101,12 +100,11 @@ describe('Mua vé không cần tài khoản', () => {
     await user.click(screen.getByRole('button', { name: 'Tạo đơn đặt vé' }));
     expect(await screen.findByText('Vui lòng nhập họ và tên.')).toBeInTheDocument();
     expect(screen.getByText('Vui lòng xác nhận độ tuổi của người xem.')).toBeInTheDocument();
-    expect(screen.getByText('Bạn cần đồng ý với điều khoản để đặt vé.')).toBeInTheDocument();
     await fillInfo(user);
     await user.click(screen.getByRole('button', { name: 'Tạo đơn đặt vé' }));
     await waitFor(() => expect(post).toHaveBeenCalledWith('/bookings', expect.objectContaining({
       showtimeId: 17, seatIds: [1],
-      guest: { fullName: 'Khách Lẻ', phone: '0901 234 567', email: 'khach@example.test', isAgeConfirmed: true, isTermsAccepted: true },
+      guest: { fullName: 'Khách Lẻ', phone: '0901 234 567', email: 'khach@example.test', isAgeConfirmed: true },
     })));
   });
 
@@ -118,16 +116,25 @@ describe('Mua vé không cần tài khoản', () => {
     expect(post.mock.calls.every(([url]) => url !== '/bookings')).toBe(true);
   });
 
-  it('email đã có tài khoản thì mời đăng nhập và nhớ đúng bước đang đặt', async () => {
-    post.mockImplementation(async (url) => {
-      if (url === '/bookings/quote') return ok(quote);
-      throw new AppApiError('Email này đã có tài khoản.', 409, 'ACCOUNT_EXISTS');
-    });
+  it('chuyển sang đăng nhập vẫn nhớ đúng bước đang đặt', async () => {
     const user = open('/booking/review?showtimeId=17');
-    await fillInfo(user);
-    await user.click(screen.getByRole('button', { name: 'Tạo đơn đặt vé' }));
-    await user.click(await screen.findByRole('link', { name: 'Đăng nhập để tiếp tục' }));
+    await user.click(await screen.findByRole('link', { name: 'Đăng nhập để dùng mã ưu đãi và tích điểm' }));
     expect(screen.getByLabelText('Vị trí')).toHaveTextContent('/login {"from":"/booking/review?showtimeId=17"}');
+  });
+
+  it('quay lại chỉnh bắp nước rồi trở về xác nhận vẫn giữ thông tin nhận vé và loại vé đã điền', async () => {
+    const user = open('/booking/review?showtimeId=17');
+    await user.selectOptions(await screen.findByLabelText('Loại vé ghế A1'), 'STUDENT');
+    await fillInfo(user);
+    await user.click(screen.getByRole('link', { name: 'Chỉnh bắp nước' }));
+    expect(await screen.findByRole('heading', { name: 'Bắp nước', level: 1 })).toBeInTheDocument();
+    await user.click(await screen.findByRole('button', { name: 'Xem lại đơn' }));
+    expect(await screen.findByLabelText(/^Họ và tên/)).toHaveValue('Khách Lẻ');
+    expect(screen.getByLabelText(/^Số điện thoại/)).toHaveValue('0901 234 567');
+    expect(screen.getByLabelText(/^Email nhận vé/)).toHaveValue('Khach@example.test');
+    expect(screen.getByLabelText(/^Nhập lại email/)).toHaveValue('khach@example.test');
+    expect(screen.getByRole('checkbox', { name: 'Tất cả người xem đã đủ 16 tuổi.' })).toBeChecked();
+    expect(screen.getByLabelText('Loại vé ghế A1')).toHaveValue('STUDENT');
   });
 
   it('đăng nhập xong thì chuyển ghế và giỏ bắp nước sang tài khoản', async () => {

@@ -8,7 +8,7 @@ export enum ESeatCategory {
   COUPLE = 'COUPLE',
 }
 
-// 6 trạng thái hiển thị semantic chuẩn trên Sơ đồ ghế rạp chiếu phim
+// 7 trạng thái hiển thị semantic chuẩn trên Sơ đồ ghế rạp chiếu phim
 export enum ESeatDisplayState {
   // Ghế Thường còn trống, có thể bấm chọn
   STANDARD = 'STANDARD',
@@ -22,6 +22,8 @@ export enum ESeatDisplayState {
   HELD = 'HELD',
   // Ghế đã được thanh toán xuất vé, không thể tương tác
   SOLD = 'SOLD',
+  // Ghế đang bảo trì, tách riêng với ghế đã bán để tránh nhầm lẫn
+  MAINTENANCE = 'MAINTENANCE',
 }
 
 // Payload sự kiện 'seat-update' nhận về từ Socket.IO namespace /seat của BE_Cinema

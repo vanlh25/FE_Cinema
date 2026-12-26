@@ -1,4 +1,4 @@
-import { Info, PencilRuler, RefreshCw, Wrench } from 'lucide-react';
+import { Info, PencilRuler, RefreshCw, X } from 'lucide-react';
 import { useMemo } from 'react';
 import { SEAT_TYPE_LABELS, type SeatType } from '../../../core/types/seat.types';
 import { AppApiError } from '../../../core/types/api.types';
@@ -186,11 +186,11 @@ export function AdminRoomSeatMap({
                           className={cn(
                             'relative flex h-8 cursor-pointer items-center justify-center rounded-t-lg rounded-b-[4px] border font-mono text-[11px] font-medium tabular-nums select-none transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand',
                             isMaintenance
-                              ? 'border-seat-sold-border bg-seat-sold-fill text-seat-sold-text hover:border-theater-border-strong'
+                              ? 'border-[var(--seat-maintenance-border)] bg-[var(--seat-maintenance-fill)] text-[var(--seat-maintenance-text)] hover:opacity-90'
                               : SEAT_TYPE_CLASS[seat.seatType],
                           )}
                         >
-                          {isMaintenance ? <Wrench className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" /> : label}
+                          {isMaintenance ? <X className="h-3.5 w-3.5" strokeWidth={2} aria-hidden="true" /> : label}
                         </button>
                       );
                     })}
@@ -214,9 +214,9 @@ export function AdminRoomSeatMap({
             <span className="inline-flex items-center gap-2">
               <span
                 aria-hidden="true"
-                className="inline-flex h-5 w-5 items-center justify-center rounded-t-md rounded-b-[3px] border border-seat-sold-border bg-seat-sold-fill text-seat-sold-text"
+                className="inline-flex h-5 w-5 items-center justify-center rounded-t-md rounded-b-[3px] border border-[var(--seat-maintenance-border)] bg-[var(--seat-maintenance-fill)] text-[var(--seat-maintenance-text)]"
               >
-                <Wrench className="h-3 w-3" strokeWidth={1.75} />
+                <X className="h-3 w-3" strokeWidth={2} />
               </span>
               Ghế đang bảo trì
             </span>

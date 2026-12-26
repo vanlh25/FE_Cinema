@@ -14,10 +14,11 @@ const styles = {
   SELECTED: 'border-seat-selected-border bg-seat-selected-fill text-seat-selected-text',
   HELD: 'border-dashed border-seat-held-border bg-seat-held-fill text-seat-held-text',
   SOLD: 'border-seat-sold-border bg-seat-sold-fill text-seat-sold-text',
+  MAINTENANCE: 'border-[var(--seat-maintenance-border)] bg-[var(--seat-maintenance-fill)] text-[var(--seat-maintenance-text)]',
 };
 const labels = {
   STANDARD: 'Ghế thường', VIP: 'Ghế VIP', COUPLE: 'Ghế đôi',
-  SELECTED: 'Đã chọn', HELD: 'Đang có người giữ', SOLD: 'Không khả dụng',
+  SELECTED: 'Đã chọn', HELD: 'Đang có người giữ', SOLD: 'Đã bán', MAINTENANCE: 'Đang bảo trì',
 };
 
 // Giá trị đơn lẻ và callback ổn định để ghế khác không render theo mỗi thao tác.
@@ -29,8 +30,11 @@ interface SeatTileProps {
 }
 
 const SeatTile = memo(function SeatTile({ seat, state, isLocked, onToggle }: SeatTileProps) {
-  // Ngăn ghế đã đặt, đang bị giữ và sơ đồ đã xác nhận trở thành nút hoạt động.
-  const isUnavailable = state === ESeatDisplayState.HELD || state === ESeatDisplayState.SOLD;
+  // Ngăn ghế đã đặt, đang bị giữ, bảo trì và sơ đồ đã xác nhận trở thành nút hoạt động.
+  const isUnavailable =
+    state === ESeatDisplayState.HELD ||
+    state === ESeatDisplayState.SOLD ||
+    state === ESeatDisplayState.MAINTENANCE;
   const label = seat.row + seat.column;
   return (
     <button
@@ -43,7 +47,9 @@ const SeatTile = memo(function SeatTile({ seat, state, isLocked, onToggle }: Sea
       className={cn('relative flex min-h-11 items-center justify-center gap-1 rounded-t-lg rounded-b-[4px] border px-1 text-xs font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white disabled:cursor-not-allowed', styles[state])}
     >
       {state === ESeatDisplayState.HELD && <Clock aria-hidden="true" className="h-3 w-3" strokeWidth={1.75} />}
-      {state === ESeatDisplayState.SOLD && <X aria-hidden="true" className="h-3 w-3" strokeWidth={1.75} />}
+      {(state === ESeatDisplayState.SOLD || state === ESeatDisplayState.MAINTENANCE) && (
+        <X aria-hidden="true" className="h-3 w-3" strokeWidth={2} />
+      )}
       {label}
     </button>
   );
@@ -72,8 +78,9 @@ export function SeatMap({ showtime, availability, ownSeats, selected, isLocked, 
   const chosen = new Set(selected);
 
   function getState(seat: BookingSeat) {
-    // Trạng thái mới từ server thắng bản nháp và bảo trì luôn không khả dụng.
-    if (seat.isMaintenance || sold.has(seat.seatId)) return ESeatDisplayState.SOLD;
+    // Tách riêng ghế bảo trì khỏi ghế đã bán để khách không nhầm lẫn.
+    if (seat.isMaintenance) return ESeatDisplayState.MAINTENANCE;
+    if (sold.has(seat.seatId)) return ESeatDisplayState.SOLD;
     if (mine.has(seat.seatId)) return ESeatDisplayState.SELECTED;
     if (held.has(seat.seatId)) return ESeatDisplayState.HELD;
     if (chosen.has(seat.seatId)) return ESeatDisplayState.SELECTED;

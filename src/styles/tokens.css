@@ -111,8 +111,8 @@
   --seat-couple-hover-border: #c084fc;
   --seat-couple-text: #f3e8ff;
 
-  --seat-selected-fill: #dc2626;
-  --seat-selected-border: #f87171;
+  --seat-selected-fill: #16a34a;
+  --seat-selected-border: #4ade80;
   --seat-selected-text: #ffffff;
 
   --seat-held-fill: #0c4a6e;
@@ -122,6 +122,10 @@
   --seat-sold-fill: #161e2e;
   --seat-sold-border: #263248;
   --seat-sold-text: #64748b;
+
+  --seat-maintenance-fill: #dc2626;
+  --seat-maintenance-border: #f87171;
+  --seat-maintenance-text: #ffffff;
 
   /* Mặc định toàn ứng dụng chạy ở chế độ Light-First Sáng sạch */
   color-scheme: light;

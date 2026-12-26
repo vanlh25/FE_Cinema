@@ -109,6 +109,9 @@ const config: Config = {
           'sold-fill': 'var(--seat-sold-fill)',
           'sold-border': 'var(--seat-sold-border)',
           'sold-text': 'var(--seat-sold-text)',
+          'maintenance-fill': 'var(--seat-maintenance-fill)',
+          'maintenance-border': 'var(--seat-maintenance-border)',
+          'maintenance-text': 'var(--seat-maintenance-text)',
         },
       },
       // Bóng đổ nhẹ nhàng chuẩn bề mặt sáng & hộp thoại nổi

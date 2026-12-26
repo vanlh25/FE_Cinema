@@ -178,6 +178,20 @@ describe('Luồng đặt vé trước thanh toán', () => {
     expect(get.mock.calls.filter(([url]) => url.endsWith('/my-hold')).length).toBeGreaterThan(1);
   });
 
+  it('phân biệt rõ ghế bảo trì và ghế đã bán trên sơ đồ ghế', async () => {
+    const readBase = get.getMockImplementation();
+    get.mockImplementation(async (url, config) => (
+      url.endsWith('/seats')
+        ? ok({ heldSeatIds: [], bookedSeatIds: [2] })
+        : readBase?.(url, config)
+    ));
+    openBooking(path('seats'));
+    expect(await screen.findByRole('button', { name: 'A2 — Đã bán' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'A3 — Đang bảo trì' })).toBeDisabled();
+    expect(screen.getByText('Bảo trì')).toBeInTheDocument();
+    expect(screen.getByText('Đã bán')).toBeInTheDocument();
+  });
+
   it('báo suất chưa mở bán khi chưa có giá vé thay vì cho chọn ghế', async () => {
     get.mockImplementation(async (url) => {
       if (url === '/showtimes/17') return ok({ ...seatMap, pricePerSeat: null });

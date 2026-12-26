@@ -14,13 +14,13 @@ interface ISeatLegendItem {
   isDoubleWidth?: boolean;
   // Cờ hiển thị biểu tượng đồng hồ nhỏ cho trạng thái đang giữ tạm
   hasClockCue?: boolean;
-  // Cờ hiển thị dấu X nhỏ cho trạng thái đã bán
-  hasSoldCue?: boolean;
+  // Cờ hiển thị dấu X nhỏ cho trạng thái đã bán hoặc bảo trì
+  hasCrossCue?: boolean;
   // Cờ hiển thị vạch vàng chân ghế cho ghế VIP
   hasVipStripe?: boolean;
 }
 
-// Danh sách cố định đủ 6 trạng thái ghế semantic theo chuẩn DESIGN_SYSTEM.md
+// Danh sách cố định đủ 7 trạng thái ghế semantic
 const SEAT_LEGEND_ITEMS: readonly ISeatLegendItem[] = [
   {
     state: ESeatDisplayState.STANDARD,
@@ -60,7 +60,14 @@ const SEAT_LEGEND_ITEMS: readonly ISeatLegendItem[] = [
     label: 'Đã bán',
     swatchClassName:
       'border-seat-sold-border bg-seat-sold-fill text-seat-sold-text',
-    hasSoldCue: true,
+    hasCrossCue: true,
+  },
+  {
+    state: ESeatDisplayState.MAINTENANCE,
+    label: 'Bảo trì',
+    swatchClassName:
+      'border-[var(--seat-maintenance-border)] bg-[var(--seat-maintenance-fill)] text-[var(--seat-maintenance-text)]',
+    hasCrossCue: true,
   },
 ];
 
@@ -110,8 +117,8 @@ export function SeatLegend({ className }: ISeatLegendProps) {
             {item.hasClockCue && (
               <Clock className="h-3 w-3" strokeWidth={2} />
             )}
-            {/* Dấu X nhỏ báo hiệu ghế đã bán không thể chọn */}
-            {item.hasSoldCue && <X className="h-3 w-3" strokeWidth={2} />}
+            {/* Dấu X nhỏ báo hiệu ghế đã bán (nền tối) hoặc bảo trì (nền đỏ) không thể chọn */}
+            {item.hasCrossCue && <X className="h-3 w-3" strokeWidth={2} />}
           </span>
 
           {/* Nhãn tiếng Việt dễ hiểu cho người xem */}

@@ -81,7 +81,6 @@ export interface GuestInfo {
   phone: string;
   email: string;
   isAgeConfirmed: boolean;
-  isTermsAccepted: boolean;
 }
 
 // Tùy chọn giảm giá cho đơn chưa tạo.

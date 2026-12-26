@@ -5,7 +5,6 @@ import { ErrorState } from '../../../shared/components/ErrorState';
 import { PosterCardSkeleton } from '../../../shared/components/Skeleton';
 import { loadBanners } from '../../news/services/newsApi';
 import { HomeNews } from '../components/HomeNews';
-import { HomeHighlights } from '../components/HomeHighlights';
 import { HomeHero } from '../components/HomeHero';
 import { HomeMovieSection } from '../components/HomeMovieSection';
 import { useHomeData } from '../hooks/useHomeData';
@@ -37,7 +36,6 @@ export default function HomePage() {
       <main className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <HomeMovieSection id="dang-chieu" title="Đang chiếu" description="Những bộ phim bạn có thể xem ngay tại rạp." movies={data.nowShowing} emptyDescription="Hiện chưa có phim đang chiếu. Hãy quay lại sau." showCatalogLink />
         <HomeMovieSection id="sap-chieu" title="Sắp chiếu" description="Đặt lịch trước cho những câu chuyện sắp ra mắt." movies={data.comingSoon} emptyDescription="Chưa có lịch phim sắp chiếu được công bố." />
-        <HomeHighlights data={data} />
         <HomeNews />
       </main>
     </>

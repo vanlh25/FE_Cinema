@@ -112,12 +112,18 @@ describe('Chi tiết phim và lịch chiếu công khai', () => {
   it('mở deep link rạp/ngày, đổi rạp giữ ngày, đổi ngày gửi đúng hai mốc, hỗ trợ Back', async () => {
     get.mockImplementation(async (path) => {
       if (path === '/cinemas') return success([cinema, otherCinema, inactiveCinema], { totalPages: 1 });
-      if (path === '/showtimes/by-cinema/5') return success({ '2099-12-20': [{ ...showtime, movie: film }] });
+      if (path === '/showtimes/by-cinema/5') {
+        return success({
+          '2099-12-20': [{ ...showtime, movie: { ...film, posterUrl: 'https://example.test/poster.jpg' } }],
+        });
+      }
       return success({});
     });
     const user = openRoute('/showtimes?cinemaId=5&date=2026-12-20');
     const movieLink = await screen.findByRole('link', { name: film.title });
     expect(movieLink).toHaveAttribute('href', '/movies/7');
+    expect(screen.getByAltText('Poster phim ' + film.title)).toHaveAttribute('src', 'https://example.test/poster.jpg');
+    expect(screen.getByText('108 phút')).toBeInTheDocument();
     expect(screen.queryByRole('option', { name: inactiveCinema.name })).not.toBeInTheDocument();
     const cinemaSelect = screen.getByLabelText('Rạp chiếu');
     expect(cinemaSelect).toHaveValue('5');

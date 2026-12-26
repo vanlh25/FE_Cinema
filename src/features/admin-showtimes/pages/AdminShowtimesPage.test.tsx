@@ -68,6 +68,13 @@ const SAMPLE_MOVIES: ShowtimeMovieOption[] = [
     status: 'NOW_SHOWING',
     screeningEndDate: '2026-12-31',
   },
+  {
+    id: 11,
+    title: 'Phim Cũ Đã Ngừng',
+    durationMinutes: 115,
+    status: 'STOPPED',
+    screeningEndDate: '2025-12-31',
+  },
 ];
 
 const SAMPLE_CINEMAS: ShowtimeCinemaOption[] = [
@@ -228,6 +235,46 @@ describe('AdminShowtimesPage (P6.05 & P6.06)', () => {
     expect(createShowtimeMock).toHaveBeenCalledTimes(2);
     expect(invalidateSpy).toHaveBeenCalledWith({ queryKey: ['movie-showtimes'] });
     expect(invalidateSpy).toHaveBeenCalledWith({ queryKey: ['cinema-showtimes'] });
+  });
+
+  it('hiển thị timeline chiếm phòng trong khung 06:00–24:00, ẩn phim ngừng chiếu và tìm phim theo tên', async () => {
+    const { user } = renderAdminShowtimes();
+    expect(await screen.findByText(/19:30 – 21:20/)).toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: 'Thêm suất chiếu' }));
+    const dialog = screen.getByRole('dialog');
+
+    // Phim đã ngừng chiếu không xuất hiện trong ô chọn phim.
+    expect(within(dialog).queryByRole('option', { name: /Phim Cũ Đã Ngừng/ })).not.toBeInTheDocument();
+
+    // Tìm phim theo tên không dấu và bấm chọn nhanh từ danh sách kết quả.
+    await user.type(within(dialog).getByLabelText('Tìm phim theo tên'), 'dao pho');
+    const results = within(dialog).getByRole('list', { name: 'Kết quả tìm phim' });
+    await user.click(within(results).getByRole('button', { name: /Đào, Phở và Piano/ }));
+    expect(within(dialog).getByLabelText('Phim chiếu')).toHaveValue('10');
+
+    await user.selectOptions(within(dialog).getByLabelText('Rạp chiếu'), '5');
+    await waitFor(() => {
+      expect(within(dialog).getByLabelText('Phòng chiếu')).not.toBeDisabled();
+    });
+    await user.selectOptions(within(dialog).getByLabelText('Phòng chiếu'), '21');
+
+    // Đặt cùng ngày 2026-12-25 với SAMPLE_SHOWTIME (#101: 19:30–21:35).
+    const dateInput = within(dialog).getByLabelText('Ngày chiếu (giờ VN)');
+    await user.clear(dateInput);
+    await user.type(dateInput, '2026-12-25');
+
+    const timeline = await within(dialog).findByRole('region', {
+      name: 'Timeline lịch chiếm phòng chiếu',
+    });
+    expect(within(timeline).getByText('19:30–21:35')).toBeInTheDocument();
+    expect(within(timeline).getByText('24:00')).toBeInTheDocument();
+    expect(within(timeline).queryByText('26:00')).not.toBeInTheDocument();
+    expect(within(timeline).queryByText(/đang trùng với/)).not.toBeInTheDocument();
+
+    // Bấm giờ trống gợi ý 08:00 -> cập nhật ô giờ.
+    await user.click(within(timeline).getByRole('button', { name: '08:00' }));
+    expect(within(dialog).getByLabelText('Giờ mở cửa (HH:mm)')).toHaveValue('08:00');
   });
 
   it('xử lý xóa suất chiếu đã gắn đơn (409 SHOWTIME_IN_USE) và chuyển nhanh sang Đã hủy', async () => {

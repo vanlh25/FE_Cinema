@@ -6,6 +6,7 @@ import type {
   ShowtimeFormValues,
   ShowtimeMovieOption,
 } from '../types/adminShowtimes.types';
+import { ShowtimeMovieSelect } from './ShowtimeMovieSelect';
 
 // Props cho phần chọn Phim, Rạp và Phòng chiếu trong form suất đơn lẻ (P6.05).
 interface ShowtimeTargetFieldsProps {
@@ -15,6 +16,8 @@ interface ShowtimeTargetFieldsProps {
   editingShowtime: AdminShowtimeRecord | null;
   // Danh mục phim.
   movies: ShowtimeMovieOption[];
+  // Mã phim đang chọn dạng chuỗi.
+  selectedMovieId: string;
   // Danh mục rạp.
   cinemas: ShowtimeCinemaOption[];
   // Mã rạp đang chọn (null nếu chưa chọn).
@@ -41,6 +44,7 @@ export function ShowtimeTargetFields({
   isEditMode,
   editingShowtime,
   movies,
+  selectedMovieId,
   cinemas,
   selectedCinemaId,
   activeRooms,
@@ -73,32 +77,18 @@ export function ShowtimeTargetFields({
 
   return (
     <div className="grid gap-3 sm:grid-cols-2">
-      {/* Chọn phim chiếu */}
-      <div className="sm:col-span-2">
-        <label
-          htmlFor="showtime-movie-select"
-          className="mb-1.5 block text-sm font-medium text-app-text"
-        >
-          Phim chiếu
-        </label>
-        <select
-          id="showtime-movie-select"
-          {...register('movieId')}
-          className={selectClassName}
-        >
-          <option value="">-- Chọn phim --</option>
-          {movies.map((movie) => (
-            <option key={movie.id} value={movie.id}>
-              {movie.title} ({movie.durationMinutes} phút)
-            </option>
-          ))}
-        </select>
-        {errors.movieId && (
-          <p role="alert" className="mt-1 text-xs font-medium text-surface-danger-text">
-            {errors.movieId.message}
-          </p>
-        )}
-      </div>
+      {/* Chọn phim chiếu (ẩn phim ngừng chiếu + tìm theo tên) */}
+      <ShowtimeMovieSelect
+        id="showtime-movie-select"
+        movies={movies}
+        selectedMovieId={selectedMovieId}
+        selectClassName={selectClassName}
+        registration={register('movieId')}
+        onSelectMovie={(movieId) =>
+          setValue('movieId', movieId, { shouldDirty: true, shouldValidate: true })
+        }
+        errorMessage={errors.movieId?.message}
+      />
 
       {/* Chọn rạp chiếu để tải danh sách phòng */}
       <div>

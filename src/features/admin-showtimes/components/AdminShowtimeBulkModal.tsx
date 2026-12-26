@@ -92,6 +92,14 @@ export function AdminShowtimeBulkModal({
   onClearResult,
   onSubmit,
 }: AdminShowtimeBulkModalProps) {
+  // Không tự điền sẵn phim đã ngừng chiếu khi mở modal tạo hàng loạt.
+  const effectiveDefaults = useMemo(() => {
+    const isStoppedDefault =
+      defaultFilters.movieId !== null &&
+      movies.some((item) => item.id === defaultFilters.movieId && item.status === 'STOPPED');
+    return isStoppedDefault ? { ...defaultFilters, movieId: null } : defaultFilters;
+  }, [defaultFilters, movies]);
+
   // Khởi tạo React Hook Form với Zod resolver khớp BulkCreateShowtimeDto.
   const {
     register,
@@ -102,16 +110,17 @@ export function AdminShowtimeBulkModal({
     formState: { errors },
   } = useForm<BulkShowtimeFormValues>({
     resolver: zodResolver(bulkShowtimeFormSchema),
-    defaultValues: buildDefaultBulkValues(defaultFilters),
+    defaultValues: buildDefaultBulkValues(effectiveDefaults),
   });
 
   // Reset form mỗi khi mở hộp thoại.
   useEffect(() => {
     if (!isOpen) return;
-    reset(buildDefaultBulkValues(defaultFilters));
-  }, [isOpen, defaultFilters, reset]);
+    reset(buildDefaultBulkValues(effectiveDefaults));
+  }, [isOpen, effectiveDefaults, reset]);
 
   // Theo dõi các trường chính để lọc phòng tương thích và dựng xem trước đầu vào.
+  const watchedMovieId = useWatch({ control, name: 'movieId' });
   const watchedCinemaId = useWatch({ control, name: 'cinemaId' });
   const watchedFormat = useWatch({ control, name: 'format' });
   const watchedStartDate = useWatch({ control, name: 'startDate' });
@@ -180,7 +189,7 @@ export function AdminShowtimeBulkModal({
         description={`Xếp lịch tự động theo khoảng ngày (tối đa ${MAX_BULK_CREATE_DAYS} ngày) và nhiều khung giờ (tối đa ${MAX_BULK_TIME_SLOTS} khung/ngày) theo giờ Việt Nam.`}
       />
 
-      <form onSubmit={handleSubmit(handleFormSubmit)} noValidate>
+      <form onSubmit={handleSubmit(handleFormSubmit)} noValidate className="flex min-h-0 flex-1 flex-col">
         <Modal.Body className="space-y-4">
           {/* Lỗi khi BE từ chối đầu vào hoặc rollback giao dịch: không báo thành công từng mục */}
           {submitErrorMessage && (
@@ -204,6 +213,7 @@ export function AdminShowtimeBulkModal({
           {/* Cấu hình phim, rạp, phòng ưu tiên và khoảng ngày */}
           <BulkScheduleFields
             movies={movies}
+            selectedMovieId={watchedMovieId}
             cinemas={cinemas}
             selectedCinemaId={selectedCinemaId}
             compatibleRooms={compatibleRooms}

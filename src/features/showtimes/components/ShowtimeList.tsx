@@ -3,7 +3,9 @@ import { Link } from 'react-router-dom';
 import { AppApiError } from '../../../core/types/api.types';
 import { EmptyState } from '../../../shared/components/EmptyState';
 import { ErrorState } from '../../../shared/components/ErrorState';
+import { MoviePoster } from '../../../shared/components/MoviePoster';
 import { SkeletonBlock } from '../../../shared/components/Skeleton';
+import { AGE_RATINGS, type AgeRating } from '../../../shared/utils/ageRating';
 import { labelScheduleDate } from '../../../shared/utils/publicSchedule';
 import { FORMAT_LABELS, LANGUAGE_LABELS, type PublicShowtime, type ShowtimeDays } from '../types/showtimes.types';
 import { ShowtimeSlot } from './ShowtimeSlot';
@@ -17,10 +19,19 @@ interface ScheduleGroup {
   name: string;
   // Địa chỉ khi đang tra theo phim.
   address?: string;
-  // Chỉ có liên kết chi tiết khi endpoint thực sự trả ID phim trong nhóm.
+  // Chỉ có liên kết chi tiết và poster khi endpoint thực sự trả thông tin phim.
   movieId?: number;
+  posterUrl?: string | null;
+  ageRating?: AgeRating | null;
+  durationMinutes?: number | null;
+  genre?: string | null;
   // Các suất cùng định dạng và phụ đề hoặc lồng tiếng, giữ thứ tự giờ chiếu.
   versions: Map<string, PublicShowtime[]>;
+}
+
+/** Chỉ giữ nhãn độ tuổi hợp lệ để tránh lỗi khi dữ liệu cũ thiếu/khác chuẩn. */
+function safeAgeRating(value: AgeRating | null | undefined): AgeRating | null {
+  return value && value in AGE_RATINGS ? value : null;
 }
 
 /** Gom theo ID (không theo tên), sau đó gom theo định dạng. */
@@ -43,8 +54,12 @@ function groupShowtimes(rows: PublicShowtime[], mode: ScheduleMode) {
       name: cinema?.name ?? movie?.title ?? (mode === 'movie' ? 'Rạp đang cập nhật' : 'Phim đang cập nhật'),
       // Địa chỉ bổ sung cho nhóm rạp.
       address: cinema?.address,
-      // ID phim chỉ cần khi có route chi tiết để mở.
+      // ID và thông tin hiển thị phim khi xem lịch theo rạp.
       movieId: movie?.id,
+      posterUrl: movie?.posterUrl ?? null,
+      ageRating: safeAgeRating(movie?.ageRating),
+      durationMinutes: movie?.durationMinutes ?? null,
+      genre: movie?.genre ?? null,
       // Nhóm con theo phiên bản chiếu.
       versions: new Map<string, PublicShowtime[]>(),
     };
@@ -101,13 +116,47 @@ export function ShowtimeList({ mode, days, isPending, error, onRetry }: Showtime
           {/* Chia theo rạp hoặc phim, rồi theo định dạng và phụ đề. */}
           <div className="divide-y divide-app-border">
             {groupShowtimes(rows, mode).map(([id, group]) => (
-              <div key={id} className="grid min-w-0 gap-3 p-4 sm:grid-cols-[minmax(0,1fr)_minmax(0,3fr)] sm:p-5">
-                <div className="min-w-0">
-                  <h4 className="break-words text-sm font-semibold">
-                    {group.movieId ? <Link to={'/movies/' + group.movieId} className="rounded-sm hover:underline focus-visible:outline-brand">{group.name}</Link> : group.name}
-                  </h4>
-                  {group.address && <p className="mt-1 break-words text-xs text-app-secondary">{group.address}</p>}
-                </div>
+              <div
+                key={id}
+                className={
+                  mode === 'cinema'
+                    ? 'grid min-w-0 gap-4 p-4 md:grid-cols-[minmax(0,19rem)_minmax(0,1fr)] sm:p-5'
+                    : 'grid min-w-0 gap-3 p-4 sm:grid-cols-[minmax(0,1fr)_minmax(0,3fr)] sm:p-5'
+                }
+              >
+                {mode === 'cinema' ? (
+                  <div className="flex min-w-0 items-start gap-3.5">
+                    <div className="w-20 shrink-0 sm:w-24">
+                      {group.movieId ? (
+                        <Link
+                          to={'/movies/' + group.movieId}
+                          aria-label={'Xem chi tiết ' + group.name}
+                          className="block rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
+                        >
+                          <MoviePoster title={group.name} posterUrl={group.posterUrl ?? null} ageRating={group.ageRating ?? null} />
+                        </Link>
+                      ) : (
+                        <MoviePoster title={group.name} posterUrl={group.posterUrl ?? null} ageRating={group.ageRating ?? null} />
+                      )}
+                    </div>
+                    <div className="min-w-0 flex-1">
+                      <h4 className="break-words text-base font-semibold leading-snug text-app-text">
+                        {group.movieId ? <Link to={'/movies/' + group.movieId} className="rounded-sm hover:text-brand-text-light hover:underline focus-visible:outline-brand">{group.name}</Link> : group.name}
+                      </h4>
+                      {group.genre && <p className="mt-1 break-words text-xs text-app-secondary">{group.genre}</p>}
+                      {group.durationMinutes != null && (
+                        <p className="mt-1 text-xs font-medium text-app-muted">{group.durationMinutes} phút</p>
+                      )}
+                    </div>
+                  </div>
+                ) : (
+                  <div className="min-w-0">
+                    <h4 className="break-words text-sm font-semibold">
+                      {group.name}
+                    </h4>
+                    {group.address && <p className="mt-1 break-words text-xs text-app-secondary">{group.address}</p>}
+                  </div>
+                )}
                 <div className="min-w-0 space-y-3">
                   {[...group.versions.entries()].map(([version, showtimes]) => (
                     <div key={version} className="space-y-2">

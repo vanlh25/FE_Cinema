@@ -90,6 +90,7 @@ export function useAdminShowtimes() {
   const invalidateShowtimeCaches = async () => {
     await Promise.all([
       queryClient.invalidateQueries({ queryKey: ADMIN_SHOWTIMES_QUERY_KEY }),
+      queryClient.invalidateQueries({ queryKey: ['admin-room-schedule'] }),
       queryClient.invalidateQueries({ queryKey: ['movie-showtimes'] }),
       queryClient.invalidateQueries({ queryKey: ['cinema-showtimes'] }),
       queryClient.invalidateQueries({ queryKey: ['home-page'] }),

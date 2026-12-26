@@ -1,3 +1,5 @@
+import type { AgeRating } from '../../../shared/utils/ageRating';
+
 // Mã định dạng thực tế của backend, đổi thành nhãn ngắn khi hiển thị.
 export const FORMAT_LABELS = { FORMAT_2D: '2D', FORMAT_3D: '3D', IMAX: 'IMAX' };
 
@@ -43,7 +45,14 @@ export interface PublicShowtime {
   // Suất bán trước ngày khởi chiếu của phim.
   isEarlyScreening?: boolean;
   // Chỉ endpoint theo rạp trả thông tin phim.
-  movie?: { id: number; title: string } | null;
+  movie?: {
+    id: number;
+    title: string;
+    posterUrl?: string | null;
+    ageRating?: AgeRating | null;
+    durationMinutes?: number | null;
+    genre?: string | null;
+  } | null;
   // Chỉ endpoint theo phim nạp room.cinema.
   room?: { id: number; name: string; cinema?: PublicCinema | null } | null;
 }

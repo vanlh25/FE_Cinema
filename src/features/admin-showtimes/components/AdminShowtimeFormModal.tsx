@@ -7,7 +7,9 @@ import { Button } from '../../../shared/components/Button';
 import { Input } from '../../../shared/components/Input';
 import { Modal } from '../../../shared/components/Modal';
 import {
+  buildVietnamIsoDateTime,
   calculateShowtimePreview,
+  fetchAdminShowtimes,
   fetchRoomsByCinemaForShowtime,
   toShowtimeFormValues,
 } from '../services/adminShowtimesService';
@@ -21,8 +23,11 @@ import {
 } from '../types/adminShowtimes.types';
 import {
   createShowtimeFormSchema,
+  DATE_INPUT_REGEX,
+  TIME_SLOT_REGEX,
   updateShowtimeFormSchema,
 } from '../types/showtimeSchemas';
+import { RoomScheduleTimeline, type ProposedShowtimeRange } from './RoomScheduleTimeline';
 import { ShowtimeTargetFields } from './ShowtimeTargetFields';
 import { LanguageVersionField } from './LanguageVersionField';
 import { formatDateOnly } from '../../../shared/utils/publicSchedule';
@@ -67,6 +72,14 @@ export function AdminShowtimeFormModal({
   const isEditMode = editingShowtime !== null;
   const activeSchema = isEditMode ? updateShowtimeFormSchema : createShowtimeFormSchema;
 
+  // Không tự điền sẵn phim đã ngừng chiếu khi mở modal thêm mới.
+  const effectiveDefaults = useMemo(() => {
+    const isStoppedDefault =
+      defaultFilters.movieId !== null &&
+      movies.some((item) => item.id === defaultFilters.movieId && item.status === 'STOPPED');
+    return isStoppedDefault ? { ...defaultFilters, movieId: null } : defaultFilters;
+  }, [defaultFilters, movies]);
+
   // Khởi tạo React Hook Form với Zod resolver.
   const {
     register,
@@ -77,18 +90,19 @@ export function AdminShowtimeFormModal({
     formState: { errors },
   } = useForm<ShowtimeFormValues>({
     resolver: zodResolver(activeSchema),
-    defaultValues: toShowtimeFormValues(editingShowtime, defaultFilters),
+    defaultValues: toShowtimeFormValues(editingShowtime, effectiveDefaults),
   });
 
   // Đồng bộ dữ liệu mặc định mỗi khi mở hộp thoại hoặc đổi đối tượng sửa.
   useEffect(() => {
     if (!isOpen) return;
-    reset(toShowtimeFormValues(editingShowtime, defaultFilters));
-  }, [isOpen, editingShowtime, defaultFilters, reset]);
+    reset(toShowtimeFormValues(editingShowtime, effectiveDefaults));
+  }, [isOpen, editingShowtime, effectiveDefaults, reset]);
 
-  // Theo dõi các trường phục vụ tải phòng và tính trước khung giờ chiếu.
+  // Theo dõi các trường phục vụ tải phòng, timeline chiếm phòng và tính trước khung giờ chiếu.
   const watchedMovieId = useWatch({ control, name: 'movieId' });
   const watchedCinemaId = useWatch({ control, name: 'cinemaId' });
+  const watchedRoomId = useWatch({ control, name: 'roomId' });
   const watchedShowDate = useWatch({ control, name: 'showDate' });
   const watchedShowTime = useWatch({ control, name: 'showTime' });
   const watchedPreShow = useWatch({ control, name: 'preShowMinutes' });
@@ -99,6 +113,17 @@ export function AdminShowtimeFormModal({
     !isEditMode && watchedCinemaId && /^\d+$/.test(watchedCinemaId)
       ? Number(watchedCinemaId)
       : null;
+
+  // Rạp, phòng và ngày phục vụ tải timeline lịch chiếm phòng.
+  const timelineCinemaId = isEditMode
+    ? (editingShowtime.room?.cinemaId ?? null)
+    : selectedCinemaId;
+  const timelineRoomId = isEditMode
+    ? editingShowtime.roomId
+    : watchedRoomId && /^\d+$/.test(watchedRoomId)
+      ? Number(watchedRoomId)
+      : null;
+  const isTimelineDateValid = DATE_INPUT_REGEX.test(watchedShowDate);
 
   // Tải danh sách phòng của rạp đã chọn.
   const roomsQuery = useQuery({
@@ -114,6 +139,55 @@ export function AdminShowtimeFormModal({
     () => (roomsQuery.data ?? []).filter((room) => room.status === 'ACTIVE'),
     [roomsQuery.data],
   );
+
+  // Tải các suất chiếu trong ngày của rạp để vẽ timeline chiếm phòng.
+  const roomScheduleQuery = useQuery({
+    queryKey: ['admin-room-schedule', timelineCinemaId, timelineRoomId, watchedShowDate],
+    queryFn:
+      isOpen && timelineCinemaId !== null && timelineRoomId !== null && isTimelineDateValid
+        ? async ({ signal }) => {
+            const rows: AdminShowtimeRecord[] = [];
+            let page = 1;
+            let totalPages = 1;
+            while (page <= totalPages) {
+              const result = await fetchAdminShowtimes(
+                {
+                  cinemaId: timelineCinemaId,
+                  movieId: null,
+                  status: '',
+                  date: watchedShowDate,
+                  page,
+                  pageSize: 100,
+                },
+                signal,
+              );
+              rows.push(...result.showtimes);
+              totalPages = result.pagination.totalPages;
+              page += 1;
+            }
+            return rows;
+          }
+        : skipToken,
+  });
+
+  // Chỉ lấy suất đang chiếm phòng (không tính suất đã hủy hoặc chính suất đang sửa).
+  const occupiedRoomShowtimes = useMemo(() => {
+    if (timelineRoomId === null) return [];
+    return (roomScheduleQuery.data ?? [])
+      .filter(
+        (item) =>
+          item.roomId === timelineRoomId &&
+          item.status !== 'CANCELLED' &&
+          item.id !== editingShowtime?.id,
+      )
+      .sort((a, b) => Date.parse(a.publicStartTime) - Date.parse(b.publicStartTime));
+  }, [roomScheduleQuery.data, timelineRoomId, editingShowtime?.id]);
+
+  // Tên phòng hiện tại để hiện trên tiêu đề timeline.
+  const timelineRoomName = useMemo(() => {
+    if (isEditMode) return editingShowtime.room?.name;
+    return activeRooms.find((room) => room.id === timelineRoomId)?.name;
+  }, [isEditMode, editingShowtime, activeRooms, timelineRoomId]);
 
   // Tìm thông tin phim đang chọn để lấy thời lượng và ngày ngừng chiếu.
   const selectedMovie = useMemo(() => {
@@ -133,6 +207,35 @@ export function AdminShowtimeFormModal({
       postMovieBufferMinutes: Number(watchedPostBuffer) || 0,
     });
   }, [selectedMovie, watchedShowDate, watchedShowTime, watchedPreShow, watchedPostBuffer]);
+
+  // Tổng thời gian chiếm phòng (phút) và khoảng timestamp dự kiến để đối chiếu trên timeline.
+  const totalOccupiedMinutes = useMemo(() => {
+    if (!selectedMovie) return null;
+    return (
+      Math.max(0, Number(watchedPreShow) || 0) +
+      Math.max(0, selectedMovie.durationMinutes) +
+      Math.max(0, Number(watchedPostBuffer) || 0)
+    );
+  }, [selectedMovie, watchedPreShow, watchedPostBuffer]);
+
+  const proposedRange = useMemo<ProposedShowtimeRange | null>(() => {
+    if (
+      !timePreview ||
+      totalOccupiedMinutes === null ||
+      !isTimelineDateValid ||
+      !TIME_SLOT_REGEX.test(watchedShowTime)
+    ) {
+      return null;
+    }
+    const startMs = Date.parse(buildVietnamIsoDateTime(watchedShowDate, watchedShowTime));
+    if (Number.isNaN(startMs)) return null;
+    return {
+      startMs,
+      endMs: startMs + totalOccupiedMinutes * 60_000,
+      startLabel: timePreview.publicStart,
+      endLabel: timePreview.roomRelease,
+    };
+  }, [timePreview, totalOccupiedMinutes, isTimelineDateValid, watchedShowDate, watchedShowTime]);
 
   // Trạng thái tự chuyển theo giờ chiếu, quản lý chỉ có thể giữ nguyên hoặc hủy suất.
   const statusOptions = SHOWTIME_STATUS_OPTIONS.filter((option) =>
@@ -156,7 +259,7 @@ export function AdminShowtimeFormModal({
         }
       />
 
-      <form onSubmit={handleSubmit(onSubmit)} noValidate>
+      <form onSubmit={handleSubmit(onSubmit)} noValidate className="flex min-h-0 flex-1 flex-col">
         <Modal.Body className="space-y-4">
           {/* Thông báo lỗi nghiệp vụ từ BE (trùng lịch 409, quá hạn chiếu 400...) */}
           {submitErrorMessage && (
@@ -174,6 +277,7 @@ export function AdminShowtimeFormModal({
             isEditMode={isEditMode}
             editingShowtime={editingShowtime}
             movies={movies}
+            selectedMovieId={watchedMovieId}
             cinemas={cinemas}
             selectedCinemaId={selectedCinemaId}
             activeRooms={activeRooms}
@@ -200,6 +304,20 @@ export function AdminShowtimeFormModal({
               {...register('showTime')}
             />
           </div>
+
+          {/* Timeline khung giờ đang chiếm của phòng đã chọn trong ngày */}
+          {timelineCinemaId !== null && timelineRoomId !== null && isTimelineDateValid && (
+            <RoomScheduleTimeline
+              date={watchedShowDate}
+              roomName={timelineRoomName}
+              showtimes={occupiedRoomShowtimes}
+              isLoading={roomScheduleQuery.isPending}
+              isError={roomScheduleQuery.isError}
+              proposed={proposedRange}
+              totalDurationMinutes={totalOccupiedMinutes}
+              onSelectTime={(hhmm) => setValue('showTime', hhmm, { shouldDirty: true, shouldValidate: true })}
+            />
+          )}
 
           {/* Định dạng chiếu, trạng thái và thời gian đệm */}
           <div className="grid gap-3 sm:grid-cols-2">

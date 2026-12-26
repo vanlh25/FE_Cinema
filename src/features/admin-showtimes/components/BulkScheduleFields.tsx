@@ -8,11 +8,14 @@ import {
 } from '../types/adminShowtimes.types';
 import type { BulkShowtimeFormValues } from '../types/showtimeSchemas';
 import { LanguageVersionField } from './LanguageVersionField';
+import { ShowtimeMovieSelect } from './ShowtimeMovieSelect';
 
 // Props cho phần chọn Phim, Rạp, Định dạng, Phòng ưu tiên và Khoảng ngày của modal tạo hàng loạt.
 interface BulkScheduleFieldsProps {
   // Danh mục phim.
   movies: ShowtimeMovieOption[];
+  // Mã phim đang chọn dạng chuỗi.
+  selectedMovieId: string;
   // Danh mục rạp.
   cinemas: ShowtimeCinemaOption[];
   // Mã rạp đang chọn.
@@ -37,6 +40,7 @@ interface BulkScheduleFieldsProps {
  */
 export function BulkScheduleFields({
   movies,
+  selectedMovieId,
   cinemas,
   selectedCinemaId,
   compatibleRooms,
@@ -50,27 +54,17 @@ export function BulkScheduleFields({
     <>
       {/* Chọn Phim, Rạp, Định dạng, Phòng ưu tiên và Trạng thái */}
       <div className="grid gap-3 sm:grid-cols-2">
-        <div className="sm:col-span-2">
-          <label
-            htmlFor="bulk-movie-select"
-            className="mb-1.5 block text-sm font-medium text-app-text"
-          >
-            Phim chiếu
-          </label>
-          <select id="bulk-movie-select" {...register('movieId')} className={selectClassName}>
-            <option value="">-- Chọn phim --</option>
-            {movies.map((movie) => (
-              <option key={movie.id} value={movie.id}>
-                {movie.title} ({movie.durationMinutes} phút)
-              </option>
-            ))}
-          </select>
-          {errors.movieId && (
-            <p role="alert" className="mt-1 text-xs font-medium text-surface-danger-text">
-              {errors.movieId.message}
-            </p>
-          )}
-        </div>
+        <ShowtimeMovieSelect
+          id="bulk-movie-select"
+          movies={movies}
+          selectedMovieId={selectedMovieId}
+          selectClassName={selectClassName}
+          registration={register('movieId')}
+          onSelectMovie={(movieId) =>
+            setValue('movieId', movieId, { shouldDirty: true, shouldValidate: true })
+          }
+          errorMessage={errors.movieId?.message}
+        />
 
         <div>
           <label

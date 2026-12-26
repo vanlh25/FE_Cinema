@@ -19,11 +19,27 @@ export interface NewsPost extends NewsListItem {
   content: string;
 }
 
+import type { AgeRating } from '../../../shared/utils/ageRating';
+import type { MovieStatus } from '../../movies/types/movies.types';
+
+export interface BannerMovie {
+  id: number;
+  title: string;
+  description: string | null;
+  posterUrl: string | null;
+  status: MovieStatus;
+  genre: string;
+  durationMinutes: number;
+  ageRating: AgeRating;
+}
+
 export interface Banner {
   id: number;
   title: string;
-  imageUrl: string;
+  imageUrl: string | null;
   linkUrl: string | null;
+  movieId: number;
+  movie: BannerMovie;
 }
 
 export async function loadNews(page: number, pageSize: number, signal: AbortSignal): Promise<{ items: NewsListItem[]; pagination: IPaginationMeta }> {

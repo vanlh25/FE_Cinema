@@ -15,7 +15,10 @@ export function DeleteContentModal({ kind, item, onClose }: DeleteContentModalPr
   const remove = useMutation({
     mutationFn: deleteContent,
     onSuccess: async () => {
-      await client.invalidateQueries({ queryKey: contentKey(kind) });
+      await Promise.all([
+        client.invalidateQueries({ queryKey: contentKey(kind) }),
+        ...(kind === 'banners' ? [client.invalidateQueries({ queryKey: ['home-banners'] })] : []),
+      ]);
       onClose();
     },
   });

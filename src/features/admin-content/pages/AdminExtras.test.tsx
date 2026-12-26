@@ -39,19 +39,40 @@ describe('Trang quản trị nội dung, đánh giá, nhật ký và báo cáo',
     expect(put).toHaveBeenCalledWith('/reviews/5/hidden', { isHidden: true });
   });
 
-  it('checks a banner before saving it', async () => {
-    get.mockResolvedValue(page([]));
+  it('checks a banner movie and link before saving it', async () => {
+    get.mockImplementation(async (url) => {
+      if (url === '/movies/get-all-movies') {
+        return page([{ id: 7, name: 'Dune 3', posterUrl: 'https://img/dune.jpg', imageUrl: 'https://img/dune.jpg', genre: 'Viễn tưởng', durationMinutes: 150, ageRating: 'T13', status: 'NOW_SHOWING' }]);
+      }
+      return page([]);
+    });
     const user = show(<AdminBannersPage />);
     await user.click(await screen.findByRole('button', { name: 'Thêm banner' }));
     const dialog = within(screen.getByRole('dialog'));
-    await user.type(dialog.getByLabelText(/Tiêu đề/), 'Tết');
-    await user.type(dialog.getByLabelText('Đường dẫn khi bấm'), 'javascript:alert(1)');
+    await user.click(dialog.getByRole('button', { name: 'Lưu' }));
+    expect(await dialog.findByText('Vui lòng chọn phim hiển thị trên banner.')).toBeInTheDocument();
+
+    const movieSelect = await dialog.findByLabelText(/Bộ phim hiển thị/);
+    await waitFor(() => expect(within(movieSelect).getByRole('option', { name: /Dune 3/ })).toBeInTheDocument());
+    await user.selectOptions(movieSelect, '7');
+    await user.type(dialog.getByLabelText(/Đường dẫn khi bấm/), 'javascript:alert(1)');
     await user.click(dialog.getByRole('button', { name: 'Lưu' }));
     expect(await dialog.findByText('Bắt đầu bằng / hoặc https://')).toBeInTheDocument();
-    await user.clear(dialog.getByLabelText('Đường dẫn khi bấm'));
-    await user.click(dialog.getByRole('button', { name: 'Lưu' }));
-    expect(await dialog.findByText('Chọn ảnh cho banner.')).toBeInTheDocument();
     expect(post).not.toHaveBeenCalled();
+
+    await user.clear(dialog.getByLabelText(/Đường dẫn khi bấm/));
+    await user.type(dialog.getByLabelText(/Nhãn nổi bật/), 'Bom tấn tuần này');
+    await user.click(dialog.getByRole('button', { name: 'Lưu' }));
+    await waitFor(() => expect(post).toHaveBeenCalledWith('/banners', {
+      movieId: 7,
+      title: 'Bom tấn tuần này',
+      linkUrl: null,
+      sortOrder: 0,
+      startDate: null,
+      endDate: null,
+      isActive: true,
+      imageUrl: null,
+    }));
   });
 
   it('saves a news draft without a cover image', async () => {

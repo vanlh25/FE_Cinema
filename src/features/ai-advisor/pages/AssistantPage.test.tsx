@@ -53,12 +53,12 @@ describe('AssistantPage', () => {
     expect(screen.queryByRole('link', { name: 'Đăng nhập' })).not.toBeInTheDocument();
   });
 
-  it('shows the answer with movie and seat links', async () => {
+  it('shows the answer with movie, price, seatsLeft, and seat links', async () => {
     askMock.mockResolvedValue({
       reply: 'Bạn thử phim này nhé',
       suggestions: [{
         movieId: 3, title: 'Phim Vui', posterUrl: null, reason: 'Nhẹ nhàng',
-        showtimes: [{ showtimeId: 9, startTime: '2030-01-01T12:00:00Z', cinemaName: 'Rạp A', format: 'FORMAT_2D' }],
+        showtimes: [{ showtimeId: 9, startTime: '2030-01-01T12:00:00Z', cinemaName: 'Rạp A', format: 'FORMAT_2D', price: 85000, seatsLeft: 32 }],
       }],
     });
     const user = setup();
@@ -68,6 +68,7 @@ describe('AssistantPage', () => {
     expect(await screen.findByText('Bạn thử phim này nhé')).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Phim Vui' })).toHaveAttribute('href', '/movies/3');
     expect(screen.getByRole('link', { name: /Rạp A/ })).toHaveAttribute('href', '/booking/seats?showtimeId=9');
+    expect(screen.getByText(/Còn 32 ghế/)).toBeInTheDocument();
   });
 
   it('keeps the question and retries after an error', async () => {

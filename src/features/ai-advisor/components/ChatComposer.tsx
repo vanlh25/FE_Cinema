@@ -36,7 +36,7 @@ export function ChatComposer({ isSending, onSend }: IChatComposerProps) {
           {...register('message')}
           aria-label="Câu hỏi cho trợ lý phim"
           aria-invalid={Boolean(formState.errors.message)}
-          placeholder="Hỏi về phim, suất chiếu…"
+          placeholder="Hỏi về phim, suất chiếu, giá vé, ưu đãi, rạp…"
           maxLength={MAX_MESSAGE_LENGTH}
           autoComplete="off"
           className="h-10 min-w-0 flex-1 rounded-lg border border-app-border-strong bg-app-surface px-3 text-sm text-app-text placeholder:text-app-muted focus-visible:outline-brand"

@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { formatVietnamDateTime } from '../../../core/utils/formatters';
+import { formatCurrencyVnd, formatVietnamDateTime } from '../../../core/utils/formatters';
 import { MoviePoster } from '../../../shared/components/MoviePoster';
 import { bookingHref } from '../../booking/services/bookingRoutes';
 import type { ISuggestedMovie } from '../types/aiAdvisor.types';
@@ -24,20 +24,27 @@ export function SuggestionCard({ movie, canBook }: ISuggestionCardProps) {
           {movie.title}
         </Link>
         <p className="mt-0.5 text-xs text-app-secondary">{movie.reason}</p>
-        {/* Mỗi suất là một đường dẫn đặt vé */}
+        {/* Mỗi suất là một đường dẫn đặt vé kèm giá và ghế trống khi có */}
         {movie.showtimes.length > 0 && (
           <ul className="mt-2 flex flex-wrap gap-1.5">
-            {movie.showtimes.map((showtime) => (
-              <li key={showtime.showtimeId}>
-                <Link
-                  to={canBook ? bookingHref('seats', showtime.showtimeId) : `/movies/${movie.movieId}`}
-                  className="inline-flex min-h-9 flex-col justify-center rounded-lg border border-app-border-strong px-2.5 py-1 text-xs hover:border-brand hover:text-brand-text-light focus-visible:outline-brand"
-                >
-                  <span className="font-mono font-medium tabular-nums">{formatVietnamDateTime(showtime.startTime)}</span>
-                  <span className="text-app-muted">{showtime.cinemaName}</span>
-                </Link>
-              </li>
-            ))}
+            {movie.showtimes.map((showtime) => {
+              const meta = [
+                showtime.price != null ? formatCurrencyVnd(showtime.price) : null,
+                showtime.seatsLeft != null ? (showtime.seatsLeft > 0 ? `Còn ${showtime.seatsLeft} ghế` : 'Hết ghế') : null,
+              ].filter(Boolean).join(' · ');
+              return (
+                <li key={showtime.showtimeId}>
+                  <Link
+                    to={canBook ? bookingHref('seats', showtime.showtimeId) : `/movies/${movie.movieId}`}
+                    className="inline-flex min-h-9 flex-col justify-center rounded-lg border border-app-border-strong px-2.5 py-1 text-xs hover:border-brand hover:text-brand-text-light focus-visible:outline-brand"
+                  >
+                    <span className="font-mono font-medium tabular-nums">{formatVietnamDateTime(showtime.startTime)}</span>
+                    <span className="text-app-muted">{showtime.cinemaName}</span>
+                    {meta && <span className="text-[11px] text-app-secondary">{meta}</span>}
+                  </Link>
+                </li>
+              );
+            })}
           </ul>
         )}
       </div>

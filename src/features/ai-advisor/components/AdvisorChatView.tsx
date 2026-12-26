@@ -8,10 +8,11 @@ import { useAdvisorChat } from '../hooks/advisorChatContext';
 import { ChatComposer } from './ChatComposer';
 import { SuggestionCard } from './SuggestionCard';
 
-// Câu mẫu giúp khách bắt đầu nhanh
+// Câu mẫu giúp khách bắt đầu nhanh với nhiều chủ đề khác nhau
 const SAMPLE_QUESTIONS = [
   'Tối nay có phim gì đáng xem?',
-  'Phim nào hợp đi xem cùng gia đình?',
+  'Giá vé và khuyến mãi hiện có là gì?',
+  'Bắp nước có những combo nào?',
   'Sắp tới có phim mới nào?',
 ];
 
@@ -47,9 +48,9 @@ export default function AdvisorChatView() {
       <div ref={listRef} className="relative min-h-0 flex-1 space-y-3 overflow-y-auto p-3" aria-live="polite">
         {isEmpty && (
           <div className="py-4 text-center">
-            <p className="text-sm text-app-secondary">Bạn muốn xem gì hôm nay?</p>
+            <p className="text-sm text-app-secondary">Bạn muốn hỏi gì về phim, lịch chiếu, giá vé hay ưu đãi?</p>
             <ul className="mt-3 flex flex-col items-center gap-2">
-              {SAMPLE_QUESTIONS.map((question) => (
+              {[...SAMPLE_QUESTIONS, ...(user ? ['Kiểm tra đơn đặt vé và điểm của tôi'] : [])].map((question) => (
                 <li key={question}>
                   <button type="button" onClick={() => send(question)} className="cursor-pointer rounded-lg border border-app-border-strong bg-app-surface px-3 py-2 text-sm text-app-text hover:border-brand focus-visible:outline-brand">
                     {question}

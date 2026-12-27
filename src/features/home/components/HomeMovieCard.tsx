@@ -31,9 +31,13 @@ export function HomeMovieCard({ movie }: IHomeMovieCardProps) {
             <span className="text-xs">Chưa có poster</span>
           </div>
         )}
-        {movie.ageLimit !== null && movie.ageLimit > 0 && (
-          <Badge variant="brand" size="sm" className="absolute left-2 top-2">
-            T{movie.ageLimit}
+        {movie.ageRating && (
+          <Badge
+            variant={movie.ageRating === 'P' ? 'success' : 'brand'}
+            size="sm"
+            className="absolute left-2 top-2"
+          >
+            {movie.ageRating}
           </Badge>
         )}
       </div>

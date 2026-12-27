@@ -1,0 +1,133 @@
+# File kịch bản CI/CD 4 chặng rõ ràng cho repo FE_Cinema:
+# [1. Build & Lint] -> [2. Unit Tests] -> [3. Docker Build & Push] -> [4. Auto Deploy & Health Check]
+
+name: CinePulse FE CI/CD to EC2
+
+on:
+  # Khi mở Pull Request vào nhánh main -> chỉ chạy Chặng 1 (Build & Lint) và Chặng 2 (Unit Tests) để kiểm tra code, chưa deploy.
+  pull_request:
+    branches: [main]
+  # Khi push hoặc merge chính thức vào nhánh main -> chạy đủ cả 4 chặng lên EC2.
+  push:
+    branches: [main]
+  # Cho phép bấm nút "Run workflow" chạy tay ngay trên giao diện GitHub Actions bất cứ lúc nào.
+  workflow_dispatch:
+
+permissions:
+  # Quyền đọc mã nguồn repo.
+  contents: read
+  # Quyền đẩy Docker Image lên kho GitHub Container Registry (ghcr.io).
+  packages: write
+
+jobs:
+  # =====================================================================
+  # CHẶNG 1: BUILD & LINT (KIỂM TRA ESLINT + TYPESCRIPT + VITE BUILD)
+  # =====================================================================
+  build:
+    name: 1. Build & Lint (Vite + ESLint)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: package-lock.json
+      - name: Install, Lint & Build FE
+        run: npm ci && npm run lint && npm run build
+
+  # =====================================================================
+  # CHẶNG 2: TEST (CHẠY TOÀN BỘ UNIT TEST BẰNG VITEST)
+  # =====================================================================
+  test:
+    name: 2. Unit Tests (Vitest)
+    needs: [build]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: package-lock.json
+      - name: Run Vitest Unit Tests
+        run: npm ci && npm test
+
+  # =====================================================================
+  # CHẶNG 3: ĐÓNG GÓI DOCKER IMAGE VÀ ĐẨY LÊN GHCR
+  # =====================================================================
+  docker-build:
+    name: 3. Docker Build & Push
+    needs: [test]
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Login to GHCR
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      # Nhúng các biến VITE_* lúc build (React/Vite đọc lúc compile, không đọc .env lúc chạy container).
+      - name: Build & Push FE Image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          push: true
+          build-args: |
+            VITE_API_URL=${{ secrets.VITE_API_URL }}
+            VITE_SOCKET_URL=${{ secrets.VITE_SOCKET_URL }}
+            VITE_GOOGLE_CLIENT_ID=${{ secrets.VITE_GOOGLE_CLIENT_ID }}
+          tags: ghcr.io/${{ github.repository_owner }}/cinema-fe:latest
+
+  # =====================================================================
+  # CHẶNG 4: TRIỂN KHAI TỰ ĐỘNG LÊN EC2 & HEALTH CHECK SAU TRIỂN KHAI
+  # =====================================================================
+  deploy:
+    name: 4. Auto Deploy & Health Check
+    needs: [docker-build]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Pull, Restart & Verify Health Check on EC2
+        uses: appleboy/ssh-action@v1.0.3
+        with:
+          host: ${{ secrets.EC2_HOST }}
+          username: ${{ secrets.EC2_USER }}
+          key: ${{ secrets.EC2_SSH_KEY }}
+          script: |
+            set -e
+            cd ~/cinepulse
+            if [ ! -f docker-compose.prod.yml ]; then
+              echo "Đã đẩy image cinema-fe lên GHCR. Đang chờ repo BE_Cinema tải docker-compose.prod.yml lên EC2."
+              exit 0
+            fi
+
+            docker compose -f docker-compose.prod.yml pull cinema-fe
+            if docker compose -f docker-compose.prod.yml pull cinema-be 2>/dev/null; then
+              docker compose -f docker-compose.prod.yml up -d --remove-orphans
+              # Nạp lại cấu hình Nginx & DNS nội bộ để tránh 502 khi IP container thay đổi.
+              docker compose -f docker-compose.prod.yml exec -T nginx nginx -s reload 2>/dev/null || true
+            else
+              docker compose -f docker-compose.prod.yml up -d --no-deps cinema-fe
+              docker image prune -f
+              echo "Đã cập nhật cinema-fe. Đang chờ repo BE_Cinema đẩy image cinema-be lên GHCR để bật Nginx."
+              exit 0
+            fi
+            docker image prune -f
+
+            # Health Check sau triển khai: kiểm tra trang chủ HTTPS trả về đúng mã HTTP 200.
+            SITE_URL="https://cinepulse-qlda.duckdns.org/"
+            for i in $(seq 1 12); do
+              HTTP_CODE=$(curl -s -o /dev/null -w "%{http_code}" "${SITE_URL}" || echo "000")
+              if [ "${HTTP_CODE}" = "200" ]; then
+                echo "Health Check Frontend thành công (HTTP 200) ở lần thử ${i}!"
+                exit 0
+              fi
+              echo "Đang đợi Frontend sẵn sàng (HTTP ${HTTP_CODE}, lần ${i}/12)..."
+              sleep 3
+            done
+
+            echo "Lỗi: Trang chủ không trả về HTTP 200 sau khi triển khai."
+            docker compose -f docker-compose.prod.yml logs --tail=50 nginx cinema-fe || true
+            exit 1

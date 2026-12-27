@@ -7,12 +7,12 @@ const config: Config = {
   // Mở rộng bộ màu, font chữ và bóng đổ theo tài liệu DESIGN_SYSTEM.md
   theme: {
     extend: {
-      // Khai báo 2 bộ font chữ tự host cho tiếng Việt và dữ liệu số/mã kỹ thuật
+      // Đồng bộ duy nhất 1 bộ font chữ cho cả văn bản và dữ liệu số/mã
       fontFamily: {
-        // Font chính dùng cho tiêu đề, nội dung, nút bấm và nhãn form
+        // Font chính dùng cho toàn bộ tiêu đề, nội dung, nút bấm và nhãn form
         sans: ['var(--font-sans)'],
-        // Font monospace dùng cho giờ chiếu, mã ghế, giá tiền, đồng hồ đếm ngược
-        mono: ['var(--font-mono)'],
+        // Dùng chung font chính để đồng bộ hiển thị số liệu, giờ chiếu, mã ghế, giá tiền
+        mono: ['var(--font-sans)'],
       },
       // Khai báo toàn bộ bảng màu semantic (cấm hardcode mã hex rời rạc trong component)
       colors: {
@@ -109,6 +109,9 @@ const config: Config = {
           'sold-fill': 'var(--seat-sold-fill)',
           'sold-border': 'var(--seat-sold-border)',
           'sold-text': 'var(--seat-sold-text)',
+          'maintenance-fill': 'var(--seat-maintenance-fill)',
+          'maintenance-border': 'var(--seat-maintenance-border)',
+          'maintenance-text': 'var(--seat-maintenance-text)',
         },
       },
       // Bóng đổ nhẹ nhàng chuẩn bề mặt sáng & hộp thoại nổi

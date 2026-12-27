@@ -16,8 +16,6 @@ const SOCKET_RECONNECTION_DELAY_MS = 1_000;
  */
 function createNamespaceSocket(namespaceUrl: string): Socket {
   // Lấy Access Token hiện hành trong RAM (có thể là null với khách vãng lai ở /seat)
-  const accessToken = getAccessToken();
-
   // Khởi tạo socket với cấu hình transports ưu tiên WebSocket và truyền cookie/token chuẩn CORS
   return io(namespaceUrl, {
     // Tắt tự động kết nối ngay khi khởi tạo để hook kiểm soát chặt thời điểm connect và cleanup
@@ -33,7 +31,11 @@ function createNamespaceSocket(namespaceUrl: string): Socket {
     // Độ trễ giãn cách giữa các lần reconnect
     reconnectionDelay: SOCKET_RECONNECTION_DELAY_MS,
     // Truyền JWT Access Token qua handshake.auth.token theo chuẩn extractSocketAccessToken của BE_Cinema
-    auth: accessToken ? { token: accessToken } : undefined,
+    auth: (authenticate) => {
+      // Đọc lại Access Token khi reconnect, không giữ token đã bị refresh thay thế.
+      const accessToken = getAccessToken();
+      authenticate(accessToken ? { token: accessToken } : {});
+    },
   });
 }
 

@@ -72,7 +72,14 @@ export function PublicMobileDrawer({
               onClick={onClose}
               className="rounded-lg px-3 py-2 text-sm font-medium text-app-text hover:bg-app-subtle"
             >
-              Vé của tôi ({user.fullName})
+              Vé điện tử
+            </Link>
+            <Link
+              to="/account/profile"
+              onClick={onClose}
+              className="rounded-lg px-3 py-2 text-sm font-medium text-app-text hover:bg-app-subtle focus-visible:outline-brand"
+            >
+              Hồ sơ cá nhân
             </Link>
             {/* Cho thành viên mở phần bảo mật trực tiếp từ menu trên điện thoại. */}
             <Link
@@ -93,6 +100,9 @@ export function PublicMobileDrawer({
           </>
         ) : (
           <div className="grid grid-cols-2 gap-2">
+            <Link to="/ticket-lookup" onClick={onClose} className="col-span-2 rounded-lg px-3 py-2.5 text-sm font-medium text-app-text hover:bg-app-subtle focus-visible:outline-brand">
+              Tra cứu vé
+            </Link>
             {/* Mỗi lối vào chỉ có một điểm focus để bấm bằng bàn phím hoặc cảm ứng. */}
             <Link
               to="/login"

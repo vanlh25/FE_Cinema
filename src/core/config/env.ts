@@ -59,6 +59,8 @@ export const appEnv = {
   apiBaseUrl,
   // Địa chỉ gốc kết nối WebSocket Socket.IO
   socketOrigin,
+  // Mã ứng dụng Google, trống thì ẩn nút đăng nhập Google
+  googleClientId: import.meta.env.VITE_GOOGLE_CLIENT_ID?.trim() ?? '',
   // Đường dẫn đầy đủ của namespace đồng bộ sơ đồ ghế realtime (/seat)
   seatSocketUrl: `${socketOrigin}/seat`,
   // Đường dẫn đầy đủ của namespace nhận thông báo realtime (/notification)

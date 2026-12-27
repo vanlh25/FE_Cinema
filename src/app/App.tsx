@@ -1,4 +1,5 @@
 import { AuthProvider } from '../core/auth/AuthContext';
+import { usePageTitle } from '../shared/hooks/usePageTitle';
 import { AppRouter } from './router';
 
 /**
@@ -8,6 +9,8 @@ import { AppRouter } from './router';
  * @returns Cây ứng dụng hoàn chỉnh sẵn sàng gắn vào BrowserRouter hoặc MemoryRouter (khi test)
  */
 export function App() {
+  // Mỗi trang có tên riêng trên tab trình duyệt và trong lịch sử duyệt web
+  usePageTitle();
   // Cung cấp AuthContext cho toàn bộ hệ thống định tuyến Public / Staff / Admin
   return (
     <AuthProvider>

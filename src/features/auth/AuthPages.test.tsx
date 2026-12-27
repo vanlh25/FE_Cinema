@@ -22,10 +22,15 @@ vi.mock('../home/services/homeService', () => ({
   })),
 }));
 
+// Các ca Auth không mở WebSocket hoặc đọc badge từ dịch vụ thật.
+vi.mock('../../core/socket/useNotificationSocket', () => ({
+  useNotificationSocket: () => ({ isConnected: false }),
+}));
+
 // Dữ liệu tổ chức kiểm thử không trỏ tới tài khoản hoặc phiên thật.
 const TEST_EMAIL = 'member@example.test';
-const TEST_PASSWORD = 'test-password';
-const NEW_PASSWORD = 'new-password';
+const TEST_PASSWORD = 'test-password1';
+const NEW_PASSWORD = 'new-password1';
 const TEST_OTP = '012345';
 const TEST_TOKEN = 'test-access-token';
 
@@ -40,6 +45,7 @@ function CurrentPath() {
 function openPage(path: string) {
   // API phải được cấu hình trong từng ca trước khi người dùng thực hiện thao tác.
   const post = vi.spyOn(httpClient, 'post');
+  vi.spyOn(httpClient, 'get').mockResolvedValue({ data: { success: true, data: { count: 0 } } });
   const user = userEvent.setup();
   render(
     <QueryClientProvider client={createAppQueryClient()}>
@@ -124,7 +130,7 @@ describe('Các trang tài khoản', () => {
     expect(await screen.findByRole('alert')).toHaveTextContent('Email hoặc mật khẩu không đúng');
     expect(getAccessToken()).toBeNull();
     await user.click(screen.getByRole('button', { name: /^Đăng nhập$/ }));
-    expect(await screen.findByRole('heading', { name: 'Soát vé trực tuyến bằng mã QR' })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: 'Soát vé' })).toBeInTheDocument();
     expect(screen.getByTestId('current-path')).toHaveTextContent('/staff/checkin');
   });
 
@@ -139,17 +145,34 @@ describe('Các trang tài khoản', () => {
     expect(post).toHaveBeenNthCalledWith(1, '/auth/send-otp', { email: TEST_EMAIL, purpose: 'REGISTER' });
 
     await user.type(otpField, TEST_OTP);
+    await user.type(screen.getByLabelText(/^Họ và tên/), '  Nguyễn Thử  ');
     await user.type(screen.getByLabelText(/^Mật khẩu\s*\*?$/i), TEST_PASSWORD);
     await user.type(screen.getByLabelText(/^Xác nhận mật khẩu/i), TEST_PASSWORD);
     await user.click(screen.getByRole('button', { name: 'Tạo tài khoản' }));
     expect(await screen.findByRole('heading', { name: /Tối nay xem gì\?/ })).toBeInTheDocument();
     expect(post).toHaveBeenNthCalledWith(2, '/auth/register', {
+      fullName: 'Nguyễn Thử',
       email: TEST_EMAIL,
       otp: TEST_OTP,
       password: TEST_PASSWORD,
       confirmPassword: TEST_PASSWORD,
     });
     expect(getAccessToken()).toBe(TEST_TOKEN);
+  });
+
+  it('chặn mật khẩu yếu trước khi gửi và không khẳng định email có tài khoản', async () => {
+    const { user, post } = openPage('/forgot-password');
+    post.mockResolvedValueOnce(EMPTY_SUCCESS);
+    await user.type(await requestOtp(user), TEST_OTP);
+    expect(screen.getByText(/^Nếu email này đã có tài khoản/)).toBeInTheDocument();
+
+    // Đủ dài nhưng toàn chữ thì vẫn chưa nhận.
+    await user.type(screen.getByLabelText(/^Mật khẩu mới/i), 'matkhaudai');
+    await user.type(screen.getByLabelText(/^Xác nhận mật khẩu/i), 'matkhaudai');
+    await user.click(screen.getByRole('button', { name: 'Lưu mật khẩu mới' }));
+    expect(await screen.findByText('Mật khẩu cần có cả chữ và số.')).toBeInTheDocument();
+    // Chỉ có yêu cầu gửi mã được gọi.
+    expect(post).toHaveBeenCalledTimes(1);
   });
 
   it('hiện lỗi OTP tại trường nhập và dẫn về đăng nhập sau khi đặt lại mật khẩu', async () => {

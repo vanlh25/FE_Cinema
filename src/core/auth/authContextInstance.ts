@@ -9,8 +9,12 @@ export interface IAuthContextValue {
   isAuthenticated: boolean;
   // Cờ báo ứng dụng đang khôi phục phiên đăng nhập lúc vừa tải trang
   isInitializing: boolean;
+  // Đang thử kết nối lại máy chủ để khôi phục phiên
+  isReconnecting?: boolean;
   // Cập nhật phiên mới sau khi đăng nhập hoặc đăng ký thành công
   setSession: (payload: IAuthSessionPayload) => void;
+  // Đồng bộ tên và điện thoại đã được server lưu mà không xoay refresh token.
+  updateProfileIdentity: (profile: Pick<IAuthUser, 'id' | 'fullName' | 'phone'>) => void;
   // Dọn phiên cục bộ trên trình duyệt mà không gọi API đăng xuất
   clearSession: () => void;
   // Gọi API POST /auth/logout thu hồi token trên BE_Cinema rồi dọn phiên cục bộ

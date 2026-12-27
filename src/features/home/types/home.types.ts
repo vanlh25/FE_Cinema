@@ -1,4 +1,5 @@
 import type { IApiResponse } from '../../../core/types/api.types';
+import type { AgeRating } from '../../../shared/utils/ageRating';
 
 // Trạng thái phim trả về từ HomeService của Backend.
 export type MovieStatus = 'NOW_SHOWING' | 'COMING_SOON' | 'STOPPED';
@@ -22,7 +23,7 @@ export interface IHomeMovie {
   releaseDate: string | null;
   description: string | null;
   language: string | null;
-  ageLimit: number | null;
+  ageRating: AgeRating;
   status: MovieStatus;
 }
 
@@ -65,6 +66,8 @@ export interface IHomePageData {
   upcomingShowtimes: IHomeShowtime[];
   activePromotions: IHomePromotion[];
   audiencePick: IHomeMovie | null;
+  // Phim nổi bật là phim bán được nhiều vé nhất 7 ngày qua, không phải chọn tạm phim mới.
+  isBestSeller: boolean;
 }
 
 // Kiểu phản hồi nguyên gói được dùng ở service để unwrap đúng ApiResponse chuẩn.

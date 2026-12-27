@@ -35,11 +35,20 @@
     color: inherit;
   }
 
-  /* Con trỏ nhập liệu đồng nhất theo màu Đỏ Thuần thương hiệu */
+  /* Con trỏ nhập liệu đồng nhất theo màu Đỏ Thuần thương hiệu và ép cùng 1 font chữ */
   input,
   textarea,
   select {
     caret-color: var(--brand-primary);
+    font-family: var(--font-sans);
+  }
+
+  button,
+  code,
+  kbd,
+  samp,
+  pre {
+    font-family: var(--font-sans);
   }
 }
 

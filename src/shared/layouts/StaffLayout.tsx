@@ -4,6 +4,7 @@ import {
   LogOut,
   QrCode,
   ShoppingBag,
+  Wallet,
 } from 'lucide-react';
 import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../core/auth/useAuth';
@@ -15,6 +16,7 @@ import { Button } from '../components/Button';
 const STAFF_NAV_ITEMS = [
   { to: '/staff/checkin', label: 'Soát vé QR', icon: QrCode },
   { to: '/staff/pos', label: 'Bán vé tại quầy', icon: ShoppingBag },
+  { to: '/staff/shifts', label: 'Ca bán vé', icon: Wallet },
   { to: '/staff/history', label: 'Lịch sử soát vé', icon: History },
 ] as const;
 
@@ -43,7 +45,7 @@ export function StaffLayout() {
       className="flex min-h-[100dvh] flex-col bg-app-bg text-app-text"
     >
       {/* Thanh điều hướng quầy vé sạch sẽ, tương phản cao và cố định trên đỉnh */}
-      <header className="sticky top-0 z-30 border-b border-app-border bg-app-surface">
+      <header className="sticky top-0 z-30 border-b print:hidden border-app-border bg-app-surface">
         <div className="mx-auto flex min-h-16 max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-2 sm:px-6 lg:px-8">
           {/* Khu vực logo và nhãn cổng Quầy vé */}
           <div className="flex items-center gap-3">
@@ -70,7 +72,7 @@ export function StaffLayout() {
             </Badge>
           </div>
 
-          {/* Thanh chuyển nhanh giữa 3 tác vụ chính của nhân viên */}
+          {/* Thanh chuyển nhanh giữa các tác vụ chính của nhân viên */}
           <nav
             aria-label="Điều hướng nhân viên quầy vé"
             className="no-scrollbar flex items-center gap-1 overflow-x-auto"
@@ -106,7 +108,7 @@ export function StaffLayout() {
           {/* Thông tin ca làm việc của nhân viên và nút đăng xuất */}
           <div className="flex items-center gap-3">
             {user && (
-              <div className="hidden text-right sm:block">
+              <div className="hidden text-right xl:block">
                 <p className="text-sm font-medium leading-tight text-app-text">
                   {user.fullName}
                 </p>

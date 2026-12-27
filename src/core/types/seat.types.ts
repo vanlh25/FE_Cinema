@@ -8,7 +8,7 @@ export enum ESeatCategory {
   COUPLE = 'COUPLE',
 }
 
-// 6 trạng thái hiển thị semantic chuẩn trên Sơ đồ ghế rạp chiếu phim
+// 7 trạng thái hiển thị semantic chuẩn trên Sơ đồ ghế rạp chiếu phim
 export enum ESeatDisplayState {
   // Ghế Thường còn trống, có thể bấm chọn
   STANDARD = 'STANDARD',
@@ -22,6 +22,8 @@ export enum ESeatDisplayState {
   HELD = 'HELD',
   // Ghế đã được thanh toán xuất vé, không thể tương tác
   SOLD = 'SOLD',
+  // Ghế đang bảo trì, tách riêng với ghế đã bán để tránh nhầm lẫn
+  MAINTENANCE = 'MAINTENANCE',
 }
 
 // Payload sự kiện 'seat-update' nhận về từ Socket.IO namespace /seat của BE_Cinema
@@ -36,18 +38,22 @@ export interface ISeatUpdateEvent {
   allUnavailableSeatIds: number[];
 }
 
-// Payload thông báo realtime nhận về từ sự kiện 'new-notification' ở namespace /notification
-export interface INotificationEvent {
-  // Mã thông báo trong PostgreSQL
-  id: number;
-  // Tiêu đề ngắn gọn của thông báo
-  title: string;
-  // Nội dung chi tiết thông báo
-  message: string;
-  // Loại thông báo (xác nhận vé, khuyến mãi, hệ thống...)
-  type: string;
-  // Cờ đánh dấu người dùng đã đọc hay chưa
-  isRead: boolean;
-  // Thời điểm tạo thông báo định dạng ISO
-  createdAt: string;
-}
+// Loại ghế máy chủ trả về, trùng giá trị với ESeatCategory
+export type SeatType = `${ESeatCategory}`;
+
+// Tên loại ghế hiện cho người dùng
+export const SEAT_TYPE_LABELS: Record<SeatType, string> = {
+  STANDARD: 'Ghế thường',
+  VIP: 'Ghế VIP',
+  COUPLE: 'Ghế đôi',
+};
+
+// Đối tượng của từng vé, quyết định mức giảm và việc kiểm tra giấy tờ
+export type AudienceType = 'ADULT' | 'STUDENT' | 'CHILD';
+
+// Tên loại vé hiện cho người dùng
+export const AUDIENCE_LABELS: Record<AudienceType, string> = {
+  ADULT: 'Người lớn',
+  STUDENT: 'Học sinh, sinh viên',
+  CHILD: 'Trẻ em',
+};

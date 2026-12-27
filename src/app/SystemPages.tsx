@@ -1,55 +1,8 @@
-import { ArrowLeft, Clapperboard, Lock, Ticket } from 'lucide-react';
+import { ArrowLeft, Lock } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { Button } from '../shared/components/Button';
 import { EmptyState } from '../shared/components/EmptyState';
-
-/**
- * Trang khởi đầu công khai tạm thời trên route '/' theo Gu A Light-First Sáng sạch.
- *
- * @returns Màn hình chào đón gọn gàng trên nền sáng #F6F7F9
- */
-export function HomePlaceholderPage() {
-  // Render phần thân giới thiệu gọn gàng bên trong PublicLayout
-  return (
-    <section className="mx-auto flex max-w-4xl flex-col items-start gap-6 px-4 py-16 sm:px-6 sm:py-24 lg:px-8">
-      <div className="inline-flex h-12 w-12 items-center justify-center rounded-xl bg-brand text-white">
-        <Clapperboard
-          className="h-6 w-6"
-          strokeWidth={1.75}
-          aria-hidden="true"
-        />
-      </div>
-
-      <div className="space-y-3">
-        <h1 className="text-4xl font-bold tracking-tight text-app-text text-balance sm:text-5xl">
-          Đặt vé xem phim và soát vé trực tuyến
-        </h1>
-        <p className="max-w-2xl text-base leading-relaxed text-app-secondary">
-          Trải nghiệm chọn ghế theo thời gian thực, thanh toán linh hoạt và nhận
-          vé QR tức thì trên nền tảng CinePulse.
-        </p>
-      </div>
-
-      <div className="flex flex-wrap items-center gap-3">
-        <Link to="/movies">
-          <Button
-            variant="primary"
-            size="lg"
-            leftIcon={<Ticket className="h-4 w-4" strokeWidth={1.75} />}
-          >
-            Xem phim đang chiếu
-          </Button>
-        </Link>
-        <Link to="/login">
-          <Button variant="outline" size="lg">
-            Đăng nhập tài khoản
-          </Button>
-        </Link>
-      </div>
-    </section>
-  );
-}
 
 // Props cho trang giữ chỗ gọn gàng của các phân hệ sắp kết nối dữ liệu
 interface IFeaturePlaceholderPageProps {

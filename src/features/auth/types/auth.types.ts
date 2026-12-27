@@ -32,6 +32,8 @@ export interface SendOtpRequest {
 
 // Dữ liệu hoàn tất đăng ký sau khi nhận OTP.
 export interface RegisterRequest extends LoginRequest {
+  // Tên hiển thị trên tài khoản và email vé.
+  fullName: string;
   // Giữ mã ở dạng chuỗi để bảo toàn mọi chữ số.
   otp: string;
   // Xác nhận người dùng đã nhập đúng mật khẩu muốn tạo.

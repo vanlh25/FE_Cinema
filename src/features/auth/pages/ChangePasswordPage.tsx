@@ -62,7 +62,7 @@ export default function ChangePasswordPage() {
           {...register('newPassword')}
           label="Mật khẩu mới"
           autoComplete="new-password"
-          helperText="Ít nhất 6 ký tự."
+          helperText="Ít nhất 8 ký tự, có cả chữ và số."
           className="h-12"
           disabled={isSubmitting}
           error={errors.newPassword?.message}

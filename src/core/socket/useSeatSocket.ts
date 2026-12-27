@@ -10,6 +10,8 @@ interface IUseSeatSocketOptions {
   isEnabled?: boolean;
   // Callback nhận danh sách ghế bị giữ / đã bán mới nhất từ BE_Cinema
   onSeatUpdate: (event: ISeatUpdateEvent) => void;
+  // Snapshot được nạp lại sau khi server xác nhận đã join room, kể cả reconnect.
+  onJoined?: () => void;
 }
 
 // Kết quả trạng thái kết nối mà hook trả về cho UI hiển thị chỉ báo kết nối
@@ -29,16 +31,19 @@ export function useSeatSocket({
   showtimeId,
   isEnabled = true,
   onSeatUpdate,
+  onJoined,
 }: IUseSeatSocketOptions): IUseSeatSocketResult {
   // Lưu trạng thái kết nối hiện tại để UI có thể hiển thị cảnh báo khi mất kết nối
   const [isConnected, setIsConnected] = useState<boolean>(false);
   // Giữ tham chiếu mới nhất tới callback onSeatUpdate nhằm tránh reconnect mỗi lần component cha re-render
   const onSeatUpdateRef = useRef(onSeatUpdate);
+  const onJoinedRef = useRef(onJoined);
 
   // Đồng bộ tham chiếu callback mới nhất mỗi khi hàm onSeatUpdate thay đổi
   useEffect(() => {
     onSeatUpdateRef.current = onSeatUpdate;
-  }, [onSeatUpdate]);
+    onJoinedRef.current = onJoined;
+  }, [onSeatUpdate, onJoined]);
 
   // Quản lý kết nối Socket.IO theo showtimeId và cờ kích hoạt isEnabled
   useEffect(() => {
@@ -53,8 +58,14 @@ export function useSeatSocket({
 
     // Xử lý khi kết nối thành công hoặc tự nối lại sau mất mạng: gửi lệnh join-showtime ngay
     const handleConnect = (): void => {
-      setIsConnected(true);
       socket.emit('join-showtime', { showtimeId });
+    };
+
+    // "connect" chỉ là kết nối transport, chưa bảo đảm đã vào đúng room.
+    const handleJoined = (payload: { showtimeId: number }) => {
+      if (payload.showtimeId !== showtimeId) return;
+      setIsConnected(true);
+      onJoinedRef.current?.();
     };
 
     // Xử lý khi mất kết nối: cập nhật trạng thái để UI biết
@@ -75,6 +86,7 @@ export function useSeatSocket({
     // Đăng ký đầy đủ các listener trước khi mở kết nối
     socket.on('connect', handleConnect);
     socket.on('disconnect', handleDisconnect);
+    socket.on('joined', handleJoined);
     socket.on('seat-update', handleSeatUpdate);
     // Mở kết nối tới namespace /seat
     socket.connect();
@@ -86,6 +98,7 @@ export function useSeatSocket({
       }
       socket.off('connect', handleConnect);
       socket.off('disconnect', handleDisconnect);
+      socket.off('joined', handleJoined);
       socket.off('seat-update', handleSeatUpdate);
       socket.disconnect();
       setIsConnected(false);

@@ -12,6 +12,8 @@ export interface IEmptyStateProps {
   icon?: ReactNode;
   // Nút hành động gợi ý bước tiếp theo (Call To Action)
   action?: ReactNode;
+  // Khung này là nội dung chính của cả trang nên tiêu đề phải là h1
+  isPageHeading?: boolean;
   // Lớp CSS bổ sung cho khung ngoài
   className?: string;
 }
@@ -27,8 +29,11 @@ export function EmptyState({
   description,
   icon,
   action,
+  isPageHeading = false,
   className,
 }: IEmptyStateProps) {
+  // Chọn cấp tiêu đề đúng với vai trò của khung trong trang
+  const Heading = isPageHeading ? 'h1' : 'h3';
   // Render khung căn giữa với viền nét đứt nhẹ tinh tế
   return (
     <div
@@ -46,7 +51,7 @@ export function EmptyState({
       </div>
 
       {/* Tiêu đề trạng thái trống dễ hiểu */}
-      <h3 className="text-base font-semibold text-surface-text">{title}</h3>
+      <Heading className="text-base font-semibold text-surface-text">{title}</Heading>
 
       {/* Mô tả chi tiết ngắn gọn giúp người dùng biết cách khắc phục hoặc lọc lại */}
       {description && (

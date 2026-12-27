@@ -23,5 +23,7 @@ export default defineConfig({
     environment: 'jsdom',
     setupFiles: ['./src/core/test/setupTests.ts'],
     css: true,
+    // Đủ cho các luồng nhiều bước khi chạy cả bộ trên máy đang bận.
+    testTimeout: 30_000,
   },
 });

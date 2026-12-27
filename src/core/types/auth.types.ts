@@ -32,6 +32,8 @@ export interface IAuthUser {
   status: EUserStatus;
   // Số điểm tích lũy thành viên hiện có
   loyaltyPoints: number;
+  // Rạp nhân viên phụ trách, khách hàng và quản trị viên để trống
+  cinemaId?: number | null;
 }
 
 // Dữ liệu phiên xác thực trả về từ POST /auth/login, /auth/register và /auth/refresh
